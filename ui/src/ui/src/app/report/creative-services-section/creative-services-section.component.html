@@ -1,9 +1,11 @@
 <section class="v2-services-container" aria-labelledby="creative-services-title">
-  <header class="v2-services-head">
+  <header class="v2-services-head"
+    [attr.data-edit-id]="'sec03-header'"
+    [class.ci-edit-highlight]="isEditMode && activeEditFieldId === 'sec03-header'">
     <div class="v2-services-head-left">
       <span class="v2-num" aria-label="Sección 3 de 4">03 <span class="v2-num-total">/ 04</span></span>
-      <h2 id="creative-services-title" class="v2-section-title">{{ section.data?.title || 'Creative Solutions' }}</h2>
-      <p class="v2-section-sub">{{ section.data?.subtitle || 'Personalize & Amplify · Format Matching · Creative Services' }}</p>
+      <h2 id="creative-services-title" class="v2-section-title">{{ customTitle || section.data?.title || 'Creative Solutions' }}</h2>
+      <p class="v2-section-sub">{{ customSubtitle || section.data?.subtitle || 'Personalize & Amplify · Format Matching · Creative Services' }}</p>
     </div>
 
     <nav class="v2-services-nav" aria-label="Navegación de formatos">
@@ -18,11 +20,13 @@
 
   <div *ngIf="section.state === 'mock'" class="v2-source-badge" role="status">LOCAL MOCK DATA</div>
 
-  <div *ngIf="section.data as content; else sectionState">
+  <div *ngIf="(displayedFormats.length > 0 ? { formats: displayedFormats } : section.data) as content; else sectionState">
     <div #formatTrack class="v2-services-grid" tabindex="0" (keydown)="onTrackKeydown($event)" aria-label="Formatos de Creative Services">
       <article
         *ngFor="let format of content.formats"
         class="v2-service-card"
+        [attr.data-edit-id]="'sec03-format-' + format.id"
+        [class.ci-edit-highlight]="isEditMode && activeEditFieldId === ('sec03-format-' + format.id)"
         [class.v2-service-card--selected]="selectedFormatId === format.id"
         [class.v2-service-card--unavailable]="!format.available">
         <div class="v2-service-img">

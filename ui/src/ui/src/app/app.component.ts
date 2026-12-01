@@ -91,6 +91,7 @@ import { VideoComboComponent } from './video-combo/video-combo.component';
 import { CreativeServicesSectionComponent } from './report/creative-services-section/creative-services-section.component';
 import { TestingFrameworkSectionComponent } from './report/testing-framework-section/testing-framework-section.component';
 import {
+  CreativeServiceFormat,
   CreativeServicesSection,
   ReportSectionViewModel,
   TestingFrameworkSection,
@@ -195,6 +196,299 @@ const ASPECT_RATIOS = {
 };
 const ASPECT_RATIO_TOLERANCE = 0.12;
 
+export const DEFAULT_MOCK_TERRITORIOS = [
+  {
+    territorio_id: "T01",
+    nombre: "Ciudad de México - Cuauhtémoc & Centro",
+    resumen: "Zona de alta densidad urbana y movilidad continua con consumidores que priorizan soluciones rápidas y conveniencia en su rutina diaria.",
+    caracteristicas_clave: [
+      { icono: "location_city", titulo: "Densidad urbana", descripcion: "Alta concentración de actividad laboral y comercial" },
+      { icono: "commute", titulo: "Movilidad intensa", descripcion: "Desplazamientos recurrentes en transporte y vía pública" },
+      { icono: "devices", titulo: "Conexión digital", descripcion: "Consumo de video en múltiples pantallas a lo largo del día" },
+      { icono: "directions_run", titulo: "Rutinas activas", descripcion: "Búsqueda constante de conveniencia y bienestar práctico" }
+    ],
+    indicadores_cualitativos: [
+      { etiqueta: "Movilidad urbana", nivel: 5 },
+      { etiqueta: "Sensibilidad a conveniencia", nivel: 4 },
+      { etiqueta: "Adopción digital", nivel: 5 }
+    ],
+    temas_mapa: ["Movilidad", "Bienestar Urbano"],
+    oportunidades: [
+      {
+        id: "Oportunidad-01",
+        titulo: "Conexión con rutinas urbanas matutinas",
+        descripcion: "Alinear el mensaje de bienestar con el inicio de la jornada laboral y desplazamientos.",
+        relevancia: "Alta",
+        hallazgo: "El producto se introduce en un contexto cotidiano pero la marca tarda en consolidar su llamado.",
+        evidencia: {
+          descripcion: "Escena de inicio con preparación matutina",
+          timestamp_s: 4,
+          tags: ["Rutina", "Inicio"]
+        },
+        insight: "En CDMX la atención compite con desplazamientos rápidos; se requiere claridad inmediata.",
+        oportunidad: "Incorporar una barra persistente con llamado a la acción enfocado en conveniencia."
+      },
+      {
+        id: "Oportunidad-02",
+        titulo: "Activación omnicanal en puntos de conveniencia",
+        descripcion: "Facilitar la conversión y ubicación de producto en farmacias y tiendas locales.",
+        relevancia: "Media",
+        hallazgo: "El cierre no ofrece un canal inmediato de compra o consulta.",
+        evidencia: {
+          descripcion: "Cierre del video con imagen de producto",
+          timestamp_s: 26,
+          tags: ["Cierre", "Packshot"]
+        },
+        insight: "Los usuarios urbanos valoran la activación rápida vía móvil en su trayecto.",
+        oportunidad: "Agregar código QR interactivo para compra inmediata o localización de tiendas."
+      }
+    ],
+    adaptaciones: [
+      {
+        oportunidad_id: "Oportunidad-01",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "Branded Bar de Rutina Urbana",
+        descripcion: "Barra inferior con branding y mensaje enfocado en alivio durante el trayecto diario.",
+        formato: "branded_bar",
+        ideal_para: ["Branding", "CTA Claro"]
+      },
+      {
+        oportunidad_id: "Oportunidad-01",
+        tipo: "EXPLORE",
+        intervencion: "amplify",
+        titulo: "Video Card de Beneficios Matutinos",
+        descripcion: "Tarjeta interactiva destacando beneficios clave del producto en formato dinámico.",
+        formato: "video_card",
+        ideal_para: ["Storytelling", "Educación"]
+      },
+      {
+        oportunidad_id: "Oportunidad-02",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "Activación QR Local CDMX",
+        descripcion: "Código QR dinámico que dirige a sucursales y puntos de venta en CDMX.",
+        formato: "qr_code",
+        ideal_para: ["Conversión Directa", "Activación"]
+      },
+      {
+        oportunidad_id: "Oportunidad-02",
+        tipo: "EXPLORE",
+        intervencion: "amplify",
+        titulo: "Canvas de Exploración Territorial",
+        descripcion: "Marco visual expandido con catálogo de presentaciones y beneficios.",
+        formato: "canvas",
+        ideal_para: ["Impacto Visual", "Inmersión"]
+      }
+    ]
+  },
+  {
+    territorio_id: "T02",
+    nombre: "Guadalajara - Zapopan & Zona Metropolitana",
+    resumen: "Epicentro de innovación y estilo de vida activo, donde conviven familias jóvenes y profesionales que valoran el bienestar integral y el deporte.",
+    caracteristicas_clave: [
+      { icono: "nature_people", titulo: "Estilo de vida saludable", descripcion: "Interés alto en bienestar preventivo y actividades al aire libre" },
+      { icono: "devices", titulo: "Hub de tecnología", descripcion: "Audiencia digitalmente activa con consumo elevado de CTV" },
+      { icono: "family_restroom", titulo: "Dinámica familiar", descripcion: "Decisiones de compra influenciadas por el hogar y bienestar conjunto" },
+      { icono: "storefront", titulo: "Comercio de proximidad", descripcion: "Preferencia por canales locales y servicios digitales de entrega rápida" }
+    ],
+    indicadores_cualitativos: [
+      { etiqueta: "Salud y Bienestar", nivel: 5 },
+      { etiqueta: "Consumo CTV", nivel: 4 },
+      { etiqueta: "Sensibilidad a la marca", nivel: 4 }
+    ],
+    temas_mapa: ["Bienestar Integral", "Tecnología"],
+    oportunidades: [
+      {
+        id: "Oportunidad-03",
+        titulo: "Enfoque en balance y vida activa",
+        descripcion: "Vincular el producto con pausas saludables y rendimiento en rutinas de trabajo híbrido.",
+        relevancia: "Alta",
+        hallazgo: "La narrativa muestra momentos de alivio pero no enfatiza el bienestar proactivo.",
+        evidencia: {
+          descripcion: "Momento de pausa y reconexión con el entorno",
+          timestamp_s: 12,
+          tags: ["Bienestar", "Balance"]
+        },
+        insight: "En Guadalajara la audiencia conecta con marcas que promueven estilos de vida activos y balanceados.",
+        oportunidad: "Amplificar la historia con un Canvas ilustrativo enfocado en rutinas saludables."
+      },
+      {
+        id: "Oportunidad-04",
+        titulo: "Cierre interactivo de compra en línea",
+        descripcion: "Conectar con delivery de farmacias y e-commerce con entrega en el mismo día.",
+        relevancia: "Media",
+        hallazgo: "Falta llamada a la acción hacia comercio electrónico local.",
+        evidencia: {
+          descripcion: "Plano final con producto",
+          timestamp_s: 28,
+          tags: ["Conversión", "E-commerce"]
+        },
+        insight: "Alta penetración de compras digitales y apps de farmacia en Zapopan.",
+        oportunidad: "Integrar QR interactivo con enlace a plataformas de entrega express."
+      }
+    ],
+    adaptaciones: [
+      {
+        oportunidad_id: "Oportunidad-03",
+        tipo: "EXPLORE",
+        intervencion: "amplify",
+        titulo: "Canvas de Balance y Estilo de Vida",
+        descripcion: "Marco interactivo con consejos de bienestar y atributos destacados del producto.",
+        formato: "canvas",
+        ideal_para: ["Storytelling", "Bienestar"]
+      },
+      {
+        oportunidad_id: "Oportunidad-04",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "QR Express Delivery GDL",
+        descripcion: "Código QR directo a compra online con entrega rápida en la zona metropolitana.",
+        formato: "qr_code",
+        ideal_para: ["Conversión", "E-commerce"]
+      },
+      {
+        oportunidad_id: "Oportunidad-03",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "Branded Bar de Vida Activa",
+        descripcion: "Cintillo inferior contextualizando la pausa saludable con mensaje de marca.",
+        formato: "branded_bar",
+        ideal_para: ["Atención", "Branding"]
+      }
+    ]
+  },
+  {
+    territorio_id: "T03",
+    nombre: "Monterrey - San Pedro & Área Metropolitana",
+    resumen: "Polo industrial y financiero de alta capacidad de compra, con hábitos orientados a productividad, rendimiento personal y tecnología.",
+    caracteristicas_clave: [
+      { icono: "business", titulo: "Polo corporativo", descripcion: "Intensa cultura de trabajo y búsqueda de soluciones eficaces" },
+      { icono: "trending_up", titulo: "Alto poder adquisitivo", descripcion: "Mayor disposición a probar productos premium y de innovación" },
+      { icono: "tv", titulo: "Alta penetración CTV", descripcion: "Consumo prioritario de video en pantallas grandes durante la noche" },
+      { icono: "fitness_center", titulo: "Rendimiento y energía", descripcion: "Alta valoración del bienestar asociado a metas y desempeño" }
+    ],
+    indicadores_cualitativos: [
+      { etiqueta: "Capacidad de gasto", nivel: 5 },
+      { etiqueta: "Cultura de rendimiento", nivel: 5 },
+      { etiqueta: "Consumo CTV", nivel: 5 }
+    ],
+    temas_mapa: ["Productividad", "Calidad de Vida"],
+    oportunidades: [
+      {
+        id: "Oportunidad-05",
+        titulo: "Rendimiento sin interrupciones",
+        descripcion: "Posicionar el alivio rápido como facilitador para mantener el ritmo laboral y personal.",
+        relevancia: "Alta",
+        hallazgo: "La resolución visual es rápida pero no destaca la potencia y rapidez del efecto.",
+        evidencia: {
+          descripcion: "Escena de resolución emocional de alivio",
+          timestamp_s: 15,
+          tags: ["Eficacia", "Rapidez"]
+        },
+        insight: "En Monterrey el tiempo y la productividad son prioritarios; el beneficio debe ser contundente.",
+        oportunidad: "Diseñar un Video Card con comparativa visual de rapidez de acción."
+      },
+      {
+        id: "Oportunidad-06",
+        titulo: "Llamado a la acción orientado a formatos premium",
+        descripcion: "Presentar la presentación de mayor valor agregado o pack familiar.",
+        relevancia: "Media",
+        hallazgo: "Solo se exhibe una presentación estándar sin diferenciación de gama.",
+        evidencia: {
+          descripcion: "Muestra de producto al segundo 22",
+          timestamp_s: 22,
+          tags: ["Portafolio", "Producto"]
+        },
+        insight: "Mercado receptivo a empaques familiares o fórmulas avanzadas.",
+        oportunidad: "Canvas expandido mostrando línea premium y beneficios clínicos."
+      }
+    ],
+    adaptaciones: [
+      {
+        oportunidad_id: "Oportunidad-05",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "Video Card de Rendimiento y Rapidez",
+        descripcion: "Tarjeta lateral destacando la rapidez de acción para no frenar tu día.",
+        formato: "video_card",
+        ideal_para: ["Atención", "Eficacia"]
+      },
+      {
+        oportunidad_id: "Oportunidad-06",
+        tipo: "EXPLORE",
+        intervencion: "amplify",
+        titulo: "Canvas Portafolio Premium MTY",
+        descripcion: "Marco visual con la línea completa de soluciones de bienestar.",
+        formato: "canvas",
+        ideal_para: ["Impacto", "Portafolio"]
+      },
+      {
+        oportunidad_id: "Oportunidad-05",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "Branded Bar de Máxima Eficacia",
+        descripcion: "Barra inferior con mensaje directo sobre rendimiento y alivio.",
+        formato: "branded_bar",
+        ideal_para: ["Branding", "CTA"]
+      }
+    ]
+  },
+  {
+    territorio_id: "T04",
+    nombre: "Puebla - Angelópolis & Corredor Universitario",
+    resumen: "Comunidad joven, dinámica y universitaria con alta adopción de formatos digitales, movilidad en micro-corredores y decisiones de compra ágiles.",
+    caracteristicas_clave: [
+      { icono: "school", titulo: "Comunidad universitaria", descripcion: "Población joven conectada y abierta a nuevas marcas" },
+      { icono: "smartphone", titulo: "Mobile-first", descripcion: "Uso intensivo de redes sociales y streaming en dispositivos móviles" },
+      { icono: "local_cafe", titulo: "Espacios de convivencia", descripcion: "Rutinas en cafeterías, centros comerciales y áreas comunes" },
+      { icono: "paid", titulo: "Sensibilidad a promociones", descripcion: "Respuesta favorable a dinámicas interactivas y descuentos" }
+    ],
+    indicadores_cualitativos: [
+      { etiqueta: "Adopción móvil", nivel: 5 },
+      { etiqueta: "Interacción digital", nivel: 4 },
+      { etiqueta: "Sensibilidad a precio", nivel: 4 }
+    ],
+    temas_mapa: ["Juventud", "Movilidad Ágil"],
+    oportunidades: [
+      {
+        id: "Oportunidad-07",
+        titulo: "Dinámica interactiva con beneficio directo",
+        descripcion: "Incentivar la interacción mediante código QR con promoción exclusiva para estudiantes.",
+        relevancia: "Alta",
+        hallazgo: "El video tiene un tono general pero carece de un incentivo directo de acción.",
+        evidencia: {
+          descripcion: "Tercio final de cierre",
+          timestamp_s: 25,
+          tags: ["Incentivo", "Interacción"]
+        },
+        insight: "Los jóvenes poblanos interactúan más cuando hay un beneficio o cupón claro.",
+        oportunidad: "Implementar un QR interactivo con cupón de primera compra o descuento."
+      }
+    ],
+    adaptaciones: [
+      {
+        oportunidad_id: "Oportunidad-07",
+        tipo: "ADAPT",
+        intervencion: "personalize",
+        titulo: "QR Interactivo con Beneficio Local",
+        descripcion: "Código QR directo a cupón digital canjeable en tiendas de conveniencia.",
+        formato: "qr_code",
+        ideal_para: ["Conversión", "Interacción"]
+      },
+      {
+        oportunidad_id: "Oportunidad-07",
+        tipo: "EXPLORE",
+        intervencion: "amplify",
+        titulo: "Video Card Social & Universitario",
+        descripcion: "Intervención de formato con diseño ágil adaptado a consumo juvenil.",
+        formato: "video_card",
+        ideal_para: ["Conexión", "Engagement"]
+      }
+    ]
+  }
+];
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -281,7 +575,7 @@ export class AppComponent {
     const track = this.territoriesTrack?.nativeElement;
     if (!track) return;
     const firstCard = track.querySelector<HTMLElement>('.v2-territory-card');
-    const cardWidth = (firstCard?.offsetWidth ?? 400) + 20;
+    const cardWidth = (firstCard?.offsetWidth ?? 340) + 20;
     track.scrollBy({ left: cardWidth * direction, behavior: 'smooth' });
     setTimeout(() => this.updateTerritoriesScrollState(), 350);
   }
@@ -290,12 +584,31 @@ export class AppComponent {
     this.updateTerritoriesScrollState();
   }
 
+  onTerritoriesWheel(event: WheelEvent): void {
+    const track = this.territoriesTrack?.nativeElement;
+    if (!track) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (maxScroll <= 0) return;
+
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      const isScrollingDown = event.deltaY > 0;
+      const isAtEnd = track.scrollLeft >= maxScroll - 8;
+      const isAtStart = track.scrollLeft <= 8;
+
+      if ((isScrollingDown && !isAtEnd) || (!isScrollingDown && !isAtStart)) {
+        event.preventDefault();
+        track.scrollBy({ left: event.deltaY, behavior: 'auto' });
+        this.updateTerritoriesScrollState();
+      }
+    }
+  }
+
   updateTerritoriesScrollState(): void {
     const track = this.territoriesTrack?.nativeElement;
     if (!track) return;
     const scrollLeft = track.scrollLeft;
     const firstCard = track.querySelector<HTMLElement>('.v2-territory-card');
-    const cardWidth = (firstCard?.offsetWidth ?? 400) + 20;
+    const cardWidth = (firstCard?.offsetWidth ?? 340) + 20;
     const total = this.ciData?.geo_intelligence?.territorios?.length || 0;
 
     const index = Math.round(scrollLeft / (cardWidth || 1));
@@ -326,26 +639,51 @@ export class AppComponent {
     'report-testing-framework',
   ];
 
+  /**
+   * Returns the nearest scrollable ancestor of the element (e.g. mat-sidenav-content),
+   * falling back to the document scrolling element.
+   */
+  private getScrollContainer(el: HTMLElement): HTMLElement {
+    let node: HTMLElement | null = el.parentElement;
+    while (node && node !== document.body) {
+      const oy = getComputedStyle(node).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight) {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return (document.scrollingElement as HTMLElement) || document.documentElement;
+  }
+
   scrollToReportSection(sectionId: string): void {
     this.activeReportSection = sectionId;
     const element = document.getElementById(sectionId);
-    if (element) {
-      const yOffset = -32;
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    if (!element) return;
+    const container = this.getScrollContainer(element);
+    const yOffset = -32;
+    const isDoc = container === document.scrollingElement || container === document.documentElement;
+    const containerTop = isDoc ? 0 : container.getBoundingClientRect().top;
+    const y = element.getBoundingClientRect().top - containerTop + container.scrollTop + yOffset;
+    container.scrollTo({ top: y, behavior: 'smooth' });
   }
+
+  // Capture phase so scroll events from inner containers (mat-sidenav-content) are detected
+  private readonly reportScrollCaptureListener = (() => {
+    if (typeof document !== 'undefined') {
+      document.addEventListener('scroll', () => this.onReportWindowScroll(), { capture: true, passive: true });
+    }
+    return true;
+  })();
 
   @HostListener('window:scroll')
   onReportWindowScroll(): void {
     if (!this.ciData) return;
-    const scrollPosition = window.pageYOffset + 180;
+    const threshold = 180;
     for (let i = this.reportSectionIds.length - 1; i >= 0; i--) {
       const id = this.reportSectionIds[i];
       const el = document.getElementById(id);
       if (el) {
-        const top = el.getBoundingClientRect().top + window.pageYOffset;
-        if (scrollPosition >= top) {
+        if (el.getBoundingClientRect().top <= threshold) {
           if (this.activeReportSection !== id) {
             this.activeReportSection = id;
           }
@@ -407,6 +745,235 @@ export class AppComponent {
       creative_services: serialize(this.creativeServicesSection),
       testing_framework: serialize(this.testingFrameworkSection),
     };
+  }
+
+  // ── Vista 3: WordPress-style Report Editor State ───────────────────────────
+  isReportEditMode = false;
+  activeEditFieldId: string | null = null;
+  openEditorAccordion: string = 'hero';
+
+  // Editable titles and static copy
+  reportHeroKicker = 'REPORTE';
+  reportHeroTitle = 'Creative Intelligence';
+  reportHeroSubtitle = 'De las señales a decisiones creativas.';
+  reportHeroDesc = 'Analizamos tu contenido, entendemos el contexto de activación, identificamos oportunidades por territorio y las convertimos en adaptaciones creativas.';
+  reportMetaFormat = 'Video';
+
+  sec01Title = 'Creative Evaluation & Interpretation';
+  sec01Subtitle = 'Evaluación ABCD y diagnóstico creativo';
+
+  sec02Title = 'Territorial Context & Creative Opportunities';
+  sec02Subtitle = 'Del contexto territorial a la oportunidad creativa.';
+
+  sec03Title = 'Creative Solutions';
+  sec03Subtitle = 'Personalize & Amplify · Format Matching · Creative Services';
+  editableCreativeFormats: CreativeServiceFormat[] = [];
+
+  sec04Title = 'Testing Framework';
+  sec04Subtitle = 'De la decisión al aprendizaje.';
+  sec04Desc = 'Metodología transversal para validar las oportunidades creativas identificadas por Creative Intelligence mediante experimentación, medición y aprendizaje.';
+  testingHypothesisText = '“Si incorporamos una intervención de branding y CTA sobre el asset original, podemos evaluar su impacto frente a la versión de referencia.”';
+  testingMeasureDesc = 'KPIs definidos según el objetivo de campaña para evaluar el impacto incremental de la intervención.';
+  testingKpiChips: string[] = [
+    'Brand Lift',
+    'Ad Recall',
+    'Consideración de marca',
+    'VTR (Video Completion Rate)',
+    'Click-Through / Activación'
+  ];
+  methodologySteps = [
+    { badge: '01 — CREATE', title: 'Llevar la recomendación a una solución creativa.', desc: 'La oportunidad identificada se convierte en una adaptación o nueva ejecución.' },
+    { badge: '02 — TEST', title: 'Comparar frente al asset original.', desc: 'La nueva versión se contrasta con la creatividad de referencia bajo condiciones comparables.' },
+    { badge: '03 — MEASURE', title: 'Evaluar frente al objetivo.', desc: 'Se observan los KPIs definidos para determinar si la intervención genera una mejora.' },
+    { badge: '04 — LEARN', title: 'Decidir qué mantener, ajustar o volver a probar.', desc: 'Los resultados permiten mantener, ajustar o volver a probar la solución.' }
+  ];
+
+  toggleReportEditMode(): void {
+    this.isReportEditMode = !this.isReportEditMode;
+    if (this.isReportEditMode) {
+      this.ensureReportDataForEditing();
+      this.openEditorAccordion = 'hero';
+      this.selectEditField('hero-title');
+    } else {
+      this.activeEditFieldId = null;
+    }
+  }
+
+  toggleEditorAccordion(section: string): void {
+    this.openEditorAccordion = this.openEditorAccordion === section ? '' : section;
+  }
+
+  selectEditField(fieldId: string): void {
+    this.activeEditFieldId = fieldId;
+    if (typeof document !== 'undefined') {
+      setTimeout(() => {
+        const el = document.querySelector(`[data-edit-id="${fieldId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const track = this.territoriesTrack?.nativeElement;
+          if (track && track.contains(el)) {
+            const cardEl = el as HTMLElement;
+            const scrollTarget = cardEl.offsetLeft - (track.clientWidth - cardEl.offsetWidth) / 2;
+            track.scrollTo({ left: Math.max(0, scrollTarget), behavior: 'smooth' });
+            setTimeout(() => this.updateTerritoriesScrollState(), 200);
+          }
+        }
+      }, 60);
+    }
+  }
+
+  ensureReportDataForEditing(): void {
+    if (!this.ciData) {
+      this.ciData = {
+        meta: {
+          brand: this.brandName || 'Cliente',
+          campaign: this.campaignName || 'Campaña',
+          country: this.country || 'Global',
+          objective: this.selectedFullVideoObjective || 'awareness',
+          date: this.activationDate || new Date().toISOString().slice(0, 10),
+          video_name: this.selectedFile?.name || 'Video',
+          video_duration: this.selectedFileDurationStr || '0:30',
+          video_url: this.videoPath || null,
+          internal_ref: this.internalReference || '',
+        },
+        contexto_campania: {},
+        evaluacion_creativa: null,
+        geo_intelligence: null,
+        testing_framework: null,
+      } as any;
+    }
+
+    const data: any = this.ciData;
+
+    if (!data.evaluacion_creativa) {
+      data.evaluacion_creativa = {
+        score: 82,
+        score_max: 100,
+        score_label: 'Excelente',
+        abcd_dimensiones: {
+          attention_score: 85,
+          branding_score: 90,
+          connection_score: 75,
+          direction_score: 80,
+        },
+        abcd: {
+          attention: { hallazgo: 'La creatividad capta la atención mediante visuales dinámicos, movimiento y una narrativa centrada en la aventura.', valor: '', accion: '' },
+          branding: { hallazgo: 'La marca y el producto permanecen claramente identificables a lo largo de la pieza, favoreciendo el reconocimiento de marca.', valor: '', accion: '' },
+          connection: { hallazgo: 'La historia genera una conexión emocional al asociar el producto con exploración, aventura y estilo de vida.', valor: '', accion: '' },
+          direction: { hallazgo: 'El cierre orienta claramente a la audiencia hacia el llamado a la acción y la propuesta de valor.', valor: '', accion: '' },
+        },
+        strengths: ['Hook inicial visualmente dinámico', 'Alta presencia de marca y logo visible', 'Conexión emocional y ritmo ágil'],
+        weaknesses: ['El llamado a la acción final podría tener mayor contraste', 'Aumentar la presencia de producto en el tercio medio'],
+        descripcion: 'El video demuestra una sólida construcción audiovisual con alto impacto en atención y recordación de marca.',
+        insight_principal: 'La narrativa logra retener al espectador en los primeros segundos e integra la marca con fluidez.',
+      };
+    }
+
+    const ec: any = data.evaluacion_creativa;
+    if (ec) {
+      if (!ec.abcd_dimensiones) {
+        ec.abcd_dimensiones = { attention_score: 85, branding_score: 90, connection_score: 75, direction_score: 80 };
+      }
+      if (!ec.abcd) {
+        ec.abcd = {
+          attention: { hallazgo: '', valor: '', accion: '' },
+          branding: { hallazgo: '', valor: '', accion: '' },
+          connection: { hallazgo: '', valor: '', accion: '' },
+          direction: { hallazgo: '', valor: '', accion: '' },
+        };
+      }
+      if (!ec.strengths) ec.strengths = [];
+      if (!ec.weaknesses) ec.weaknesses = [];
+    }
+
+    // Geo intelligence scaffold if empty or single
+    if (!data.geo_intelligence) {
+      data.geo_intelligence = {
+        resumen_ejecutivo: 'El análisis territorial identifica oportunidades clave de hiperlocalización asociadas a patrones de movilidad urbana y consumo cotidiano.',
+        datos_clave: [
+          { icono: 'bar_chart', valor: '88%', titulo: 'Conectividad urbana', subtitulo: 'Acceso móvil constante' },
+          { icono: 'commute', valor: '3.8h', titulo: 'Movilidad diaria', subtitulo: 'Tiempo en transporte' },
+          { icono: 'devices', valor: '72%', titulo: 'Consumo multipantalla', subtitulo: 'CTV + Móvil simultáneo' }
+        ],
+        territorios: JSON.parse(JSON.stringify(DEFAULT_MOCK_TERRITORIOS)),
+      };
+    } else if (!data.geo_intelligence.territorios || data.geo_intelligence.territorios.length <= 1) {
+      data.geo_intelligence.territorios = JSON.parse(JSON.stringify(DEFAULT_MOCK_TERRITORIOS));
+    }
+
+    if (this.editableCreativeFormats.length === 0 && this.creativeServicesSection.data?.formats) {
+      this.editableCreativeFormats = JSON.parse(JSON.stringify(this.creativeServicesSection.data.formats));
+    }
+  }
+
+  addStrength(): void {
+    this.ensureReportDataForEditing();
+    this.ciData?.evaluacion_creativa?.strengths?.push('Nueva fortaleza detectada');
+  }
+
+  removeStrength(idx: number): void {
+    this.ciData?.evaluacion_creativa?.strengths?.splice(idx, 1);
+  }
+
+  addWeakness(): void {
+    this.ensureReportDataForEditing();
+    this.ciData?.evaluacion_creativa?.weaknesses?.push('Nueva oportunidad de mejora');
+  }
+
+  removeWeakness(idx: number): void {
+    this.ciData?.evaluacion_creativa?.weaknesses?.splice(idx, 1);
+  }
+
+  addTerritory(): void {
+    this.ensureReportDataForEditing();
+    const list = this.ciData?.geo_intelligence?.territorios;
+    if (!list) return;
+    const count = list.length + 1;
+    list.push({
+      territorio_id: `T0${count}`,
+      nombre: `Nuevo Territorio 0${count}`,
+      resumen: 'Descripción de las oportunidades y características de este territorio.',
+      caracteristicas_clave: [
+        { icono: 'location_city', titulo: 'Dinámica urbana', descripcion: 'Actividad relevante en el territorio' }
+      ],
+      indicadores_cualitativos: [
+        { etiqueta: 'Relevancia', nivel: 4 }
+      ],
+      temas_mapa: ['Oportunidad'],
+      oportunidades: [],
+      adaptaciones: []
+    } as any);
+    setTimeout(() => {
+      this.updateTerritoriesScrollState();
+      this.selectEditField(`geo-territory-${count - 1}`);
+    }, 100);
+  }
+
+  removeTerritory(idx: number): void {
+    const list = this.ciData?.geo_intelligence?.territorios;
+    if (list && list.length > 1) {
+      list.splice(idx, 1);
+      this.updateTerritoriesScrollState();
+    }
+  }
+
+  addKpiChip(): void {
+    this.testingKpiChips.push('Nuevo KPI');
+  }
+
+  removeKpiChip(idx: number): void {
+    this.testingKpiChips.splice(idx, 1);
+  }
+
+  saveReportChanges(): void {
+    this.ciJson = JSON.stringify(this.ciData, null, 2);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('v2_edited_report', this.ciJson);
+      }
+    } catch (_) {}
+    this.isReportEditMode = false;
+    this.activeEditFieldId = null;
   }
 
   // ── Territory Modal State ──────────────────────────────────────────────────
@@ -494,13 +1061,16 @@ export class AppComponent {
 
   // ── Creative Evaluation (ABCD) Modal State ──────────────────────────────
   isAbcdModalOpen = false;
+  selectedAbcdDimension: 'attention' | 'branding' | 'connection' | 'direction' | 'general' | null = null;
 
-  openAbcdModal(): void {
+  openAbcdModal(dimension: 'attention' | 'branding' | 'connection' | 'direction' | 'general'): void {
+    this.selectedAbcdDimension = dimension;
     this.isAbcdModalOpen = true;
   }
 
   closeAbcdModal(): void {
     this.isAbcdModalOpen = false;
+    this.selectedAbcdDimension = null;
   }
 
   @HostListener('document:keydown.escape')
@@ -853,7 +1423,7 @@ export class AppComponent {
     switch (this.wizardStep) {
       case 1: return this.section1Complete;
       case 2: return this.section2Complete;
-      case 3: return true;
+      case 3: return !!(this.geoCsvSummary && this.hasGeoData);
       case 4: return !!(this.selectedFile || this.selectedHistoryRun);
       default: return false;
     }
@@ -882,7 +1452,7 @@ export class AppComponent {
   }
 
   wizardNext() {
-    if (this.wizardStep < 5 && (this.canContinueWizard || this.wizardStep === 3)) {
+    if (this.wizardStep < 5 && this.canContinueWizard) {
       this.setWizardStep(this.wizardStep + 1);
     }
   }
@@ -893,7 +1463,12 @@ export class AppComponent {
 
   /** Navegación directa (p. ej. "Editar" en el resumen): sólo a pasos ya habilitados. */
   wizardGoTo(step: number) {
-    if (step <= 1 || (step === 2 && this.section1Complete) || (step >= 3 && this.section2Complete)) {
+    if (
+      step <= 1 ||
+      (step === 2 && this.section1Complete) ||
+      (step === 3 && this.section2Complete) ||
+      (step >= 4 && this.section2Complete && !!(this.geoCsvSummary && this.hasGeoData))
+    ) {
       this.setWizardStep(step);
     }
   }
@@ -1351,93 +1926,7 @@ export class AppComponent {
               { icono: "commute", valor: "3.8h", titulo: "Movilidad diaria", subtitulo: "Tiempo en transporte" },
               { icono: "devices", valor: "72%", titulo: "Consumo multipantalla", subtitulo: "CTV + Móvil simultáneo" }
             ],
-            territorios: [
-              {
-                territorio_id: "T01",
-                nombre: "Ciudad de México - Cuauhtémoc",
-                resumen: "Zona de alta densidad urbana y movilidad continua con consumidores que priorizan soluciones rápidas.",
-                caracteristicas_clave: [
-                  { icono: "location_city", titulo: "Densidad urbana", descripcion: "Alta concentración de actividad laboral y comercial" },
-                  { icono: "commute", titulo: "Movilidad intensa", descripcion: "Desplazamientos recurrentes en transporte y vía pública" },
-                  { icono: "devices", titulo: "Conexión digital", descripcion: "Consumo de video en múltiples pantallas a lo largo del día" },
-                  { icono: "directions_run", titulo: "Rutinas activas", descripcion: "Búsqueda constante de conveniencia y bienestar práctico" }
-                ],
-                indicadores_cualitativos: [
-                  { etiqueta: "Movilidad urbana", nivel: 5 },
-                  { etiqueta: "Sensibilidad a conveniencia", nivel: 4 },
-                  { etiqueta: "Adopción digital", nivel: 5 }
-                ],
-                temas_mapa: ["Movilidad", "Bienestar Urbano"],
-                oportunidades: [
-                  {
-                    id: "Oportunidad-01",
-                    titulo: "Conexión con rutinas urbanas matutinas",
-                    descripcion: "Alinear el mensaje de bienestar con el inicio de la jornada laboral y desplazamientos.",
-                    relevancia: "Alta",
-                    hallazgo: "El producto se introduce en un contexto cotidiano pero la marca tarda en consolidar su llamado.",
-                    evidencia: {
-                      descripcion: "Escena de inicio con preparación matutina",
-                      timestamp_s: 4,
-                      tags: ["Rutina", "Inicio"]
-                    },
-                    insight: "En CDMX la atención compite con desplazamientos rápidos; se requiere claridad inmediata.",
-                    oportunidad: "Incorporar una barra persistente con llamado a la acción enfocado en conveniencia."
-                  },
-                  {
-                    id: "Oportunidad-02",
-                    titulo: "Activación omnicanal en puntos de conveniencia",
-                    descripcion: "Facilitar la conversión y ubicación de producto en farmacias y tiendas locales.",
-                    relevancia: "Media",
-                    hallazgo: "El cierre no ofrece un canal inmediato de compra o consulta.",
-                    evidencia: {
-                      descripcion: "Cierre del video con imagen de producto",
-                      timestamp_s: 26,
-                      tags: ["Cierre", "Packshot"]
-                    },
-                    insight: "Los usuarios urbanos valoran la activación rápida vía móvil en su trayecto.",
-                    oportunidad: "Agregar código QR interactivo para compra inmediata o localización de tiendas."
-                  }
-                ],
-                adaptaciones: [
-                  {
-                    oportunidad_id: "Oportunidad-01",
-                    tipo: "ADAPT",
-                    intervencion: "personalize",
-                    titulo: "Branded Bar de Rutina Urbana",
-                    descripcion: "Barra inferior con branding y mensaje enfocado en alivio durante el trayecto diario.",
-                    formato: "branded_bar",
-                    ideal_para: ["Branding", "CTA Claro"]
-                  },
-                  {
-                    oportunidad_id: "Oportunidad-01",
-                    tipo: "EXPLORE",
-                    intervencion: "amplify",
-                    titulo: "Video Card de Beneficios Matutinos",
-                    descripcion: "Tarjeta interactiva destacando beneficios clave del producto en formato dinámico.",
-                    formato: "video_card",
-                    ideal_para: ["Storytelling", "Educación"]
-                  },
-                  {
-                    oportunidad_id: "Oportunidad-02",
-                    tipo: "ADAPT",
-                    intervencion: "personalize",
-                    titulo: "Activación QR Local CDMX",
-                    descripcion: "Código QR dinámico que dirige a sucursales y puntos de venta en CDMX.",
-                    formato: "qr_code",
-                    ideal_para: ["Conversión Directa", "Activación"]
-                  },
-                  {
-                    oportunidad_id: "Oportunidad-02",
-                    tipo: "EXPLORE",
-                    intervencion: "amplify",
-                    titulo: "Canvas de Exploración Territorial",
-                    descripcion: "Marco visual expandido con catálogo de presentaciones y beneficios.",
-                    formato: "canvas",
-                    ideal_para: ["Impacto Visual", "Inmersión"]
-                  }
-                ]
-              }
-            ]
+            territorios: JSON.parse(JSON.stringify(DEFAULT_MOCK_TERRITORIOS)),
           },
           testing_framework: {
             testing_framework: [
@@ -2475,12 +2964,12 @@ export class AppComponent {
     return territory.demografia?.clasificacion || '';
   }
 
-  /** Número de adaptaciones agregadas de todas las oportunidades del territorio. */
+  /**
+   * Número de adaptaciones del territorio.
+   * Usa el mismo view-model que el modal para que la tarjeta y el detalle siempre coincidan.
+   */
   getTerritoryAdaptationCount(territory: V2Territory): number {
-    return (territory.oportunidades_creativas || []).reduce(
-      (total, opportunity) => total + (opportunity.elementos_de_adaptacion?.length || 0),
-      0,
-    );
+    return buildTerritoryModalViewModel(territory).adaptations.length;
   }
 
   /**
@@ -2521,8 +3010,13 @@ export class AppComponent {
       zoom: 4,
       pitch: 45,
       bearing: 0,
-      attributionControl: false
+      attributionControl: false,
+      cooperativeGestures: true
     });
+
+    try {
+      this.mapInstance.scrollZoom.disable();
+    } catch (_) {}
 
     if (this.h3MapData && this.h3MapData.length > 0) {
 
@@ -2653,12 +3147,41 @@ export class AppComponent {
       this.modalMapInstance = null;
     }
 
+    let defaultCenter: [number, number] = [-102.5528, 23.6345];
+    let defaultZoom = 4;
+    let mapDataToUse = this.h3MapData || [];
+
+    // Filter by state/municipality if the active territory has a matching name
+    if (this.activeTerritory && this.activeTerritory.nombre) {
+      const territoryName = this.activeTerritory.nombre.toLowerCase();
+      const filtered = mapDataToUse.filter((d: any) => 
+        (d.estado && territoryName.includes(d.estado.toLowerCase())) || 
+        (d.municipio && territoryName.includes(d.municipio.toLowerCase()))
+      );
+      if (filtered.length > 0) {
+        mapDataToUse = filtered;
+      }
+    }
+
+    if (mapDataToUse.length > 0) {
+      const maxHex = mapDataToUse.reduce((prev: any, current: any) => (prev.value > current.value) ? prev : current);
+      if (maxHex && maxHex.h3_id && typeof h3 !== 'undefined') {
+        try {
+          const [lat, lng] = h3.cellToLatLng(maxHex.h3_id);
+          defaultCenter = [lng, lat];
+          defaultZoom = 10;
+        } catch (e) {
+          console.warn('h3ToGeo error:', e);
+        }
+      }
+    }
+
     // Initialize MapLibre base map
     this.modalMapInstance = new maplibregl.Map({
       container: 'modal-map-container',
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-      center: [-102.5528, 23.6345], // Centro de México
-      zoom: 4,
+      center: defaultCenter,
+      zoom: defaultZoom,
       pitch: 45,
       bearing: 0,
       attributionControl: false
@@ -3439,6 +3962,13 @@ export class AppComponent {
       connection: 'La historia genera una conexión emocional al asociar el producto con exploración, aventura y estilo de vida.',
       direction: 'La creatividad comunica la experiencia de producto, aunque la propuesta puede reforzarse con un mensaje o llamado a la acción más claro.',
     })[dimension];
+  }
+
+  getCreativeOverviewDimensionValue(dimension: 'attention' | 'branding' | 'connection' | 'direction'): string {
+    const valor = this.compassData?.evaluacion_creativa?.abcd?.[dimension]?.valor;
+    if (valor) return valor;
+    if (!environment.enableReportMocks) return '';
+    return '';
   }
 
   getAbcdScoreBadge(): string {
@@ -5082,7 +5612,9 @@ export class AppComponent {
 
   setEvalPrompt() {
     this.evalPrompt =
-      CONFIG.vertexAi.abcdBusinessObjectives[this.selectedAbcdType].promptPart;
+      (CONFIG.vertexAi.abcdBusinessObjectives as Record<string, { promptPart: string }>)[
+        this.selectedAbcdType as string
+      ]?.promptPart ?? '';
   }
 
   parseContentMarkdown() {

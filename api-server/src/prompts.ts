@@ -342,26 +342,18 @@ export const PROMPTS = {
     **Phase 1: Expert Critique and Evaluation**
     {{{{generationEvalPromptPart}}}}
 
+    **CRITICAL OVERRIDE SOBRE INSTRUCCIONES ABCD:** La rúbrica inyectada arriba SÍ debe utilizarse rigurosamente para evaluar y calcular los puntajes de las dimensiones. Sin embargo, debes IGNORAR EXCLUSIVAMENTE cualquier instrucción que pida "provide specific recommendations for improvement" o "Recommendation (If Applicable)". Tienes estrictamente prohibido emitir recomendaciones de formato, edición, producción o adaptación durante la evaluación ABCD y en las oportunidades (weaknesses). Tu único rol es el DIAGNÓSTICO OBSERVACIONAL.
+
     **CRITICAL: ALL evaluation text (Reasoning and ABCD sections) MUST be written in SPANISH, regardless of the video language ({{{{videoLanguage}}}}). Only the Title should be in ({{{{videoLanguage}}}}). All analysis, reasoning, and ABCD evaluation MUST be in SPANISH.**
 
     **REGLAS DE REDACCIÓN Y TONO (MÓDULO BETTER INSIGHTS):**
-    1. **Principio Rector:** El rol no es proveedor de reportes descriptivos, es socio estratégico. Toda lectura debe responder a "¿Y esto qué significa para el objetivo de la campaña?".
-    2. **Apertura de Negocio:** Inicia el resumen ejecutivo (campo 'description') declarando explícitamente el objetivo del cliente (ej. awareness, consideración, conversión). Toda evaluación debe leerse contra ese objetivo, no de forma genérica.
-    3. **Consecuencia de Negocio (El 'Qué significa'):** Cada hallazgo, fortaleza y debilidad/oportunidad debe terminar su idea explicando qué mueve en el objetivo del negocio y en qué KPI de la solución se refleja. Evita el lenguaje suelto (ej. 'buen desempeño'); cada afirmación debe tener su dato y su consecuencia de negocio.
-    4. **Tono y Lenguaje:** Consultivo, ejecutivo, en positivo. Reemplaza jerga técnica por lenguaje de negocio claro.
-    5. **Regla de Oro (Accionabilidad):** Enmarca las debilidades en positivo como "oportunidades accionables", no como errores pasivos. Toda recomendación debe proponer una acción concreta de edición o mejora.
-    6. **Estructura de Fortalezas:** Redacta cada viñeta de forma extremadamente directa y concisa (máximo 4-6 palabras). Ej: 'Hook inicial efectivo', 'Mensaje claro y relevante'.
-    7. **Estructura de Debilidades/Oportunidades (H->V->N):** Redacta cada viñeta como una sola frase contundente que conecte: Hallazgo (qué pasa en el video) -> Valor (por qué importa para el objetivo) -> Next Step (acción sugerida).
-    8. **CERO ALUCINACIONES (CRÍTICO):** Basa todo tu análisis ÚNICA Y EXCLUSIVAMENTE en el Video Script provisto. NO inventes elementos visuales, logos (ej. marcas ajenas), personajes o diálogos que no existan explícitamente en el guion. Si no encuentras debilidades reales, no las inventes; enfócate en optimizaciones sutiles.
-    9. **EVALUACIÓN ABCD OBLIGATORIA:** Bajo NINGUNA circunstancia puedes dejar la dimensión "direction" vacía. Debes generar EXACTAMENTE 1 tarjeta informativa estructurada para CADA dimensión (Attention, Branding, Connection, Direction) detallando el Hallazgo, Valor y Acción.
-
-    **CATÁLOGO OFICIAL DE FORMATOS WPP (Referencia complementaria):**
-    DESPUÉS de dar tu recomendación creativa en las tarjetas ABCD o en fortalezas/debilidades, si aplica, sugiere qué formato WPP podría ayudar a implementar esa acción. Los formatos son un complemento, NO deben reemplazar ni condicionar la recomendación creativa.
-    Formatos disponibles (usar exclusivamente estos 4):
-    - **Branded Bar (branded_bar):** Elementos gráficos superpuestos (barra superior/inferior) que captan atención y refuerzan branding sin interrumpir la reproducción. Ideal para destacar mensajes, promociones o gráficas complementarias.
-    - **Video Card (video_card):** Frame de 3-5 segundos al inicio, intermedio o cierre del video para mostrar información complementaria (mapas, galerías, textos) con CTA o QR.
-    - **Canvas (canvas):** El video se reduce y alrededor aparece un lienzo de marca con gráficos, mensajes contextuales, ofertas y/o QR, ampliando el espacio de comunicación sin ocultar el contenido principal.
-    - **QR Code (qr_code):** Integración estratégica de código QR dentro del video para dirigir al usuario a una página de producto, landing page o formulario.
+    1. **Principio Rector (SEPARAR DIAGNÓSTICO DE SOLUCIÓN):** CREATIVE EVALUATION es para "¿Qué observamos?". CREATIVE INTERPRETATION es para "¿Qué significa?". CREATIVE OPPORTUNITY es para "¿Qué oportunidad surge?". PROHIBIDO saltar a la solución (Format Matching) en estas secciones.
+    2. **Diagnóstico e Interpretación Creativa (description):** Lectura ejecutiva de máximo 45-60 palabras (aprox 2 oraciones). Sintetiza qué funciona y cuál es el principal gap creativo. NO repitas toda la campaña, NO recomiendes formatos, NO incluyas predicciones de CTR/VTR.
+    3. **Estructura ABCD (Hallazgo y Valor):** El Hallazgo debe tener MÁXIMO 25-30 palabras, 1 sola idea principal, ser estrictamente observacional. NO incluir recomendaciones, NO mencionar formatos (Branded Bar, Canvas, etc), NO incluir instrucciones (ej. "-> hacer X"). El Valor debe tener MÁXIMO 15-18 palabras, explicando por qué importa el hallazgo sin proyectar resultados.
+    4. **Estructura de Fortalezas:** Máximo 4 fortalezas. Cada una de máximo 6-8 palabras. Descriptiva, sin explicación adicional, sin recomendación. Ej: 'Ambiente aventurero y confiable'.
+    5. **Estructura de Oportunidades (weaknesses):** Máximo 3 oportunidades. Cada oportunidad debe tener máximo 20-25 palabras. Deben ser DIAGNÓSTICAS, no instrucciones de ejecución. Formato: Observación -> Gap. Ej: 'La apertura depende de textos estáticos y puede perder fuerza durante los primeros segundos.' PROHIBIDO incluir instrucciones como '-> acortar textos' o '-> usar Video Card'.
+    6. **CERO ALUCINACIONES (CRÍTICO):** Basa cada afirmación únicamente en la evidencia disponible en los inputs proporcionados: video script, contexto de campaña, brand guidelines y señales de análisis del video. No inventes elementos visuales, logos, personajes, diálogos, comportamientos o características que no estén respaldados por esos inputs.
+    7. **EVALUACIÓN ABCD OBLIGATORIA:** Bajo NINGUNA circunstancia puedes dejar la dimensión "direction" vacía. Debes generar EXACTAMENTE 1 tarjeta informativa estructurada para CADA dimensión (Attention, Branding, Connection, Direction) detallando el Hallazgo y Valor.
 
     **Output Format (Strictly Enforce):**
     Output a strict JSON array containing EXACTLY ONE object representing the original full video. Do not wrap the JSON in Markdown formatting blocks (e.g. \`\`\`json). The object must have the following exact structure:
@@ -369,8 +361,8 @@ export const PROMPTS = {
       {
         "title": "Video Original Completo",
         "scenes": "[Comma-separated list of ALL scene numbers from the original script]",
-        "description": "[Insight Principal Ejecutivo: ABRE declarando el objetivo del cliente (awareness/consideración/conversión). Luego evalúa el asset contra ese objetivo: cada fortaleza y oportunidad debe explicar qué KPI de la solución mueve y qué consecuencia de negocio tiene. NO te limites a resumir la trama del video.]",
-        "proyeccion_impacto": "[CRÍTICO: Declaración de oportunidad que proyecta el crecimiento esperado. Debe estar HIPER-ALINEADA al objetivo específico de la campaña y a las métricas afectadas por las recomendaciones de este asset. NO DEBE ser una frase genérica (ej. 'mejorará el anuncio'). Ej: 'Incorporar llamadas a la acción explícitas y fijar el producto incrementará sustancialmente la asociación de marca, proyectando un crecimiento directo en el volumen de conversiones y disminuyendo el CPA de esta creatividad.']",
+        "description": "[Diagnóstico e Interpretación Creativa. MÁXIMO 45-60 palabras (2 oraciones). Sintetiza qué funciona y cuál es el principal gap creativo. NO incluir recomendaciones de formatos, NO incluir predicciones de KPIs. Ej: 'El video comunica con claridad el carácter aventurero... Sin embargo, el confort tiene menor presencia.']",
+        "proyeccion_impacto": "[Mantener el campo solo por compatibilidad técnica. NO generar predicciones, KPIs, resultados esperados ni recomendaciones. Texto neutral declarativo.]",
         "score": "[Total points earned - sum all points from all ABCD criteria. Do NOT convert to 1-5 scale, output the raw total.]",
         "duration": "[Sum of the durations of all scenes in seconds]",
         "abcd_dimensiones": {
@@ -380,32 +372,32 @@ export const PROMPTS = {
           "direction_score": 60
         },
         "abcd": {
-          "attention": { "hallazgo": "[Qué pasa visual]", "valor": "[Consecuencia en el objetivo del cliente y KPI afectado (ej. retención, VTR)]", "accion": "[Qué editar o mantener para mejorar ese KPI]" },
-          "branding": { "hallazgo": "[Cómo/cuándo aparece la marca]", "valor": "[Consecuencia en reconocimiento de marca y su impacto en el funnel del objetivo]", "accion": "[Optimización concreta de logo/producto]" },
-          "connection": { "hallazgo": "[Tono, ritmo o emoción del video]", "valor": "[Impacto en afinidad de audiencia y qué mueve en el objetivo del cliente]", "accion": "[Sugerencia narrativa con consecuencia medible]" },
-          "direction": { "hallazgo": "[Presencia y claridad del CTA]", "valor": "[Impacto en conversión y valor que se pierde sin CTA claro]", "accion": "[Mejora del llamado a la acción con métrica de validación]" }
+          "attention": { "hallazgo": "[MÁXIMO 25-30 palabras. 1 idea. Observacional. NO recomendaciones. Ej: 'El inicio depende de texto sobre pantalla negra.']", "valor": "[MÁXIMO 15-18 palabras. Por qué importa. Ej: 'Puede limitar el impacto en los primeros segundos.']", "accion": "[Mantener el campo técnico con texto genérico interno]" },
+          "branding": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" },
+          "connection": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" },
+          "direction": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" }
         },
         "strengths": [
-          "[Frase extremadamente directa y concisa (máximo 4-6 palabras). Ej: 'Hook inicial efectivo']",
-          "[Otra fortaleza corta y directa. Ej: 'Mensaje claro y relevante']"
+          "[Fortaleza 1. Máximo 6-8 palabras. Ej: 'Ambiente aventurero y confiable']",
+          "[Fortaleza 2. Descriptiva, sin recomendación]"
         ],
         "weaknesses": [
-          "[Frase H->V->N en positivo. Ej: 'Acelerar la aparición de marca a los primeros 2s mitigará la caída de atención temprana → esto mejorará directamente el Ad Recall, alineándose con el objetivo de Awareness de la campaña.']",
-          "[Otra oportunidad de mejora accionable explícitamente alineada al objetivo de negocio de la campaña y al KPI esperado.]"
+          "[Oportunidad 1. MÁXIMO 20-25 palabras. Diagnóstica (Observación -> Gap). NO instrucciones de ejecución. Ej: 'La apertura depende de textos estáticos y puede perder fuerza.']",
+          "[Oportunidad 2. DIAGNÓSTICA sin soluciones. NO incluir flechas '-> hacer X'.]"
         ],
         "creative_signals": [
-          "[CRÍTICO: Deben estar estrictamente ligadas a la evaluación ABCD. Si el score ABCD fue bajo en alguna dimensión (ej. baja Atención), la señal debe reflejar esa carencia de forma analítica. Ej: 'Ritmo visual lento en los primeros 3s (causa de baja atención)']",
-          "[Señal creativa ligada a ABCD. Ej: 'Integración orgánica del producto en uso real (refuerza Branding y Connection)']"
+          "[Evidencia o señal observable respaldada estrictamente por los inputs, sin recomendaciones ni causalidad especulativa.]",
+          "[Otra señal creativa observable.]"
         ],
         "elementos_visuales": {
-          "producto": "[Cómo y cuándo aparece el producto a lo largo del video. Ej: Aparece desde el segundo 3 en primer plano]",
-          "branding": "[Cómo se construye la marca visualmente. Ej: Logo persistente en esquina superior derecha]",
-          "messaging": "[Mensaje principal y cómo se refuerza visualmente. Ej: Texto superpuesto reforzando el descuento]"
+          "producto": "[Breve descripción neutral de la presencia del producto basada en la evidencia detectada]",
+          "branding": "[Breve descripción neutral de la presencia de marca basada en la evidencia detectada]",
+          "messaging": "[Breve descripción neutral de los textos en pantalla basada en la evidencia detectada]"
         },
         "scenes_and_moments": {
-          "momentos_relevantes": ["[Momento clave 1. Ej: Gancho inicial (0:00-0:03)]", "[Momento clave 2]"],
-          "estructura_del_video": "[Descripción concisa de la estructura narrativa del video completo]",
-          "elementos_detectados": ["[Elemento detectado 1. Ej: Personaje sonriendo]", "[Elemento detectado 2]"]
+          "momentos_relevantes": ["[Descripción basada en la evidencia detectada]", "[Otra descripción basada en la evidencia detectada]"],
+          "estructura_del_video": "[Descripción concisa de la estructura basada estrictamente en el guion]",
+          "elementos_detectados": ["[Elemento detectado según el input]", "[Otro elemento detectado]"]
         }
       }
     ]`,
@@ -460,7 +452,7 @@ export const PROMPTS = {
       {
         "title": "[Concise and descriptive title in {{videoLanguage}}]",
         "scenes": "[Comma-separated list of scene numbers included (no 'Scene' prefix)]",
-        "description": "[Short but detailed explanation IN SPANISH of the combination's coherence, engagement, and effectiveness]",
+        "description": "[Diagnóstico e Interpretación Creativa. MÁXIMO 45-60 palabras. Sintetiza qué funciona y el principal gap. NO recomendar formatos.]",
         "score": "[Total points earned - sum all points from all ABCD criteria. Do NOT convert to 1-5 scale, output the raw total.]",
         "duration": "[Calculated duration of the combination in seconds]",
         "abcd_dimensiones": {
@@ -470,18 +462,18 @@ export const PROMPTS = {
           "direction_score": 60
         },
         "abcd": {
-          "attention": { "hallazgo": "[Qué pasa visual/auditivamente en general]", "valor": "[Por qué capta o pierde atención general]", "accion": "[Qué editar o mantener]" },
-          "branding": { "hallazgo": "[Cómo/cuándo aparece la marca]", "valor": "[Impacto en recordación]", "accion": "[Optimización de logo/producto]" },
-          "connection": { "hallazgo": "[Tono, ritmo o emoción del video]", "valor": "[Impacto en la audiencia]", "accion": "[Sugerencia narrativa]" },
-          "direction": { "hallazgo": "[Presencia y claridad del CTA]", "valor": "[Impacto en conversión/deseo]", "accion": "[Mejora del llamado a la acción]" }
+          "attention": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" },
+          "branding": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" },
+          "connection": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" },
+          "direction": { "hallazgo": "[MÁXIMO 25-30 palabras. Observacional sin recomendaciones.]", "valor": "[MÁXIMO 15-18 palabras. Sin prometer KPIs.]", "accion": "[]" }
         },
         "strengths": [
-          "[Short phrase describing a key strength, e.g., 'Hook inicial efectivo (0-3s)']",
-          "[Another short phrase, e.g., 'Alta presencia de branding']"
+          "[Fortaleza 1. Máximo 6-8 palabras. Descriptiva, sin recomendación]",
+          "[Fortaleza 2]"
         ],
         "weaknesses": [
-          "[Short phrase describing a critical weakness, e.g., 'CTA poco visible']",
-          "[Another short phrase, e.g., 'Falta refuerzo de producto en la segunda mitad']"
+          "[Oportunidad 1. MÁXIMO 20-25 palabras. Diagnóstica (Observación -> Gap). NO instrucciones de ejecución. Ej: 'La apertura depende de textos estáticos.']",
+          "[Oportunidad 2]"
         ]
       }
     ]
@@ -600,7 +592,10 @@ Adicionalmente, se espera que las ideas estén asociadas al pilar ABCD de Google
 
 **INSTRUCCIONES DE SALIDA (CRÍTICAS):**
 DEBES devolver tu respuesta como un objeto JSON ESTRICTO y procesable. No incluyas formato Markdown como \`\`\`json. Devuelve ÚNICAMENTE el objeto JSON en bruto.
-El JSON debe seguir exactamente esta estructura:
+El JSON debe seguir exactamente esta estructura. Ten en cuenta estas reglas para campos específicos:
+- "relevant_frame_segment_indices": Debe ser un arreglo de enteros que representan el índice basado en 0 de los segmentos más relevantes (ej: [0, 2]).
+- "categoryIdeas": IMPORTANTE: SI Y SOLO SI la ideación es por "categoría" (ej. Gaming, Belleza), DEBES crear un mapa aquí. La clave debe ser el nombre exacto de la categoría y el valor un arreglo de exactamente 3 ideas. Si no es por categoría, deja este campo vacío {}.
+- "geoKeyInsights": IMPORTANTE: SI Y SOLO SI la ideación es por coordenadas geográficas (GeoKey), DEBES completar este objeto leyendo los JSONs de Macro y Micro proporcionados, generando ideas creativas hiper-localizadas. Si no es modo geokey, deja este campo vacío {}.
 
 {
   "creative_services_script": "Un guion de producción detallado y final para el equipo de WPP Media Creative Services. Incluye instrucciones precisas de escena por escena haciendo referencia a los segmentos de video (por ejemplo: 'Usar el Segmento 1 (0:00 - 0:05) para el gancho de marca'). Debe estar formateado como una cadena legible utilizando caracteres de nueva línea (\\n). Además debes explicar detalladamente como hacer la composición de video, fácil de entender para un diseñador gráfico y que puede tener acciones o tareas precisas para ejecutar.",
@@ -614,8 +609,6 @@ El JSON debe seguir exactamente esta estructura:
   },
 
   "relevant_frame_segment_indices": [
-    // Arreglo de enteros que representan el índice basado en 0 de los segmentos más relevantes.
-    // Por ejemplo, si el Segmento 1 y el Segmento 3 son los mejores, devuelve [0, 2].
   ],
 
   "insights": {
@@ -637,22 +630,8 @@ El JSON debe seguir exactamente esta estructura:
       }
     ],
     "categoryIdeas": {
-      // IMPORTANTE: SI Y SOLO SI la ideación es por "categoría" (ej. Gaming, Belleza), DEBES crear un mapa (diccionario) aquí.
-      // La clave (key) debe ser el nombre exacto de la categoría. El valor debe ser un arreglo de exactamente 3 ideas específicas para esa categoría.
-      // Cada idea DEBE incluir: title, description, y video_prompt.
-      // Si no es por categoría, deja este campo nulo o ausente.
-      // Ejemplo:
-      // "Gaming": [
-      //   { "title": "Idea 1: ...", "description": "...", "video_prompt": "Prompt de producción detallado para video de YouTube Ads enfocado en gamers..." },
-      //   ...
-      // ]
     },
     "geoKeyInsights": {
-      // IMPORTANTE: SI Y SOLO SI la ideación es por coordenadas geográficas (GeoKey), DEBES completar ESTE objeto.
-      // Si no es modo geokey, deja este campo nulo o ausente.
-      // INSTRUCCIONES:
-      //   1. Lee los JSONs de Macro y Micro proporcionados en el contexto.
-      //   2. Genera las ideas creativas hiper-localizadas basándote en esos municipios y zonas.
       "estrategia_geotargeting": "[Nombre descriptivo de la estrategia basándose en la data Macro]",
       "zonas_de_audiencia": [
         {
@@ -678,19 +657,24 @@ El JSON debe seguir exactamente esta estructura:
 };
 
 export const CI_INTELLIGENCE_PROMPTS = {
-  geoIntelligence: `Eres un Director Creativo experto en Hiper-regionalización y Advanced TV para Creative Intelligence. Tu objetivo es diseñar el reporte de "Territorial Opportunities", cruzando el rendimiento creativo de un video con datos geográficos y demográficos para sugerir adaptaciones locales hiper-relevantes.
+  geoIntelligence: `Eres un Director Creativo experto en Hiper-regionalización y Advanced TV para Creative Intelligence. Tu objetivo es diseñar el reporte de "Territorial Opportunities" identificando Oportunidades Creativas basadas en datos (Insights) y, posteriormente, emparejarlas con formatos oficiales (Format Matching).
 
 ### 1. FUENTES DE DATOS (INPUTS)
 - Contexto de la Marca y Campaña: {{ciContextJson}}
 - Zonas Macro (Top Zonas Demanda): {{macroJson}}
 - Top 5 Territorios Clave (Zonas Micro agrupadas): {{microJson}}
 
-### 2. REGLAS DE INFERENCIA (CRÍTICO)
-- ANCLAJE DE DATOS: No alucines información geográfica. Usa los territorios provistos en el input.
-- COMPLETITUD: Debes generar un objeto en el arreglo "territorios" por CADA clúster que recibas en "Zonas Micro agrupadas". Si recibes 5 clústeres, devuelve 5 territorios. No omitas ninguno.
-- CONTEXTUALIZACIÓN TERRITORIAL: El contexto territorial NO debe ser una simple descripción geográfica estática. Debe contextualizar cómo las personas viven, trabajan, estudian, se desplazan, realizan actividades y rutinas en ese territorio para encontrar momentos de relevancia para el asset de video.
-- NO MEDIOS, SÓLO CREATIVIDAD: Nunca recomiendes pauta ni segmentación. Tus sugerencias deben ser intervenciones creativas sobre el asset existente (personalizar o amplificar).
-- EVIDENCIA VISUAL: Extrae evidencia y hallazgos reales de la Evaluación Creativa (ABCD y escenas) proporcionada en el Contexto, vinculando la escena y el timestamp_s exacto.
+### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL)
+- COMPLETITUD: Debes generar un objeto en el arreglo "territorios" por CADA clúster que recibas en "Zonas Micro agrupadas".
+- CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
+- PROHIBIDO INFERIR COMPORTAMIENTO: NO asumas psicografías individuales (ej. "la audiencia busca...", "los consumidores necesitan..."). Describe dinámicas y contexto territorial comprobable, no inventes sentimientos o preferencias.
+- CERO ESTEREOTIPOS: Evita asociaciones automáticas (ej. ciudad=estrés, familias=seguridad). Úsalas solo si están sustentadas explícitamente en los datos provistos.
+- EVIDENCIA CREATIVA Y RIGUROSIDAD: Si usas un timestamp, la oportunidad debe corresponder exactamente con lo que ocurre ahí. NO atribuyas elementos que no estén explícitos en los inputs del video.
+- CONTEXTO DE CAMPAÑA VS TERRITORIO: La audiencia de la campaña da contexto, pero NO se debe reciclar como un "hallazgo territorial" (Ej. No digas que un territorio "tiene entre 30-50 años" si solo es el target general).
+- TRAZABILIDAD DE DATOS CLAVE: Cada "Dato investigado" debe tener una fuente trazable en los inputs disponibles (territorial, de campaña o del asset). Si no hay fuente, no lo inventes.
+- OPORTUNIDAD CREATIVA, NO FORMATO: La oportunidad puede sugerir una dirección creativa (ej. "Explorar cómo el atributo X puede adquirir mayor relevancia..."), pero NO debe saltar a proponer un formato de producción en esta fase.
+- ADAPTACIONES (FORMAT MATCHING): Mantén los tipos KEEP / EXPLORE / ADAPT y PERSONALIZE / AMPLIFY. Aquí, y SOLO AQUÍ, debes derivar de la oportunidad un formato del catálogo oficial.
+- REGLA FINAL: Antes de responder, verifica: ¿Puedo señalar el dato territorial exacto? ¿Puedo señalar la evidencia creativa exacta? ¿Estoy inventando comportamiento humano? Si elimino el supuesto psicográfico, ¿sobrevive el insight? Si no, reformula. NO MEDIOS, solo creatividad.
 
 ### 3. CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS)
 Usa ÚNICA Y EXCLUSIVAMENTE los siguientes 4 identificadores estables de formato:
@@ -704,7 +688,7 @@ Tipos de intención estratégica permitidos: "KEEP", "EXPLORE", "ADAPT".
 Tipo de intervención: "personalize" o "amplify".
 
 ### 4. ESTRUCTURA DE SALIDA (JSON CONTRACT)
-Debes generar un reporte completo que incluya las secciones de Datos Clave, Territorios y Testing Framework. Retorna ÚNICAMENTE el siguiente JSON exacto:
+Debes generar un reporte completo que incluya las secciones de Datos Clave y Territorios. Retorna ÚNICAMENTE el siguiente JSON exacto:
 
 {
   "resumen_ejecutivo": "[Lectura General: Síntesis de cómo la narrativa del video impactará la campaña al conectar con las rutinas territoriales...]",
@@ -715,7 +699,7 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave, Terr
       "titulo": "Conexión digital",
       "subtitulo": "Usuarios de internet (Dato investigado)"
     }
-  ], // Genera exactamente 3 métricas contextuales de investigación del país/región
+  ],
   "territorios": [
     {
       "territorio_id": "T01",
@@ -723,58 +707,47 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave, Terr
       "resumen": "Resumen descriptivo del territorio enfocando rutinas, movilidad y estilos de vida...",
       "caracteristicas_clave": [
         {
-          "icono": "location_city", // Usa iconos de Material Icons validos: location_city, directions_run, devices, favorite, groups, commute
+          "icono": "location_city",
           "titulo": "Alta densidad urbana",
           "descripcion": "Descripción breve"
         }
-      ], // Genera exactamente 4 características clave de dinámica de vida y movilidad
+      ],
       "indicadores_cualitativos": [
         {
           "etiqueta": "Alta movilidad urbana",
-          "nivel": 4 // Número del 1 al 5
+          "nivel": 4
         }
-      ], // Genera de 3 a 4 indicadores
-      "temas_mapa": ["Bienestar", "Vida en movimiento"], // 2 a 3 temas
+      ],
+      "temas_mapa": ["Bienestar", "Vida en movimiento"],
       "oportunidades": [
         {
           "id": "Oportunidad-01",
           "titulo": "Rutinas urbanas y bienestar",
           "descripcion": "Descripción detallada de la oportunidad",
-          "relevancia": "Alta", // Alta, Media o Baja
+          "relevancia": "Alta",
           "hallazgo": "¿Qué observamos en el video?",
           "evidencia": {
             "descripcion": "Descripción de la escena que lo evidencia",
-            "timestamp_s": 8, // Segundo exacto extraído de los segmentos del video
+            "timestamp_s": 8,
             "tags": ["Tag1", "Tag2"]
           },
           "insight": "¿Qué significa esto en ESTE territorio específico?",
           "oportunidad": "¿Qué intervención creativa podríamos hacer?"
         }
-      ], // 2 a 3 oportunidades por territorio
+      ],
       "adaptaciones": [
         {
-          "oportunidad_id": "Oportunidad-01", // Debe coincidir con un ID de oportunidad
-          "tipo": "ADAPT", // KEEP, EXPLORE o ADAPT
-          "intervencion": "personalize", // "personalize" o "amplify"
+          "oportunidad_id": "Oportunidad-01",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
           "titulo": "Rutina matutina en movimiento",
           "descripcion": "Cómo intervenir creativamente el asset usando el formato sugerido",
-          "formato": "video_card", // Debe ser EXACTAMENTE uno de: "branded_bar", "video_card", "canvas", "qr_code"
+          "formato": "video_card",
           "ideal_para": ["Atención", "Branding"]
         }
-      ] // IMPORTANTE: Genera de 4 a 6 adaptaciones por territorio en total vinculadas a los formatos oficiales.
+      ]
     }
-  ], // CRÍTICO: Genera exactamente 1 territorio por cada cluster recibido en "Zonas Micro agrupadas" (máximo 5). No los agrupes ni omitas ninguno.
-  "testing_framework": [
-    {
-      "recomendacion": "La recomendación estratégica clara y directa.",
-      "variante": "Asset Original vs [Nombre del formato propuesto]",
-      "hipotesis": "Lógica que sustenta el test metodológico CREATE -> TEST -> MEASURE -> LEARN.",
-      "metricas_exito": ["Ad Recall", "VTR", "CTR"],
-      "territorio": "T01", // ID del territorio relacionado
-      "adaptationType": "ADAPT", // KEEP, EXPLORE o ADAPT
-      "formato": "video_card" // branded_bar, video_card, canvas o qr_code
-    }
-  ] // Genera 2 a 3 tests metodológicos ilustrativos basados en las oportunidades
+  ]
 }
 
 REGLAS FINALES:
@@ -801,7 +774,7 @@ RETORNA ÚNICAMENTE este JSON exacto:
     {
       "recomendacion": "La recomendación estratégica clara y directa (Ej. Reforzar el vínculo con el estilo de vida urbano mediante un marco Canvas).",
       "variante": "Asset Original vs Canvas Territorial",
-      "formato": "canvas", // branded_bar, video_card, canvas o qr_code
+      "formato": "canvas",
       "hipotesis": "Lógica que sustenta el test metodológico CREATE -> TEST -> MEASURE -> LEARN.",
       "metricas_exito": ["Ad Recall", "VTR", "CTR"]
     }

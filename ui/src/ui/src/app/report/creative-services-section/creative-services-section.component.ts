@@ -23,11 +23,22 @@ export const CREATIVE_FORMAT_GIF_MAP: Record<string, string> = {
 })
 export class CreativeServicesSectionComponent {
   @Input({ required: true }) section!: ReportSectionViewModel<CreativeServicesSection>;
+  @Input() isEditMode = false;
+  @Input() activeEditFieldId: string | null = null;
+  @Input() customTitle?: string;
+  @Input() customSubtitle?: string;
+  @Input() customFormats?: CreativeServiceFormat[];
   @Output() formatSelected = new EventEmitter<CreativeServiceFormat>();
   @ViewChild('formatTrack') private formatTrack?: ElementRef<HTMLElement>;
 
   selectedFormatId: string | null = null;
   failedPreviewIds = new Set<string>();
+
+  get displayedFormats(): CreativeServiceFormat[] {
+    return this.customFormats && this.customFormats.length > 0
+      ? this.customFormats
+      : (this.section.data?.formats || []);
+  }
 
   getFormatPreviewUrl(format: CreativeServiceFormat): string {
     return format.preview?.url || CREATIVE_FORMAT_GIF_MAP[format.id] || `assets/formats/Formats Gifs/${format.id}.gif`;
