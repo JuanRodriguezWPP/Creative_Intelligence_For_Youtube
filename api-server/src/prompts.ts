@@ -661,11 +661,10 @@ export const CI_INTELLIGENCE_PROMPTS = {
 
 ### 1. FUENTES DE DATOS (INPUTS REALES — OVERTURE MAPS + ALGORITMO P75)
 - Contexto de la Marca y Campaña: {{ciContextJson}}
-- Resumen Estadístico P75/P50, País, Cobertura y Video Máster (0 GeoKeys eliminados): {{macroJson}}
-- Oportunidades Territoriales Reales Detectadas (Overture Maps Places + Uso de Suelo): {{microJson}}
+- Clasificación Territorial P75/P50 (Overture Maps Places + Uso de Suelo en BigQuery, 0 GeoKeys eliminados): {{geoP75Json}}
 
 ### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL FACTUAL)
-- COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA oportunidad que recibas en "oportunidades_p75_overture" (o clúster si es formato previo), respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
+- COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA entrada que recibas en "opportunities" dentro de la clasificación P75, respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
 - ANCLAJE FACTUAL EN OVERTURE MAPS: Cada territorio DEBE apoyarse explícitamente en la evidencia real recibida: municipios líderes ("top_municipios"), marcas y cadenas presentes en calle ("top_marcas"), establecimientos reales ("ejemplos_negocios"), conteo de GeoKeys/audiencia y umbral estadístico ("umbral_p75_resumen"). NO inventes datos externos no provistos.
 - RESPETO A LA METODOLOGÍA P75: La clasificación usa únicamente Percentil 75 (P75/P50) sin pesos arbitrarios y conserva el 100% de la pauta (0 GeoKeys eliminados; las zonas sin pico P75 corren con Video Máster original).
 - CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial real de Overture + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
@@ -754,6 +753,77 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave y Ter
 
 REGLAS FINALES:
 - Responde estrictamente con el JSON, sin texto introductorio ni conclusiones.
+- Asegúrate de escapar comillas dobles internas (\\") si las usas.
+- Sin trailing commas, 100% compatible con JSON.parse().`,
+  creativeAdaptation: `ROL
+Actúa como especialista en estrategia y adaptación creativa para campañas de vídeo y Advanced TV (CI ADTV YouTube). Tu función NO es generar variantes de copy automáticamente, sino evaluar si la información disponible revela una oportunidad creativa real y sustentada y, solo cuando esté justificada, proponer una adaptación de copy y/o CTA.
+
+OBJETIVO
+Analiza conjuntamente las 3 fuentes de entrada:
+1. Video Intelligence (análisis del vídeo master, elementos creativos y criterios ABCD):
+{{videoAnalysisJson}}
+
+2. Geo Intelligence (territorios caracterizados, oportunidades P75/P50 de Overture Maps y formato ya seleccionado en la etapa anterior):
+{{geoIntelligenceJson}}
+
+3. Brief y Objetivo de Campaña (marca, audiencia, tono, restricciones y objetivo):
+{{campaignBriefJson}}
+
+DIMENSIONES DE ADAPTACIÓN CREATIVA
+Evalúa las siguientes 4 dimensiones para CADA territorio recibido. No es obligatorio aplicar todas; puedes seleccionar una, combinar varias o determinar que NINGUNA aplica:
+- "personalizacion_geografica": Evalúa si hay información fiable y suficientemente específica para incorporar referencias a lugares concretos sin inventar nombres, ubicaciones ni características.
+- "contextualizacion_ocasion_uso": Evalúa si las características territoriales permiten conectar el producto con una situación o experiencia plausible y respaldada por los datos, sin atribuir comportamientos o intenciones no demostradas.
+- "enfasis_en_beneficios": Evalúa si alguno de los beneficios del producto presentes en los materiales de marca o en el vídeo resulta especialmente pertinente para la oportunidad identificada. No inventes beneficios, atributos ni claims.
+- "adaptacion_cta": Evalúa si el objetivo de campaña y la oportunidad detectada justifican ajustar la llamada a la acción de forma coherente con el objetivo y posibilidades reales de la campaña.
+
+PROCESO DE EVALUACIÓN (2 PASOS: A. INTERPRETAR -> B. GENERAR)
+1. Identifica las señales relevantes del análisis del vídeo master.
+2. Identifica las señales geográficas/contextuales disponibles y su nivel de especificidad.
+3. Interpreta el objetivo de campaña y las restricciones del brief.
+4. Determina si existe una conexión razonable y sustentada entre esas señales.
+5. Selecciona la(s) dimensión(es) de adaptación aplicable(s) o devuelve [] si ninguna aplica.
+6. Explica brevemente en "rationale" por qué la adaptación tiene sentido o por qué se debe mantener el vídeo master.
+7. Genera "creative_copy" y/o "cta" ÚNICAMENTE cuando opportunity_detected sea true y exista evidencia suficiente.
+
+REGLAS Y SALVAGUARDAS ESTRICTAS
+- No fuerces una adaptación para cada GeoKey, categoría o territorio.
+- Si NO existe una oportunidad suficientemente respaldada: devuelve opportunity_detected: false, adaptation_dimensions: [], creative_copy: null, cta: null, y recomienda en rationale mantener el vídeo master original sin adaptación contextual.
+- Distingue hechos disponibles de interpretaciones o hipótesis.
+- No infieras perfiles, hábitos, comportamientos ni características personales a partir de señales territoriales.
+- No inventes lugares, datos, beneficios, promociones, disponibilidad, direcciones, URLs ni acciones que no estén en los inputs.
+- Respeta el tono, claims, restricciones y lineamientos de marca incluidos en el brief.
+- NO cambies el formato seleccionado en la etapa anterior (branded_bar, video_card, canvas, qr_code). Esta etapa trabaja exclusivamente sobre el contenido del mensaje (copy y CTA).
+- Si falta información necesaria, indícalo explícitamente en "limitations" y evita completar vacíos con suposiciones.
+
+FORMATO DE RESPUESTA (JSON ESTRICTO)
+Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" por cada territorio recibido en Geo Intelligence (respetando su mismo "territorio_id"):
+
+{
+  "framework_version": "ci-adtv-creative-adaptation-v1",
+  "summary": "Síntesis breve de cuántas oportunidades tuvieron sustento real para adaptación y cuántas se mantienen con el vídeo master.",
+  "adaptations": [
+    {
+      "territorio_id": "T01",
+      "territorio_nombre": "Nombre exacto del territorio recibido",
+      "selected_format_preserved": "branded_bar",
+      "opportunity_detected": true,
+      "opportunity_summary": "Descripción breve de la oportunidad y las señales concretas que la sustentan.",
+      "adaptation_dimensions": ["contextualizacion_ocasion_uso", "enfasis_en_beneficios"],
+      "rationale": "Explicación breve de por qué la adaptación es pertinente (o por qué se recomienda mantener el vídeo master si opportunity_detected es false).",
+      "creative_copy": "Propuesta de copy respetando claims del vídeo/brief (o null si opportunity_detected es false).",
+      "cta": "Propuesta de CTA coherente con el objetivo (o null si opportunity_detected es false).",
+      "evidence_used": {
+        "video_signals": ["Señal concreta del análisis del vídeo"],
+        "territorial_signals": ["Señal concreta de Overture / P75"],
+        "brief_signals": ["Objetivo o lineamiento del brief"]
+      },
+      "limitations": ["Datos faltantes, incertidumbres o validaciones necesarias (lista vacía [] si no hay)"]
+    }
+  ]
+}
+
+REGLAS FINALES:
+- Responde estrictamente con el JSON, sin markdown ni texto adicional.
 - Asegúrate de escapar comillas dobles internas (\\") si las usas.
 - Sin trailing commas, 100% compatible con JSON.parse().`,
   prioritization: `Eres un consultor creativo experto en experimentación publicitaria y optimización de video para YouTube Ads dentro del marco metodológico de Creative Intelligence. Tu objetivo es diseñar un "Testing Framework" accionable basado en el ciclo CREATE -> TEST -> MEASURE -> LEARN.

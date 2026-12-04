@@ -54,6 +54,7 @@ app.get('/api/health', (req, res) => {
       'GET  /api/ci/geokey-catalog/stats',
       'POST /api/ci/geokey-catalog/sync',
       'POST /api/ci/geo-intelligence',
+      'POST /api/ci/creative-adaptation',
       'POST /api/ci/prioritization',
       'POST /api/ci/youtube-ideas',
       'POST /api/compass/geo-intelligence (legacy)',

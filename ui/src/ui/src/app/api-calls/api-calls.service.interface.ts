@@ -555,17 +555,25 @@ export interface ApiCalls {
     mode: string,
     selectedValue: string,
     selectedCategories?: string[],
-    macroJson?: string,
-    microJson?: string
+    geoP75Json?: string
   ): Observable<string>;
   sendInsightsReport(payload: object): Observable<string>;
   classifyGeokeys(payload: GeoKeyClassifyPayload): Observable<GeoKeyClassifyResponse>;
   getGeoCatalogStats(): Observable<any>;
-  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any>;
+  syncGeoCatalogCountry(payload: {
+    country: string;
+    release?: string;
+    targetGeokeys?: string[];
+    inventoryRows?: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>;
+  }): Observable<any>;
   generateGeoIntelligence(
     ciContextJson: string,
-    macroJson: string,
-    microJson: string
+    geoP75Json: string
+  ): Observable<string>;
+  generateCreativeAdaptation(
+    videoAnalysisJson: string,
+    geoIntelligenceJson: string,
+    campaignBriefJson: string
   ): Observable<string>;
   generateChannelIntelligence(
     ciContextJson: string,

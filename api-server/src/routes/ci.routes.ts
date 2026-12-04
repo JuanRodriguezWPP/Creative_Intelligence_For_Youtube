@@ -61,14 +61,14 @@ router.get('/geokey-catalog/stats', async (_req: Request, res: Response) => {
 // POST /api/ci/geokey-catalog/sync — Sincroniza un país LATAM desde Overture Maps AWS S3 o CSV fáctico
 router.post('/geokey-catalog/sync', async (req: Request, res: Response) => {
   try {
-    const { country, release, targetGeokeys, bbox, seedCsvPath } = req.body || {};
+    const { country, release, targetGeokeys, inventoryRows, bbox, seedCsvPath } = req.body || {};
     if (!country) {
       res.status(400).json({ error: 'El parámetro `country` es obligatorio (ej. "México", "Colombia", "MX", "CO").' });
       return;
     }
     const result = seedCsvPath
       ? await seedCountryFromFactualCsv(country, seedCsvPath)
-      : await syncCountryFromOvertureS3(country, { release, targetGeokeys, bbox });
+      : await syncCountryFromOvertureS3(country, { release, targetGeokeys, inventoryRows, bbox });
     res.json(result);
   } catch (error: any) {
     console.error('Error in POST /api/ci/geokey-catalog/sync:', error);
@@ -79,15 +79,33 @@ router.post('/geokey-catalog/sync', async (req: Request, res: Response) => {
 // POST /api/ci/geo-intelligence
 router.post('/geo-intelligence', async (req: Request, res: Response) => {
   try {
-    const { ciContextJson, compassContextJson, macroJson, microJson } = req.body;
+    const { ciContextJson, compassContextJson, geoP75Json } = req.body;
     const context = ciContextJson || compassContextJson;
     console.log('[CI YouTube] Starting generateGeoIntelligence');
     const result = await GenerationHelper.generateGeoIntelligence(
-      context, macroJson, microJson
+      context,
+      geoP75Json || '{}'
     );
     res.json({ result });
   } catch (error: any) {
     console.error('Error in POST /api/ci/geo-intelligence:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/ci/creative-adaptation — Etapa 3: Framework de 4 dimensiones de adaptación creativa
+router.post('/creative-adaptation', async (req: Request, res: Response) => {
+  try {
+    const { videoAnalysisJson, geoIntelligenceJson, campaignBriefJson } = req.body;
+    console.log('[CI YouTube] Starting generateCreativeAdaptation');
+    const result = await GenerationHelper.generateCreativeAdaptation(
+      videoAnalysisJson || '{}',
+      geoIntelligenceJson || '{}',
+      campaignBriefJson || '{}'
+    );
+    res.json({ result });
+  } catch (error: any) {
+    console.error('Error in POST /api/ci/creative-adaptation:', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -111,12 +129,12 @@ router.post('/youtube-ideas', async (req: Request, res: Response) => {
   try {
     const {
       gcsFolder, abcdType, customPoints, mode, selectedValue,
-      selectedCategories, macroJson, microJson
+      selectedCategories, geoP75Json
     } = req.body;
     console.log('[CI YouTube] Starting generateYoutubeIdeas for folder:', gcsFolder);
     const result = await GenerationHelper.generateYoutubeIdeas(
       gcsFolder, abcdType, customPoints, mode, selectedValue,
-      selectedCategories, macroJson, microJson
+      selectedCategories, geoP75Json
     );
     res.json({ result });
   } catch (error: any) {

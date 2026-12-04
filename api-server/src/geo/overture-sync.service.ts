@@ -19,9 +19,19 @@ import { OvertureGeoKeyRecord } from './geo.types';
 
 export const DEFAULT_OVERTURE_RELEASE = process.env.OVERTURE_RELEASE || '2026-10-21.0';
 
+export interface CountryInventoryInputRow {
+  geokey: string;
+  estado?: string;
+  municipio?: string;
+  adults?: number;
+  estrato?: string;
+  gasto?: number;
+}
+
 export interface SyncOvertureOptions {
   release?: string;
   targetGeokeys?: string[];
+  inventoryRows?: CountryInventoryInputRow[];
   bbox?: { minLng: number; maxLng: number; minLat: number; maxLat: number };
 }
 
@@ -159,11 +169,42 @@ export async function syncCountryFromOvertureS3(
   const syncId = `s3_${country.code}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
   const startedAt = new Date().toISOString();
 
-  // Calcular bounding box efectivo: si vienen targetGeokeys, ajustar el bbox a esas celdas
+  // Calcular bounding box efectivo y mapa de inventario base (estado, municipio, adultos, estrato, gasto)
   let bbox = options.bbox || country.bbox;
-  const cleanTargetKeys = Array.from(
-    new Set((options.targetGeokeys || []).map(k => k.toLowerCase().trim()).filter(k => h3.isValidCell(k)))
-  );
+  const inventoryMap = new Map<
+    string,
+    { geokey: string; estado: string | null; municipio: string | null; adults: number | null; estrato: string | null; gasto: number | null }
+  >();
+
+  for (const row of options.inventoryRows || []) {
+    const gk = String(row.geokey || '').toLowerCase().trim();
+    if (!gk || !h3.isValidCell(gk)) continue;
+    const adults = row.adults !== undefined && row.adults !== null && Number.isFinite(Number(row.adults)) ? Math.round(Number(row.adults)) : null;
+    const gasto = row.gasto !== undefined && row.gasto !== null && Number.isFinite(Number(row.gasto)) && Number(row.gasto) > 0 ? Number(row.gasto) : null;
+    const estado = row.estado ? String(row.estado).trim().toUpperCase() : null;
+    const municipio = row.municipio ? String(row.municipio).trim().toUpperCase() : null;
+    const estrato = row.estrato && String(row.estrato).trim() !== '0' ? String(row.estrato).trim().toUpperCase() : null;
+
+    const existing = inventoryMap.get(gk);
+    if (existing) {
+      if (adults !== null) existing.adults = (existing.adults || 0) + adults;
+      if (!existing.estado && estado) existing.estado = estado;
+      if (!existing.municipio && municipio) existing.municipio = municipio;
+      if (!existing.estrato && estrato) existing.estrato = estrato;
+      if (!existing.gasto && gasto) existing.gasto = gasto;
+    } else {
+      inventoryMap.set(gk, { geokey: gk, estado, municipio, adults, estrato, gasto });
+    }
+  }
+
+  for (const rawKey of options.targetGeokeys || []) {
+    const gk = String(rawKey || '').toLowerCase().trim();
+    if (gk && h3.isValidCell(gk) && !inventoryMap.has(gk)) {
+      inventoryMap.set(gk, { geokey: gk, estado: null, municipio: null, adults: null, estrato: null, gasto: null });
+    }
+  }
+
+  const cleanTargetKeys = Array.from(inventoryMap.keys());
 
   if (cleanTargetKeys.length > 0 && !options.bbox) {
     let minLat = Infinity;
@@ -192,7 +233,7 @@ export async function syncCountryFromOvertureS3(
     overture_release: release,
     geokeys_synced: 0,
     status: 'running',
-    source_description: `Sync S3 Overture ${release} | bbox=${JSON.stringify(bbox)} | targetKeys=${cleanTargetKeys.length}`,
+    source_description: `Sync S3 Overture ${release} | bbox=${JSON.stringify(bbox)} | inventoryKeys=${cleanTargetKeys.length}`,
     started_at: startedAt,
   });
 
@@ -210,10 +251,33 @@ export async function syncCountryFromOvertureS3(
       SET s3_region='us-west-2';
     `);
 
+    const sqlEsc = (v: string | null) => (v === null ? 'NULL' : `'${v.replace(/'/g, "''")}'`);
     let targetJoinSql = '';
     if (cleanTargetKeys.length > 0) {
-      const vals = cleanTargetKeys.map(k => `('${k}')`).join(', ');
-      await con.run(`CREATE TEMP TABLE target_keys (geokey VARCHAR); INSERT INTO target_keys VALUES ${vals};`);
+      await con.run(`
+        CREATE TEMP TABLE target_keys (
+          geokey VARCHAR,
+          estado VARCHAR,
+          municipio VARCHAR,
+          adults BIGINT,
+          estrato VARCHAR,
+          gasto DOUBLE
+        );
+      `);
+      const CHUNK = 500;
+      const items = Array.from(inventoryMap.values());
+      for (let i = 0; i < items.length; i += CHUNK) {
+        const slice = items.slice(i, i + CHUNK);
+        const vals = slice
+          .map(
+            it =>
+              `(${sqlEsc(it.geokey)}, ${sqlEsc(it.estado)}, ${sqlEsc(it.municipio)}, ${
+                it.adults !== null ? it.adults : 'NULL'
+              }, ${sqlEsc(it.estrato)}, ${it.gasto !== null ? it.gasto : 'NULL'})`
+          )
+          .join(', ');
+        await con.run(`INSERT INTO target_keys VALUES ${vals};`);
+      }
       targetJoinSql = 'INNER JOIN target_keys tk ON p.geokey = tk.geokey';
     }
 
@@ -260,11 +324,11 @@ export async function syncCountryFromOvertureS3(
       GROUP BY p.geokey, p.subtype;
     `);
 
-    // 3. Consolidación exacta de las 68 columnas SQL (mismo esquema que México)
+    // 3. Consolidación exacta de las 68 columnas SQL (mismo esquema que México, preservando inventario base)
     const universeSql =
       cleanTargetKeys.length > 0
-        ? `SELECT geokey FROM target_keys`
-        : `SELECT DISTINCT geokey FROM overture_places_l7 UNION SELECT DISTINCT geokey FROM overture_land_use_l7`;
+        ? `SELECT geokey, estado, municipio, adults, estrato, gasto FROM target_keys`
+        : `SELECT DISTINCT geokey, CAST(NULL AS VARCHAR) AS estado, CAST(NULL AS VARCHAR) AS municipio, CAST(NULL AS BIGINT) AS adults, CAST(NULL AS VARCHAR) AS estrato, CAST(NULL AS DOUBLE) AS gasto FROM (SELECT geokey FROM overture_places_l7 UNION SELECT geokey FROM overture_land_use_l7)`;
 
     const reader = await con.runAndReadAll(`
       WITH universe AS (${universeSql}),
@@ -364,16 +428,16 @@ export async function syncCountryFromOvertureS3(
       SELECT
         '${country.code}' AS country_code,
         u.geokey,
-        NULL AS estado,
-        NULL AS municipio,
+        u.estado AS estado,
+        u.municipio AS municipio,
         h3_cell_to_lat(h3_string_to_h3(u.geokey)) AS latitud_centro_hexagono,
         h3_cell_to_lng(h3_string_to_h3(u.geokey)) AS longitud_centro_hexagono,
         h3_get_resolution(h3_string_to_h3(u.geokey)) AS nivel_resolucion_h3,
         ROUND(h3_cell_area(h3_string_to_h3(u.geokey), 'km^2'), 6) AS area_hexagono_km2,
-        NULL AS poblacion_adultos_total,
-        NULL AS densidad_adultos_por_km2,
-        NULL AS estrato_socioeconomico_amai,
-        NULL AS gasto_promedio_estimado,
+        u.adults AS poblacion_adultos_total,
+        CASE WHEN u.adults IS NOT NULL THEN ROUND(u.adults / h3_cell_area(h3_string_to_h3(u.geokey), 'km^2'), 2) ELSE NULL END AS densidad_adultos_por_km2,
+        u.estrato AS estrato_socioeconomico_amai,
+        u.gasto AS gasto_promedio_estimado,
         COALESCE(p.total_negocios_y_lugares, 0) AS total_negocios_y_lugares,
         ROUND(COALESCE(p.total_negocios_y_lugares, 0) / h3_cell_area(h3_string_to_h3(u.geokey), 'km^2'), 2) AS densidad_negocios_por_km2,
         p.confianza_promedio_datos_overture,

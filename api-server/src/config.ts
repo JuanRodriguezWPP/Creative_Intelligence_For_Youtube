@@ -31,7 +31,7 @@ export const CONFIG = {
     modelParams: {
       temperature: 1,
       topP: 1,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 16384,
       thinkingConfig: { thinkingBudget: 0 },
     },
     generationPrompt: PROMPTS.generationPrompt,

@@ -249,8 +249,7 @@ export class ApiCallsService implements ApiCalls {
     mode: string,
     selectedValue: string,
     selectedCategories?: string[],
-    macroJson?: string,
-    microJson?: string
+    geoP75Json?: string
   ): Observable<string> {
     const body = {
       gcsFolder,
@@ -259,8 +258,7 @@ export class ApiCallsService implements ApiCalls {
       mode,
       selectedValue,
       selectedCategories,
-      macroJson,
-      microJson,
+      geoP75Json,
     };
     return this.httpClient
       .post<{ result: string }>(`${API_BASE_URL}/youtube-ideas`, body)
@@ -282,21 +280,38 @@ export class ApiCallsService implements ApiCalls {
     return this.httpClient.get<any>(`${API_BASE_URL}/ci/geokey-catalog/stats`);
   }
 
-  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any> {
+  syncGeoCatalogCountry(payload: {
+    country: string;
+    release?: string;
+    targetGeokeys?: string[];
+    inventoryRows?: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>;
+  }): Observable<any> {
     return this.httpClient.post<any>(`${API_BASE_URL}/ci/geokey-catalog/sync`, payload);
   }
 
   generateGeoIntelligence(
     ciContextJson: string,
-    macroJson: string,
-    microJson: string
+    geoP75Json: string
   ): Observable<string> {
     return this.httpClient
       .post<{ result: string }>(`${API_BASE_URL}/ci/geo-intelligence`, {
         ciContextJson,
         compassContextJson: ciContextJson, // Retrocompatibilidad
-        macroJson,
-        microJson,
+        geoP75Json,
+      })
+      .pipe(map(res => res.result));
+  }
+
+  generateCreativeAdaptation(
+    videoAnalysisJson: string,
+    geoIntelligenceJson: string,
+    campaignBriefJson: string
+  ): Observable<string> {
+    return this.httpClient
+      .post<{ result: string }>(`${API_BASE_URL}/ci/creative-adaptation`, {
+        videoAnalysisJson,
+        geoIntelligenceJson,
+        campaignBriefJson,
       })
       .pipe(map(res => res.result));
   }

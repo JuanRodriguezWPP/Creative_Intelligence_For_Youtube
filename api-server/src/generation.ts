@@ -403,8 +403,7 @@ export class GenerationHelper {
     mode: string,
     selectedValue: string,
     selectedCategories?: string[],
-    macroJson?: string,
-    microJson?: string
+    geoP75Json?: string
   ): Promise<string> {
     const dataFile = await StorageManager.loadFile(`${gcsFolder}/${CONFIG.cloudStorage.files.data}`, true) as string;
     const analysisFile = await StorageManager.loadFile(`${gcsFolder}/${CONFIG.cloudStorage.files.analysis}`, true) as string;
@@ -432,7 +431,7 @@ export class GenerationHelper {
     if (mode === 'category' && selectedValue) {
       personalizationContext = `The content MUST be specifically optimized for the YouTube category/categories: **${selectedValue}**. Tailor the production script, tone, pacing, storytelling format, and creative angles to resonate deeply with the typical audience of this category.`;
     } else if (mode === 'geokey') {
-      personalizationContext = `INSTRUCCIONES PARA MODO GEOKEY (OVERTURE MAPS + ALGORITMO P75):\nEl usuario clasificó su universo de GeoKeys usando Overture Maps (Places + Uso de Suelo) y corte estadístico Percentil 75 (0 GeoKeys eliminados).\n\nRESUMEN ESTADÍSTICO P75 Y COBERTURA:\n${macroJson || 'No provisto'}\n\nOPORTUNIDADES TERRITORIALES REALES (P75 OVERTURE):\n${microJson || 'No provisto'}\n\nTU TAREA:\n1. Analiza las oportunidades territoriales reales, municipios líderes, marcas y negocios presentes en calle.\n2. Identifica los disparadores contextuales verificables sin inventar datos.\n3. Define ángulos creativos hiper-localizados alineados con cada oportunidad P75 (y recuerda que el resto corre con Video Máster).\n4. Integra segmentos del video y análisis ABCD.\n5. Responde usando "geoKeyInsights" del JSON. Deja "categoryIdeas" nulo.`;
+      personalizationContext = `INSTRUCCIONES PARA MODO GEOKEY (OVERTURE MAPS + ALGORITMO P75):\nEl usuario clasificó su universo de GeoKeys usando Overture Maps (Places + Uso de Suelo) y corte estadístico Percentil 75 (0 GeoKeys eliminados).\n\nCLASIFICACIÓN GEOKEY P75 (OVERTURE + BIGQUERY):\n${geoP75Json || 'No provisto'}\n\nTU TAREA:\n1. Analiza las zonas clasificadas, municipios líderes, marcas y negocios presentes en calle.\n2. Identifica los disparadores contextuales verificables sin inventar datos.\n3. Define ángulos creativos hiper-localizados (y recuerda que el resto corre con Video Máster).\n4. Integra segmentos del video y análisis ABCD.\n5. Responde usando "geoKeyInsights" del JSON. Deja "categoryIdeas" nulo.`;
     }
 
     const abcdBusinessObjectives = CONFIG.vertexAi.abcdBusinessObjectives as Record<string, { promptPart: string }>;
@@ -487,47 +486,50 @@ export class GenerationHelper {
 
   static async generateGeoIntelligence(
     ciContextJson: string,
-    macroJson: string,
-    microJson: string
+    geoP75Json: string
   ): Promise<string> {
-    let macroJsonTruncated = macroJson;
+    let cleanGeoP75 = geoP75Json || '{}';
     try {
-      const macroParsed = JSON.parse(macroJson);
-      if (macroParsed?.top_zonas_demanda && Array.isArray(macroParsed.top_zonas_demanda)) {
-        macroParsed.top_zonas_demanda = macroParsed.top_zonas_demanda.slice(0, 30);
-        macroJsonTruncated = JSON.stringify(macroParsed);
+      const parsed = JSON.parse(cleanGeoP75);
+      if (parsed?.opportunities && Array.isArray(parsed.opportunities)) {
+        parsed.opportunities = parsed.opportunities.slice(0, 5).map((op: any) => {
+          const { hexagons, ...rest } = op;
+          return {
+            ...rest,
+            total_hexagonos_primarios: Array.isArray(hexagons) ? hexagons.length : op.total_geokeys_principal,
+          };
+        });
+        cleanGeoP75 = JSON.stringify(parsed);
       }
-    } catch (e) {
-      AppLogger.warn('Could not truncate macroJson');
-    }
-
-    let microJsonTruncated = microJson;
-    try {
-      const microParsed = JSON.parse(microJson);
-      if (microParsed?.top_clusters && Array.isArray(microParsed.top_clusters)) {
-        microParsed.top_clusters = microParsed.top_clusters.slice(0, 10);
-        microJsonTruncated = JSON.stringify(microParsed);
-      } else if (microParsed?.oportunidades_p75_overture && Array.isArray(microParsed.oportunidades_p75_overture)) {
-        // Evita enviar miles de H3 strings al prompt de Vertex AI conservando toda la evidencia territorial real
-        microParsed.oportunidades_p75_overture = microParsed.oportunidades_p75_overture
-          .slice(0, 10)
-          .map((op: any) => {
-            const { hexagons, ...rest } = op;
-            return { ...rest, total_hexagonos_primarios: Array.isArray(hexagons) ? hexagons.length : op.total_geokeys_principal };
-          });
-        microJsonTruncated = JSON.stringify(microParsed);
-      }
-    } catch (e) {
-      AppLogger.warn('Could not truncate microJson');
+    } catch {
+      AppLogger.warn('Could not compact geoP75Json');
     }
 
     let prompt = CI_INTELLIGENCE_PROMPTS.geoIntelligence;
     prompt = prompt.replace('{{ciContextJson}}', ciContextJson);
     prompt = prompt.replace('{{compassContextJson}}', ciContextJson);
-    prompt = prompt.replace('{{macroJson}}', macroJsonTruncated);
-    prompt = prompt.replace('{{microJson}}', microJsonTruncated);
+    prompt = prompt.replace('{{geoP75Json}}', cleanGeoP75);
 
     AppLogger.info('CI Intelligence: generateGeoIntelligence starting');
+    let response = await VertexHelper.generate(prompt);
+    response = response.trim();
+    if (response.startsWith('```json')) response = response.substring(7);
+    else if (response.startsWith('```')) response = response.substring(3);
+    if (response.endsWith('```')) response = response.substring(0, response.length - 3);
+    return response.trim();
+  }
+
+  static async generateCreativeAdaptation(
+    videoAnalysisJson: string,
+    geoIntelligenceJson: string,
+    campaignBriefJson: string
+  ): Promise<string> {
+    let prompt = CI_INTELLIGENCE_PROMPTS.creativeAdaptation;
+    prompt = prompt.replace('{{videoAnalysisJson}}', videoAnalysisJson || '{}');
+    prompt = prompt.replace('{{geoIntelligenceJson}}', geoIntelligenceJson || '{}');
+    prompt = prompt.replace('{{campaignBriefJson}}', campaignBriefJson || '{}');
+
+    AppLogger.info('CI Intelligence: generateCreativeAdaptation starting');
     let response = await VertexHelper.generate(prompt);
     response = response.trim();
     if (response.startsWith('```json')) response = response.substring(7);

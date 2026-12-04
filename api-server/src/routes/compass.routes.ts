@@ -8,12 +8,12 @@ router.post('/youtube-ideas', async (req: Request, res: Response) => {
   try {
     const {
       gcsFolder, abcdType, customPoints, mode, selectedValue,
-      selectedCategories, macroJson, microJson
+      selectedCategories, geoP75Json
     } = req.body;
     console.log('[Legacy Route] /api/youtube-ideas called');
     const result = await GenerationHelper.generateYoutubeIdeas(
       gcsFolder, abcdType, customPoints, mode, selectedValue,
-      selectedCategories, macroJson, microJson
+      selectedCategories, geoP75Json
     );
     res.json({ result });
   } catch (error: any) {
@@ -25,11 +25,12 @@ router.post('/youtube-ideas', async (req: Request, res: Response) => {
 // POST /api/compass/geo-intelligence (Legacy alias)
 router.post('/compass/geo-intelligence', async (req: Request, res: Response) => {
   try {
-    const { compassContextJson, ciContextJson, macroJson, microJson } = req.body;
+    const { compassContextJson, ciContextJson, geoP75Json } = req.body;
     const context = compassContextJson || ciContextJson;
     console.log('[Legacy Route] /api/compass/geo-intelligence called');
     const result = await GenerationHelper.generateGeoIntelligence(
-      context, macroJson, microJson
+      context,
+      geoP75Json || '{}'
     );
     res.json({ result });
   } catch (error: any) {

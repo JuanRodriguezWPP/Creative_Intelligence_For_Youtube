@@ -481,7 +481,12 @@ export class ApiCallsService implements ApiCalls {
     });
   }
 
-  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any> {
+  syncGeoCatalogCountry(payload: {
+    country: string;
+    release?: string;
+    targetGeokeys?: string[];
+    inventoryRows?: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>;
+  }): Observable<any> {
     return of({
       country_code: payload.country.slice(0, 2).toUpperCase(),
       country_name: payload.country,
@@ -494,8 +499,7 @@ export class ApiCallsService implements ApiCalls {
 
   generateGeoIntelligence(
     compassContextJson: string,
-    macroJson: string,
-    microJson: string
+    geoP75Json: string
   ): Observable<string> {
     return new Observable<string>(subscriber => {
       setTimeout(() => {
@@ -643,6 +647,18 @@ export class ApiCallsService implements ApiCalls {
         subscriber.complete();
       }, 1000);
     });
+  }
+
+  generateCreativeAdaptation(
+    _videoAnalysisJson: string,
+    _geoIntelligenceJson: string,
+    _campaignBriefJson: string
+  ): Observable<string> {
+    return of(JSON.stringify({
+      framework_version: 'ci-adtv-creative-adaptation-v1',
+      summary: 'Evaluación mock de dimensiones de adaptación creativa.',
+      adaptations: [],
+    }));
   }
 
   generateChannelIntelligence(

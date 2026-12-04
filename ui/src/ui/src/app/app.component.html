@@ -170,6 +170,34 @@ limitations under the License.
                 </div>
               </div>
 
+              <div class="ciw-geo-modal-section">
+                <div class="ciw-geo-modal-label">Inventario de GeoKeys H3 L7 del país (CSV obligatorio)</div>
+                <input #newCountryCsvInput id="new-country-csv-input" class="ciw-hidden-input" type="file"
+                  accept=".csv,.txt" (change)="onNewCountryCsvSelected($event)" />
+                @if (!newGeoCountryCsvRows.length) {
+                <button type="button" class="ciw-btn ciw-btn--outline ciw-btn--sm" [disabled]="syncingGeoCountry"
+                  (click)="newCountryCsvInput.click()">
+                  <mat-icon aria-hidden="true">upload_file</mat-icon>
+                  <span>Seleccionar CSV de inventario del país</span>
+                </button>
+                <p class="ciw-geo-modal-muted" style="margin-top: 8px;">Columnas esperadas: <code>geokey</code>,
+                  <code>geolookup_Estado</code>, <code>geolookup_Municipio</code>, <code>geokeys_adults</code> y opcional
+                  <code>nse_nse</code>.
+                </p>
+                } @else {
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                  <span class="ciw-geo-country-pill" style="background: rgba(174, 243, 102, 0.3); color: #14532d;">
+                    <mat-icon style="font-size: 16px; width: 16px; height: 16px;" aria-hidden="true">check_circle</mat-icon>
+                    <strong>{{ newGeoCountryCsvFileName }}</strong> · {{ newGeoCountryCsvRows.length.toLocaleString() }} GeoKeys H3 L7
+                  </span>
+                  <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
+                    (click)="clearNewCountryCsv()">
+                    <mat-icon aria-hidden="true">close</mat-icon> Quitar
+                  </button>
+                </div>
+                }
+              </div>
+
               @if (syncGeoCountryMessage) {
               <div class="ciw-geo-modal-status ciw-geo-modal-status--ok">{{ syncGeoCountryMessage }}</div>
               }
@@ -182,10 +210,11 @@ limitations under the License.
                   (click)="closeAddCountryModal()">
                   Cancelar
                 </button>
-                <button type="button" class="ciw-btn ciw-btn--lime" [disabled]="syncingGeoCountry || !newGeoCountry"
+                <button type="button" class="ciw-btn ciw-btn--lime"
+                  [disabled]="syncingGeoCountry || !newGeoCountry || !newGeoCountryCsvRows.length"
                   (click)="submitAddGeoCountry()">
                   <mat-icon aria-hidden="true">{{ syncingGeoCountry ? 'hourglass_top' : 'cloud_download' }}</mat-icon>
-                  <span>{{ syncingGeoCountry ? 'Sincronizando...' : 'Sincronizar país' }}</span>
+                  <span>{{ syncingGeoCountry ? 'Sincronizando...' : 'Enriquecer y guardar país' }}</span>
                 </button>
               </div>
             </div>

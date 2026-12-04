@@ -547,16 +547,16 @@ export class AppComponent {
   categoryChartInstance: echarts.ECharts | undefined;
   loading = false;
 
-  aiSummaryJson = '';
-  activeGeoView: 'map' | 'ai' | 'micro' = 'map';
-  microOpportunitiesJson = '';
   geoCsvRawRows: GeoKeyClassifyRowInput[] = [];
   geoP75Result: GeoKeyClassifyResponse | null = null;
+  geoP75PayloadJson = '';
   showAddCountryModal = false;
   geoCatalogStats: any = null;
   loadingGeoCatalogStats = false;
   newGeoCountry = 'Colombia';
   newGeoRelease = '2026-10-21.0';
+  newGeoCountryCsvFileName = '';
+  newGeoCountryCsvRows: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }> = [];
   syncingGeoCountry = false;
   syncGeoCountryMessage = '';
   syncGeoCountryError = '';
@@ -583,7 +583,6 @@ export class AppComponent {
   ];
   mapInstance: any = null;
   deckOverlay: any = null;
-  topClustersData: any[] = [];
   cardMapInstances: any[] = [];
   modalMapInstance: any = null;
   modalDeckOverlay: any = null;
@@ -1286,9 +1285,7 @@ export class AppComponent {
 
           this.geoCsvRawRows = cleanRows;
           this.geoP75Result = null;
-          this.aiSummaryJson = '';
-          this.microOpportunitiesJson = '';
-          this.topClustersData = [];
+          this.geoP75PayloadJson = '';
 
           this.geoCsvSummary = JSON.stringify({
             status: "GeoKeys cargados y listos para clasificación P75 (Overture Maps SQL)",
@@ -1527,22 +1524,78 @@ export class AppComponent {
     });
   }
 
+  onNewCountryCsvSelected(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this.newGeoCountryCsvFileName = file.name;
+    this.syncGeoCountryError = '';
+    this.syncGeoCountryMessage = '';
+
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        const dedup = new Map<string, { geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>();
+        for (const raw of (results.data as any[]) || []) {
+          const gk = String(raw['geokey'] || raw['Geokey'] || '').trim().toLowerCase();
+          if (!gk || gk === 'geokey') continue;
+          const adultsRaw = parseInt(raw['geokeys_adults'] ?? raw['poblacion_adultos_total'] ?? '0', 10);
+          const adults = Number.isFinite(adultsRaw) && adultsRaw > 0 ? adultsRaw : undefined;
+          const gastoRaw = parseFloat(raw['expenses_range_gp_total_range'] ?? raw['gasto_promedio_estimado'] ?? '0');
+          const gasto = Number.isFinite(gastoRaw) && gastoRaw > 0 ? gastoRaw : undefined;
+          const estado = String(raw['geolookup_Estado'] || raw['estado'] || '').trim() || undefined;
+          const municipio = String(raw['geolookup_Municipio'] || raw['municipio'] || '').trim() || undefined;
+          const estrato = String(raw['nse_nse'] || raw['estrato'] || raw['estrato_socioeconomico_amai'] || '').trim() || undefined;
+
+          const existing = dedup.get(gk);
+          if (existing) {
+            if (adults) existing.adults = (existing.adults || 0) + adults;
+            if (!existing.estado && estado) existing.estado = estado;
+            if (!existing.municipio && municipio) existing.municipio = municipio;
+            if (!existing.estrato && estrato) existing.estrato = estrato;
+            if (!existing.gasto && gasto) existing.gasto = gasto;
+          } else {
+            dedup.set(gk, { geokey: gk, estado, municipio, adults, estrato, gasto });
+          }
+        }
+        this.newGeoCountryCsvRows = Array.from(dedup.values());
+        if (this.newGeoCountryCsvRows.length === 0) {
+          this.syncGeoCountryError = 'El CSV no contiene una columna `geokey` válida.';
+        }
+        this.cdRef.detectChanges();
+      },
+      error: () => {
+        this.syncGeoCountryError = 'Error al leer el archivo CSV del país.';
+        this.cdRef.detectChanges();
+      },
+    });
+  }
+
+  clearNewCountryCsv() {
+    this.newGeoCountryCsvFileName = '';
+    this.newGeoCountryCsvRows = [];
+    const input = document.getElementById('new-country-csv-input') as HTMLInputElement;
+    if (input) input.value = '';
+  }
+
   submitAddGeoCountry() {
-    if (!this.newGeoCountry || this.syncingGeoCountry) return;
+    if (!this.newGeoCountry || this.syncingGeoCountry || this.newGeoCountryCsvRows.length === 0) return;
     this.syncingGeoCountry = true;
     this.syncGeoCountryError = '';
-    this.syncGeoCountryMessage = `Consultando Overture Maps (${this.newGeoRelease}) para ${this.newGeoCountry}... Este proceso puede tardar varios minutos la primera vez.`;
+    this.syncGeoCountryMessage = `Enriqueciendo ${this.newGeoCountryCsvRows.length.toLocaleString()} GeoKeys H3 L7 de ${this.newGeoCountry} con Overture Maps (${this.newGeoRelease}) y guardando las 68 columnas en BigQuery...`;
     this.cdRef.detectChanges();
 
     this.apiCallsService
       .syncGeoCatalogCountry({
         country: this.newGeoCountry,
         release: this.newGeoRelease?.trim() || '2026-10-21.0',
+        inventoryRows: this.newGeoCountryCsvRows,
       })
       .subscribe({
         next: (res) => {
           this.syncingGeoCountry = false;
           this.syncGeoCountryMessage = `País sincronizado: ${res.country_name} (${res.country_code}) · ${Number(res.geokeys_synced || 0).toLocaleString()} GeoKeys guardados en ${res.duration_seconds}s (${res.db_engine}).`;
+          this.clearNewCountryCsv();
           this.loadGeoCatalogStats();
           this.cdRef.detectChanges();
         },
@@ -3182,7 +3235,10 @@ export class AppComponent {
     }
     
     const territorios = this.compassData?.geo_intelligence?.territorios || [];
-    if (!territorios.length || !this.topClustersData.length) return;
+    const p75Opportunities = [...(this.geoP75Result?.opportunities || [])]
+      .sort((a, b) => b.total_geokeys_principal - a.total_geokeys_principal)
+      .slice(0, 5);
+    if (!territorios.length || !p75Opportunities.length) return;
 
     // Wait for ngFor to render the DOM elements
     if (!document.getElementById('card-map-0')) {
@@ -3199,14 +3255,14 @@ export class AppComponent {
       const containerId = 'card-map-' + idx;
       const mapContainer = document.getElementById(containerId);
       if (!mapContainer) return;
-      
-      const clusterData = this.topClustersData[idx];
-      if (!clusterData || !clusterData.coordenada_central) return;
-      
-      const [latStr, lngStr] = clusterData.coordenada_central.split(',');
+
+      const geoGroup = p75Opportunities[idx];
+      if (!geoGroup || !geoGroup.coordenada_central) return;
+
+      const [latStr, lngStr] = geoGroup.coordenada_central.split(',');
       const lat = parseFloat(latStr.trim());
       const lng = parseFloat(lngStr.trim());
-      
+
       const map = new maplibregl.Map({
         container: containerId,
         style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
@@ -3217,9 +3273,9 @@ export class AppComponent {
         interactive: false,
         attributionControl: false
       });
-      
-      const clusterHexagons = new Set(clusterData.hexagons || []);
-      const filteredH3Data = (this.h3MapData || []).filter((d: any) => clusterHexagons.has(d.h3_id));
+
+      const groupHexagons = new Set(geoGroup.hexagons || []);
+      const filteredH3Data = (this.h3MapData || []).filter((d: any) => groupHexagons.has(d.h3_id));
       
       if (filteredH3Data.length > 0) {
         const h3Layer = new deck.H3HexagonLayer({
@@ -3909,45 +3965,34 @@ export class AppComponent {
             `[GeoKey P75] ${p75Result.country_code} | ${p75Result.summary.total_geokeys} GeoKeys -> ${p75Result.summary.si_oportunidad} SÍ / ${p75Result.summary.video_master} Video Máster (0 eliminados)`
           );
 
-          // Alimentar mini-mapas de tarjetas (initCardMaps) con los hexágonos reales de cada oportunidad P75
-          this.topClustersData = p75Result.opportunities.map(op => ({
-            id_centro: op.hexagons[0] || op.territorio_id,
-            nombre: op.nombre,
-            audiencia_concentrada: op.audiencia_adultos,
-            cantidad_poligonos_agrupados: op.total_geokeys_principal,
-            coordenada_central: op.coordenada_central,
-            hexagons: op.hexagons,
-          }));
+          // Ordenar oportunidades por volumen de GeoKeys primarios y enviar Top 5 a Vertex AI + Mini-mapas
+          // (el CSV de Ad Server y geoP75Result conservan el 100% de oportunidades y GeoKeys)
+          const topOpportunitiesForReport = [...p75Result.opportunities]
+            .sort((a, b) => b.total_geokeys_principal - a.total_geokeys_principal)
+            .slice(0, 5)
+            .map((op, i) => ({
+              ...op,
+              territorio_id: `T0${i + 1}`,
+            }));
 
-          // Construir payloads factuales de Overture + P75 para Vertex AI y YouTube Ideas (modo geokey)
-          this.aiSummaryJson = JSON.stringify({
-            metodologia: 'GeoKey Intelligence — Percentil 75 (P75/P50), 0 pesos arbitrarios, 0 GeoKeys eliminados',
-            pais: p75Result.country_name,
+          // Guardar resumen P75 dentro de compassData y construir payload único para Vertex AI
+          const geoP75SummaryPayload = {
             country_code: p75Result.country_code,
+            country_name: p75Result.country_name,
+            industry_profile: p75Result.industry_profile,
             overture_release: p75Result.overture_release,
-            perfil_vertical: p75Result.industry_profile,
-            resumen_clasificacion: p75Result.summary,
-            umbrales_p75_p50: p75Result.thresholds_p75_p50,
-          }, null, 2);
-
-          this.microOpportunitiesJson = JSON.stringify({
-            contexto_estrategico: 'Oportunidades Territoriales Reales validadas por Overture Maps (Places + Land Use) y corte estadístico P75',
-            oportunidades_p75_overture: p75Result.opportunities.map(op => ({
-              territorio_id: op.territorio_id,
-              opportunity_id: op.opportunity_id,
-              nombre: op.nombre,
-              descripcion: op.descripcion,
-              total_geokeys_total: op.total_geokeys_total,
-              total_geokeys_principal: op.total_geokeys_principal,
-              geokeys_prioridad_estrato: op.geokeys_prioridad_estrato,
-              audiencia_adultos: op.audiencia_adultos,
-              coordenada_central: op.coordenada_central,
-              umbral_p75_resumen: op.umbral_p75_resumen,
-              top_municipios: op.top_municipios,
-              top_marcas: op.top_marcas,
-              ejemplos_negocios: op.ejemplos_negocios,
+            quantile: p75Result.quantile,
+            summary: p75Result.summary,
+            thresholds_p75_p50: p75Result.thresholds_p75_p50,
+            opportunities: topOpportunitiesForReport.map(({ hexagons, ...rest }) => ({
+              ...rest,
+              total_hexagonos_primarios: hexagons.length,
             })),
-          }, null, 2);
+          };
+          if (this.compassData) {
+            (this.compassData as any).geokey_p75 = geoP75SummaryPayload;
+          }
+          this.geoP75PayloadJson = JSON.stringify(geoP75SummaryPayload, null, 2);
 
           // 4.2 Enviar contexto real de Overture + P75 a Vertex AI para generar insights y Format Matching
           const contextParcial = JSON.stringify({
@@ -3964,8 +4009,7 @@ export class AppComponent {
               const geoResponseRaw = await firstValueFrom(
                 this.apiCallsService.generateGeoIntelligence(
                   contextParcial,
-                  this.aiSummaryJson,
-                  this.microOpportunitiesJson
+                  this.geoP75PayloadJson
                 )
               );
               console.log(`Compass: Geo Intelligence attempt ${attempts} raw response (first 800 chars):`, geoResponseRaw?.substring(0, 800));
@@ -4003,12 +4047,79 @@ export class AppComponent {
                 testing_framework: geoData.testing_framework
               };
             }
+
+            // 4.3 Etapa Creative Adaptation (Framework de 4 dimensiones: Interpretar -> Generar)
+            try {
+              const videoAnalysisJson = JSON.stringify(this.compassData.evaluacion_creativa || {});
+              const geoIntelligenceForAdaptation = JSON.stringify({
+                geo_intelligence: this.compassData.geo_intelligence,
+                geokey_p75: (this.compassData as any).geokey_p75 || null,
+              });
+              const campaignBriefJson = JSON.stringify({
+                meta: this.compassData.meta,
+                contexto_campania: this.compassData.contexto_campania,
+              });
+
+              const adaptationRaw = await firstValueFrom(
+                this.apiCallsService.generateCreativeAdaptation(
+                  videoAnalysisJson,
+                  geoIntelligenceForAdaptation,
+                  campaignBriefJson
+                )
+              );
+              const adaptationParsed = this.safeParseJson(adaptationRaw);
+              if (adaptationParsed && Array.isArray(adaptationParsed.adaptations)) {
+                (this.compassData as any).creative_adaptation = adaptationParsed;
+                // Vincular cada evaluación de adaptación creativa 1-a-1 con su territorio
+                const adaptById = new Map<string, any>();
+                for (const item of adaptationParsed.adaptations) {
+                  if (item?.territorio_id) adaptById.set(String(item.territorio_id), item);
+                }
+                const ters = this.compassData.geo_intelligence.territorios || [];
+                ters.forEach((ter: any, idx: number) => {
+                  const matched =
+                    (ter?.territorio_id && adaptById.get(String(ter.territorio_id))) ||
+                    adaptationParsed.adaptations[idx] ||
+                    null;
+                  if (matched) {
+                    ter.creative_adaptation = matched;
+                  }
+                });
+                console.log('Compass: Creative Adaptation Framework attached:', adaptationParsed.adaptations.length);
+              }
+            } catch (adaptErr) {
+              console.warn('Compass: Creative Adaptation step failed (non-fatal):', adaptErr);
+            }
           }
         } catch (geoError) {
-          console.error('Compass: Geo Intelligence step failed (non-fatal)', geoError);
-          // if (this.compassData) {
-          //   this.compassData.geo_intelligence = null;
-          // }
+          console.error('Compass: Geo Intelligence step failed (non-fatal), using P75 deterministic fallback', geoError);
+          if (this.compassData && this.geoP75Result) {
+            const p75 = this.geoP75Result;
+            const fallbackTerrs = [...p75.opportunities]
+              .sort((a, b) => b.total_geokeys_principal - a.total_geokeys_principal)
+              .slice(0, 5)
+              .map((op, i) => ({
+                territorio_id: `T0${i + 1}`,
+                nombre: op.nombre,
+                resumen: `${op.descripcion} (${op.total_geokeys_principal.toLocaleString()} GeoKeys principales · ${op.umbral_p75_resumen}).`,
+                caracteristicas_clave: [
+                  { icono: 'location_city', titulo: 'Cobertura P75', descripcion: `${op.total_geokeys_total.toLocaleString()} GeoKeys totales (${op.total_geokeys_principal.toLocaleString()} principales)` },
+                  { icono: 'storefront', titulo: 'Marcas en calle', descripcion: op.top_marcas.slice(0, 4).join(', ') || 'Evidencia Overture Maps' },
+                ],
+                indicadores_cualitativos: [{ etiqueta: 'Concentración territorial P75', nivel: 4 }],
+                temas_mapa: op.top_municipios.slice(0, 3).map(m => m.municipio),
+                oportunidades: [],
+                adaptaciones: [],
+              }));
+            this.compassData.geo_intelligence = {
+              resumen_ejecutivo: `Clasificación territorial P75 completada sobre ${p75.summary.total_geokeys.toLocaleString()} GeoKeys en ${p75.country_name} (${p75.summary.si_oportunidad.toLocaleString()} con oportunidad contextual y ${p75.summary.video_master.toLocaleString()} en Video Máster, 0 eliminados).`,
+              datos_clave: [
+                { icono: 'public', valor: `${p75.summary.si_oportunidad_pct}%`, titulo: 'Oportunidad P75', subtitulo: `${p75.summary.si_oportunidad.toLocaleString()} GeoKeys` },
+                { icono: 'movie', valor: `${p75.summary.video_master_pct}%`, titulo: 'Video Máster', subtitulo: `${p75.summary.video_master.toLocaleString()} GeoKeys (0 eliminados)` },
+              ],
+              territorios: fallbackTerrs,
+            };
+          }
         }
       }
 
@@ -4785,9 +4896,7 @@ export class AppComponent {
     this.geoCsvBase64 = '';
     this.geoCsvRawRows = [];
     this.geoP75Result = null;
-    this.aiSummaryJson = '';
-    this.microOpportunitiesJson = '';
-    this.topClustersData = [];
+    this.geoP75PayloadJson = '';
     this.h3MapData = null;
     this.enableGeo = false;
     const input = document.getElementById('geo-csv-input') as HTMLInputElement;
@@ -4828,8 +4937,7 @@ export class AppComponent {
         this.youtubePersonalizationMode || '',
         resolvedValue,
         this.youtubeSelectedCategories,
-        this.youtubePersonalizationMode === 'geokey' ? this.aiSummaryJson : undefined,
-        this.youtubePersonalizationMode === 'geokey' ? this.microOpportunitiesJson : undefined
+        this.youtubePersonalizationMode === 'geokey' ? this.geoP75PayloadJson : undefined
       )
       .subscribe({
         next: (responseStr) => {
