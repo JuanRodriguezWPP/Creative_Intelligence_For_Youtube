@@ -33,7 +33,28 @@ export interface SyncOvertureOptions {
   targetGeokeys?: string[];
   inventoryRows?: CountryInventoryInputRow[];
   bbox?: { minLng: number; maxLng: number; minLat: number; maxLat: number };
+  syncId?: string;
+  onProgress?: (stage: string, progressPct: number, message: string) => void;
 }
+
+export interface SyncJobStatus {
+  job_id: string;
+  status: 'running' | 'completed' | 'failed';
+  country_code: string;
+  country_name: string;
+  overture_release: string;
+  total_inventory_keys: number;
+  stage: string;
+  progress_pct: number;
+  message: string;
+  started_at: string;
+  finished_at?: string;
+  elapsed_seconds: number;
+  result?: SyncOvertureResult;
+  error?: string;
+}
+
+const syncJobsRegistry = new Map<string, SyncJobStatus>();
 
 export interface SyncOvertureResult {
   sync_id: string;
@@ -166,8 +187,15 @@ export async function syncCountryFromOvertureS3(
   const repo = getGeoCatalogRepository();
   await repo.init();
 
-  const syncId = `s3_${country.code}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+  const syncId = options.syncId || `s3_${country.code}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
   const startedAt = new Date().toISOString();
+  const report = (stage: string, pct: number, message: string) => {
+    try {
+      options.onProgress?.(stage, pct, message);
+    } catch (_) {}
+  };
+
+  report('preparing', 5, `Preparando inventario H3 L7 y bounding box para ${country.name}...`);
 
   // Calcular bounding box efectivo y mapa de inventario base (estado, municipio, adultos, estrato, gasto)
   let bbox = options.bbox || country.bbox;
@@ -243,8 +271,11 @@ export async function syncCountryFromOvertureS3(
 
     const tmpInst = await DuckDBInstance.create(':memory:');
     const con = await tmpInst.connect();
+    report('duckdb_init', 15, 'Inicializando motor DuckDB (spatial, httpfs, h3) con spill a disco...');
     await con.run(`
       SET home_directory='/tmp';
+      SET temp_directory='/tmp/duckdb_spill';
+      SET preserve_insertion_order=false;
       INSTALL spatial; LOAD spatial;
       INSTALL httpfs; LOAD httpfs;
       INSTALL h3 FROM community; LOAD h3;
@@ -282,6 +313,11 @@ export async function syncCountryFromOvertureS3(
     }
 
     // 1. Extraer Places agregados por H3 L7
+    report(
+      'overture_places',
+      30,
+      `Consultando Overture Maps Places (${release}) en AWS S3 para ${cleanTargetKeys.length.toLocaleString()} GeoKeys de ${country.name}...`
+    );
     await con.run(`
       CREATE TEMP TABLE overture_places_l7 AS
       WITH raw_pois AS (
@@ -303,6 +339,11 @@ export async function syncCountryFromOvertureS3(
     `);
 
     // 2. Extraer Base Land Use agregado por H3 L7
+    report(
+      'overture_land_use',
+      65,
+      `Consultando Overture Maps Base Land Use (${release}) en AWS S3 para ${country.name}...`
+    );
     await con.run(`
       CREATE TEMP TABLE overture_land_use_l7 AS
       WITH raw_lu AS (
@@ -325,6 +366,7 @@ export async function syncCountryFromOvertureS3(
     `);
 
     // 3. Consolidación exacta de las 68 columnas SQL (mismo esquema que México, preservando inventario base)
+    report('aggregating_68_cols', 82, `Calculando las 68 columnas agregadas por H3 L7 para ${country.name}...`);
     const universeSql =
       cleanTargetKeys.length > 0
         ? `SELECT geokey, estado, municipio, adults, estrato, gasto FROM target_keys`
@@ -505,6 +547,7 @@ export async function syncCountryFromOvertureS3(
     `);
 
     const records = (reader.getRowObjects() as Record<string, any>[]).map(normalizeDbRow);
+    report('loading_db', 92, `Guardando ${records.length.toLocaleString()} GeoKeys (68 columnas) en ${repo.engine}...`);
     const synced = await repo.upsertBatch(records);
 
     await repo.logSync({
@@ -518,7 +561,7 @@ export async function syncCountryFromOvertureS3(
       finished_at: new Date().toISOString(),
     });
 
-    return {
+    const finalResult: SyncOvertureResult = {
       sync_id: syncId,
       country_code: country.code,
       country_name: country.name,
@@ -527,6 +570,12 @@ export async function syncCountryFromOvertureS3(
       duration_seconds: Number(((Date.now() - t0) / 1000).toFixed(2)),
       db_engine: repo.engine,
     };
+    report(
+      'completed',
+      100,
+      `País sincronizado: ${country.name} (${country.code}) · ${synced.toLocaleString()} GeoKeys guardados en ${finalResult.duration_seconds}s (${repo.engine}).`
+    );
+    return finalResult;
   } catch (err: any) {
     await repo.logSync({
       sync_id: syncId,
@@ -540,4 +589,147 @@ export async function syncCountryFromOvertureS3(
     });
     throw err;
   }
+}
+
+/**
+ * Lanza una sincronización de país en segundo plano y retorna inmediatamente un `job_id`
+ * para que la UI o un cliente consulte el progreso sin exponerse a timeouts HTTP.
+ */
+export function startAsyncCountrySyncJob(
+  countryInput: string,
+  options: SyncOvertureOptions & { seedCsvPath?: string } = {}
+): SyncJobStatus {
+  const country = resolveCountryConfig(countryInput);
+  const release = options.release || DEFAULT_OVERTURE_RELEASE;
+  const jobId = `sync_${country.code}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+  const startedAt = new Date().toISOString();
+  const startedMs = Date.now();
+  const totalInventoryKeys = options.inventoryRows?.length || options.targetGeokeys?.length || 0;
+
+  const job: SyncJobStatus = {
+    job_id: jobId,
+    status: 'running',
+    country_code: country.code,
+    country_name: country.name,
+    overture_release: release,
+    total_inventory_keys: totalInventoryKeys,
+    stage: 'queued',
+    progress_pct: 2,
+    message: `Iniciando sincronización de ${country.name} (${totalInventoryKeys.toLocaleString()} GeoKeys H3 L7)...`,
+    started_at: startedAt,
+    elapsed_seconds: 0,
+  };
+  syncJobsRegistry.set(jobId, job);
+
+  setImmediate(async () => {
+    try {
+      const result = options.seedCsvPath
+        ? await seedCountryFromFactualCsv(countryInput, options.seedCsvPath)
+        : await syncCountryFromOvertureS3(countryInput, {
+            ...options,
+            syncId: jobId,
+            onProgress: (stage, pct, message) => {
+              const current = syncJobsRegistry.get(jobId);
+              if (!current) return;
+              current.stage = stage;
+              current.progress_pct = pct;
+              current.message = message;
+              current.elapsed_seconds = Number(((Date.now() - startedMs) / 1000).toFixed(1));
+            },
+          });
+
+      const finished = syncJobsRegistry.get(jobId);
+      if (finished) {
+        finished.status = 'completed';
+        finished.stage = 'completed';
+        finished.progress_pct = 100;
+        finished.result = result;
+        finished.finished_at = new Date().toISOString();
+        finished.elapsed_seconds = Number(((Date.now() - startedMs) / 1000).toFixed(1));
+        finished.message = `País sincronizado: ${result.country_name} (${result.country_code}) · ${result.geokeys_synced.toLocaleString()} GeoKeys guardados en ${result.duration_seconds}s (${result.db_engine}).`;
+      }
+    } catch (err: any) {
+      const failed = syncJobsRegistry.get(jobId);
+      if (failed) {
+        failed.status = 'failed';
+        failed.stage = 'failed';
+        failed.error = err?.message || String(err);
+        failed.finished_at = new Date().toISOString();
+        failed.elapsed_seconds = Number(((Date.now() - startedMs) / 1000).toFixed(1));
+        failed.message = `Error sincronizando ${country.name}: ${failed.error}`;
+      }
+      console.error(`[GeoKey Sync Job ${jobId}] Failed:`, err);
+    }
+  });
+
+  return { ...job };
+}
+
+/**
+ * Consulta el estado de un job asíncrono de sincronización (en memoria o fallback en tabla SQL/BigQuery).
+ */
+export async function getSyncJobStatus(jobId: string): Promise<SyncJobStatus | null> {
+  const mem = syncJobsRegistry.get(jobId);
+  if (mem) {
+    if (mem.status === 'running') {
+      const elapsed = (Date.now() - new Date(mem.started_at).getTime()) / 1000;
+      mem.elapsed_seconds = Number(Math.max(0, elapsed).toFixed(1));
+    }
+    return { ...mem };
+  }
+
+  // Fallback durable: consultar historial SQL/BigQuery si el contenedor reinició
+  try {
+    const repo = getGeoCatalogRepository();
+    await repo.init();
+    const history = await repo.getSyncHistory();
+    const row = history.find(h => h.sync_id === jobId);
+    if (!row) return null;
+    const country = resolveCountryConfig(row.country_code);
+    const elapsed = row.finished_at
+      ? (new Date(row.finished_at).getTime() - new Date(row.started_at).getTime()) / 1000
+      : (Date.now() - new Date(row.started_at).getTime()) / 1000;
+    return {
+      job_id: row.sync_id,
+      status: row.status === 'completed' ? 'completed' : row.status === 'failed' ? 'failed' : 'running',
+      country_code: row.country_code,
+      country_name: country.name,
+      overture_release: row.overture_release,
+      total_inventory_keys: row.geokeys_synced,
+      stage: row.status,
+      progress_pct: row.status === 'completed' ? 100 : row.status === 'failed' ? 0 : 50,
+      message: row.source_description || `Sync ${row.country_code} (${row.status})`,
+      started_at: row.started_at,
+      finished_at: row.finished_at,
+      elapsed_seconds: Number(Math.max(0, elapsed).toFixed(1)),
+      result:
+        row.status === 'completed'
+          ? {
+              sync_id: row.sync_id,
+              country_code: row.country_code,
+              country_name: country.name,
+              overture_release: row.overture_release,
+              geokeys_synced: row.geokeys_synced,
+              duration_seconds: Number(Math.max(0, elapsed).toFixed(1)),
+              db_engine: repo.engine,
+            }
+          : undefined,
+      error: row.status === 'failed' ? row.source_description : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function listActiveSyncJobs(): SyncJobStatus[] {
+  return Array.from(syncJobsRegistry.values())
+    .map(j => ({
+      ...j,
+      elapsed_seconds:
+        j.status === 'running'
+          ? Number(Math.max(0, (Date.now() - new Date(j.started_at).getTime()) / 1000).toFixed(1))
+          : j.elapsed_seconds,
+    }))
+    .sort((a, b) => b.started_at.localeCompare(a.started_at))
+    .slice(0, 10);
 }

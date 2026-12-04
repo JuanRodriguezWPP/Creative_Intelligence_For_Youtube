@@ -198,7 +198,20 @@ limitations under the License.
                 }
               </div>
 
-              @if (syncGeoCountryMessage) {
+              @if (syncingGeoCountry) {
+              <div style="background: rgba(89, 103, 246, 0.08); border: 1px solid rgba(89, 103, 246, 0.22); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #000050;">
+                  <span>Progreso en segundo plano ({{ syncGeoCountryProgressPct }}%)</span>
+                  <span style="color: #5967F6;">{{ syncGeoCountryElapsedSec }}s</span>
+                </div>
+                <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(0, 0, 80, 0.1); overflow: hidden;">
+                  <div [style.width.%]="syncGeoCountryProgressPct"
+                    style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5967F6 0%, #AEF366 100%); transition: width 0.4s ease;">
+                  </div>
+                </div>
+                <div style="font-size: 12px; color: #334155; line-height: 1.4;">{{ syncGeoCountryMessage }}</div>
+              </div>
+              } @else if (syncGeoCountryMessage) {
               <div class="ciw-geo-modal-status ciw-geo-modal-status--ok">{{ syncGeoCountryMessage }}</div>
               }
               @if (syncGeoCountryError) {

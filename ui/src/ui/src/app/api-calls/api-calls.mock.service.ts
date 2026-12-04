@@ -718,6 +718,46 @@ export class ApiCallsService implements ApiCalls {
       }, 1000);
     });
   }
+
+  getGeoCatalogSyncStatus(jobId: string): Observable<any> {
+    return of({
+      job_id: jobId,
+      status: 'completed',
+      country_code: 'MX',
+      country_name: 'México',
+      progress_pct: 100,
+      stage: 'completed',
+      elapsed_seconds: 1,
+      message: 'Sincronización mock completada.',
+      result: {
+        country_code: 'MX',
+        country_name: 'México',
+        geokeys_synced: 100,
+        duration_seconds: 1,
+        db_engine: 'mock',
+      },
+    });
+  }
+
+  saveRunArtifacts(payload: {
+    gcsFolder: string;
+    reportJson?: any;
+    geoP75Result?: any;
+    h3MapData?: any[];
+  }): Observable<any> {
+    return of({ success: true, gcsFolder: payload.gcsFolder, saved_paths: [] });
+  }
+
+  loadRunArtifacts(gcsFolder: string): Observable<any> {
+    return of({
+      exists: false,
+      gcsFolder,
+      reportJson: null,
+      geoP75Result: null,
+      h3MapData: [],
+      hasCsv: false,
+    });
+  }
 }
 
 

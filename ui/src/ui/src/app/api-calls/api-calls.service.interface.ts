@@ -594,7 +594,23 @@ export interface ApiCalls {
     release?: string;
     targetGeokeys?: string[];
     inventoryRows?: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>;
+    async?: boolean;
   }): Observable<any>;
+  getGeoCatalogSyncStatus(jobId: string): Observable<any>;
+  saveRunArtifacts(payload: {
+    gcsFolder: string;
+    reportJson?: any;
+    geoP75Result?: any;
+    h3MapData?: any[];
+  }): Observable<any>;
+  loadRunArtifacts(gcsFolder: string): Observable<{
+    exists: boolean;
+    gcsFolder: string;
+    reportJson: any;
+    geoP75Result: GeoKeyClassifyResponse | null;
+    h3MapData: any[];
+    hasCsv: boolean;
+  }>;
   generateGeoIntelligence(
     ciContextJson: string,
     geoP75Json: string

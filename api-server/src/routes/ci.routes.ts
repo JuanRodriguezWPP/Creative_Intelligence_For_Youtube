@@ -1,9 +1,13 @@
 import { Router, Request, Response } from 'express';
 import { GenerationHelper } from '../generation';
+import { StorageManager } from '../storage';
 import { classifyCampaignGeokeys } from '../geo/geokey-enrichment.service';
 import { getGeoCatalogRepository } from '../geo/geo-catalog.repository';
 import {
+  getSyncJobStatus,
+  listActiveSyncJobs,
   seedCountryFromFactualCsv,
+  startAsyncCountrySyncJob,
   syncCountryFromOvertureS3,
 } from '../geo/overture-sync.service';
 import { MASTER_OPPORTUNITY_AXES } from '../geo/taxonomy-profiles';
@@ -58,19 +62,164 @@ router.get('/geokey-catalog/stats', async (_req: Request, res: Response) => {
 });
 
 // POST /api/ci/geokey-catalog/sync — Sincroniza un país LATAM desde Overture Maps AWS S3 o CSV fáctico
+// Por defecto corre de forma asíncrona (202 Accepted + job_id) para evitar timeouts HTTP en países grandes.
+// Enviar `async: false` para ejecución síncrona en scripts CLI.
 router.post('/geokey-catalog/sync', async (req: Request, res: Response) => {
   try {
-    const { country, release, targetGeokeys, inventoryRows, bbox, seedCsvPath } = req.body || {};
+    const { country, release, targetGeokeys, inventoryRows, bbox, seedCsvPath, async: isAsync } = req.body || {};
     if (!country) {
       res.status(400).json({ error: 'El parámetro `country` es obligatorio (ej. "México", "Colombia", "MX", "CO").' });
       return;
     }
-    const result = seedCsvPath
-      ? await seedCountryFromFactualCsv(country, seedCsvPath)
-      : await syncCountryFromOvertureS3(country, { release, targetGeokeys, inventoryRows, bbox });
-    res.json(result);
+    if (isAsync === false) {
+      const result = seedCsvPath
+        ? await seedCountryFromFactualCsv(country, seedCsvPath)
+        : await syncCountryFromOvertureS3(country, { release, targetGeokeys, inventoryRows, bbox });
+      res.json(result);
+      return;
+    }
+    const job = startAsyncCountrySyncJob(country, {
+      release,
+      targetGeokeys,
+      inventoryRows,
+      bbox,
+      seedCsvPath,
+    });
+    res.status(202).json(job);
   } catch (error: any) {
     console.error('Error in POST /api/ci/geokey-catalog/sync:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/ci/geokey-catalog/sync-jobs — Lista jobs activos/recientes de sincronización
+router.get('/geokey-catalog/sync-jobs', async (_req: Request, res: Response) => {
+  try {
+    res.json({ jobs: listActiveSyncJobs() });
+  } catch (error: any) {
+    console.error('Error in GET /api/ci/geokey-catalog/sync-jobs:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/ci/geokey-catalog/sync/:jobId — Consulta estado y progreso de un job asíncrono
+router.get('/geokey-catalog/sync/:jobId', async (req: Request, res: Response) => {
+  try {
+    const jobId = decodeURIComponent(String(req.params.jobId || ''));
+    const job = await getSyncJobStatus(jobId);
+    if (!job) {
+      res.status(404).json({ error: `Job de sincronización no encontrado: ${jobId}` });
+      return;
+    }
+    res.json(job);
+  } catch (error: any) {
+    console.error('Error in GET /api/ci/geokey-catalog/sync/:jobId:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/ci/run-artifacts/save — Persiste en GCS el reporte completo, P75 + H3 map data y CSV Ad Server
+router.post('/run-artifacts/save', async (req: Request, res: Response) => {
+  try {
+    const { gcsFolder, reportJson, geoP75Result, h3MapData } = req.body || {};
+    if (!gcsFolder || typeof gcsFolder !== 'string') {
+      res.status(400).json({ error: 'Se requiere `gcsFolder` para guardar los artefactos de la corrida.' });
+      return;
+    }
+
+    const savedPaths: string[] = [];
+    const tasks: Promise<void>[] = [];
+
+    if (reportJson) {
+      const reportStr = typeof reportJson === 'string' ? reportJson : JSON.stringify(reportJson, null, 2);
+      tasks.push(
+        StorageManager.uploadText(reportStr, gcsFolder, 'creative_intelligence_report.json', 'application/json; charset=utf-8')
+          .then(p => { savedPaths.push(p); })
+      );
+    }
+
+    if (geoP75Result) {
+      const { csv_ad_server_content, ...p75WithoutCsv } = geoP75Result;
+      const p75Artifact = {
+        saved_at: new Date().toISOString(),
+        geoP75Result: p75WithoutCsv,
+        h3MapData: Array.isArray(h3MapData) ? h3MapData : [],
+      };
+      tasks.push(
+        StorageManager.uploadText(
+          JSON.stringify(p75Artifact),
+          gcsFolder,
+          'geokey_p75_artifact.json',
+          'application/json; charset=utf-8'
+        ).then(p => { savedPaths.push(p); })
+      );
+
+      if (typeof csv_ad_server_content === 'string' && csv_ad_server_content.length > 0) {
+        tasks.push(
+          StorageManager.uploadText(
+            csv_ad_server_content,
+            gcsFolder,
+            'Clasificacion_GeoKeys_P75.csv',
+            'text/csv; charset=utf-8'
+          ).then(p => { savedPaths.push(p); })
+        );
+      }
+    }
+
+    await Promise.all(tasks);
+    console.log(`[CI Artifacts] Guardados ${savedPaths.length} artefactos en GCS para ${gcsFolder}`);
+    res.json({ success: true, gcsFolder, saved_paths: savedPaths });
+  } catch (error: any) {
+    console.error('Error in POST /api/ci/run-artifacts/save:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/ci/run-artifacts/:gcsFolder — Recupera reporte, P75, H3 map data y CSV Ad Server guardados en GCS
+router.get('/run-artifacts/:gcsFolder', async (req: Request, res: Response) => {
+  try {
+    const gcsFolder = decodeURIComponent(String(req.params.gcsFolder || '')).replace(/\/+$/, '');
+    if (!gcsFolder) {
+      res.status(400).json({ error: 'Se requiere `gcsFolder`.' });
+      return;
+    }
+
+    const [reportRaw, p75Raw, csvRaw] = await Promise.all([
+      StorageManager.loadFile(`${gcsFolder}/creative_intelligence_report.json`, true),
+      StorageManager.loadFile(`${gcsFolder}/geokey_p75_artifact.json`, true),
+      StorageManager.loadFile(`${gcsFolder}/Clasificacion_GeoKeys_P75.csv`, true),
+    ]);
+
+    let reportJson: any = null;
+    if (typeof reportRaw === 'string') {
+      try { reportJson = JSON.parse(reportRaw); } catch (_) {}
+    }
+
+    let geoP75Result: any = null;
+    let h3MapData: any[] = [];
+    if (typeof p75Raw === 'string') {
+      try {
+        const parsed = JSON.parse(p75Raw);
+        geoP75Result = parsed.geoP75Result || null;
+        h3MapData = Array.isArray(parsed.h3MapData) ? parsed.h3MapData : [];
+      } catch (_) {}
+    }
+
+    if (geoP75Result && typeof csvRaw === 'string' && csvRaw.length > 0) {
+      geoP75Result.csv_ad_server_content = csvRaw;
+    }
+
+    const exists = Boolean(reportJson || geoP75Result);
+    res.json({
+      exists,
+      gcsFolder,
+      reportJson,
+      geoP75Result,
+      h3MapData,
+      hasCsv: typeof csvRaw === 'string' && csvRaw.length > 0,
+    });
+  } catch (error: any) {
+    console.error('Error in GET /api/ci/run-artifacts/:gcsFolder:', error);
     res.status(500).json({ error: error.message });
   }
 });

@@ -562,6 +562,10 @@ export class AppComponent {
   syncingGeoCountry = false;
   syncGeoCountryMessage = '';
   syncGeoCountryError = '';
+  syncGeoCountryProgressPct = 0;
+  syncGeoCountryElapsedSec = 0;
+  syncGeoCountryJobId = '';
+  private syncGeoCountryPollTimer: any = null;
   selectedCountries: string[] = [];
   countryDropdownOpen = false;
   readonly defaultLatamCountries: Array<{ code: string; name: string }> = [
@@ -1580,11 +1584,56 @@ export class AppComponent {
     if (input) input.value = '';
   }
 
+  private stopGeoCountrySyncPolling() {
+    if (this.syncGeoCountryPollTimer) {
+      clearInterval(this.syncGeoCountryPollTimer);
+      this.syncGeoCountryPollTimer = null;
+    }
+  }
+
+  private pollGeoCountrySyncJob(jobId: string) {
+    this.stopGeoCountrySyncPolling();
+    const checkStatus = () => {
+      this.apiCallsService.getGeoCatalogSyncStatus(jobId).subscribe({
+        next: (job) => {
+          this.syncGeoCountryProgressPct = Number(job.progress_pct ?? this.syncGeoCountryProgressPct);
+          this.syncGeoCountryElapsedSec = Number(job.elapsed_seconds ?? 0);
+          if (job.message) {
+            this.syncGeoCountryMessage = job.message;
+          }
+          if (job.status === 'completed') {
+            this.stopGeoCountrySyncPolling();
+            this.syncingGeoCountry = false;
+            this.syncGeoCountryProgressPct = 100;
+            this.clearNewCountryCsv();
+            this.loadGeoCatalogStats();
+          } else if (job.status === 'failed') {
+            this.stopGeoCountrySyncPolling();
+            this.syncingGeoCountry = false;
+            this.syncGeoCountryMessage = '';
+            this.syncGeoCountryError = job.error || job.message || 'Error al sincronizar el país con Overture Maps.';
+          }
+          this.cdRef.detectChanges();
+        },
+        error: (err) => {
+          // Reintentar en la siguiente iteración por si hay un fallo transitorio de red
+          console.warn('[GeoKey Sync Poll] transient error:', err?.message || err);
+        },
+      });
+    };
+
+    this.syncGeoCountryPollTimer = setInterval(checkStatus, 4000);
+  }
+
   submitAddGeoCountry() {
     if (!this.newGeoCountry || this.syncingGeoCountry || this.newGeoCountryCsvRows.length === 0) return;
+    this.stopGeoCountrySyncPolling();
     this.syncingGeoCountry = true;
     this.syncGeoCountryError = '';
-    this.syncGeoCountryMessage = `Enriqueciendo ${this.newGeoCountryCsvRows.length.toLocaleString()} GeoKeys H3 L7 de ${this.newGeoCountry} con Overture Maps (${this.newGeoRelease}) y guardando las 68 columnas en BigQuery...`;
+    this.syncGeoCountryProgressPct = 3;
+    this.syncGeoCountryElapsedSec = 0;
+    this.syncGeoCountryJobId = '';
+    this.syncGeoCountryMessage = `Iniciando sincronización asíncrona de ${this.newGeoCountryCsvRows.length.toLocaleString()} GeoKeys H3 L7 de ${this.newGeoCountry} con Overture Maps (${this.newGeoRelease})...`;
     this.cdRef.detectChanges();
 
     this.apiCallsService
@@ -1592,16 +1641,28 @@ export class AppComponent {
         country: this.newGeoCountry,
         release: this.newGeoRelease?.trim() || '2026-10-21.0',
         inventoryRows: this.newGeoCountryCsvRows,
+        async: true,
       })
       .subscribe({
         next: (res) => {
+          if (res?.job_id && res?.status === 'running') {
+            this.syncGeoCountryJobId = res.job_id;
+            this.syncGeoCountryProgressPct = Number(res.progress_pct || 5);
+            this.syncGeoCountryMessage = res.message || this.syncGeoCountryMessage;
+            this.pollGeoCountrySyncJob(res.job_id);
+            this.cdRef.detectChanges();
+            return;
+          }
+          // Fallback si el servidor respondió de forma síncrona
           this.syncingGeoCountry = false;
+          this.syncGeoCountryProgressPct = 100;
           this.syncGeoCountryMessage = `País sincronizado: ${res.country_name} (${res.country_code}) · ${Number(res.geokeys_synced || 0).toLocaleString()} GeoKeys guardados en ${res.duration_seconds}s (${res.db_engine}).`;
           this.clearNewCountryCsv();
           this.loadGeoCatalogStats();
           this.cdRef.detectChanges();
         },
         error: (err) => {
+          this.stopGeoCountrySyncPolling();
           this.syncingGeoCountry = false;
           this.syncGeoCountryMessage = '';
           this.syncGeoCountryError = err?.error?.error || err?.message || 'Error al sincronizar el país con Overture Maps.';
@@ -4142,7 +4203,7 @@ export class AppComponent {
           if (this.compassData) {
             this.compassData.geo_intelligence = {
               resumen_ejecutivo: geoData.resumen_ejecutivo || '',
-              datos_clave: geoData.datos_clave || {},
+              datos_clave: Array.isArray(geoData.datos_clave) ? geoData.datos_clave : [],
               territorios: geoData.territorios || [],
             };
             if (geoData.testing_framework && geoData.testing_framework.length > 0) {
@@ -4246,6 +4307,40 @@ export class AppComponent {
             };
           }
         }
+      } else if (this.folder) {
+        // Reapertura de corrida histórica: recuperar artefactos P75, mapa H3 y CSV Ad Server desde GCS si existen
+        try {
+          const savedArtifacts = await firstValueFrom(
+            this.apiCallsService.loadRunArtifacts(this.folder)
+          );
+          if (savedArtifacts?.exists) {
+            if (savedArtifacts.geoP75Result) {
+              this.geoP75Result = savedArtifacts.geoP75Result;
+            }
+            if (Array.isArray(savedArtifacts.h3MapData) && savedArtifacts.h3MapData.length > 0) {
+              this.h3MapData = savedArtifacts.h3MapData;
+            }
+            if (savedArtifacts.reportJson && this.compassData) {
+              if (savedArtifacts.reportJson.geo_intelligence) {
+                this.compassData.geo_intelligence = savedArtifacts.reportJson.geo_intelligence;
+              }
+              if (savedArtifacts.reportJson.geokey_p75) {
+                (this.compassData as any).geokey_p75 = savedArtifacts.reportJson.geokey_p75;
+              }
+              if (savedArtifacts.reportJson.creative_adaptation) {
+                (this.compassData as any).creative_adaptation = savedArtifacts.reportJson.creative_adaptation;
+              }
+              if (savedArtifacts.reportJson.testing_framework) {
+                this.compassData.testing_framework = savedArtifacts.reportJson.testing_framework;
+              }
+            }
+            console.log(
+              `[CI Artifacts] Restaurados artefactos P75 desde GCS para ${this.folder} (hasCsv=${savedArtifacts.hasCsv}, h3Points=${this.h3MapData?.length || 0})`
+            );
+          }
+        } catch (restoreErr) {
+          console.warn('[CI Artifacts] No se pudieron restaurar artefactos previos de GCS (non-fatal):', restoreErr);
+        }
       }
 
 
@@ -4296,10 +4391,27 @@ export class AppComponent {
         // }
       }
 
-      // ── PASO 7 (SIMULADO): Generando Compass Insights ──────────────────────
+      // ── PASO 7: Generando y persistiendo artefactos finales en GCS ────────
       this.advanceStep(7);
       this.compassJson = JSON.stringify(this.compassData, null, 2);
       console.log('Compass: MEGA JSON COMPLETO FINAL (Vista 3):', this.compassData);
+
+      // Persistir reporte completo + resultado P75 + mapa H3 + CSV Ad Server en GCS para historial
+      if (this.folder && this.compassData) {
+        try {
+          await firstValueFrom(
+            this.apiCallsService.saveRunArtifacts({
+              gcsFolder: this.folder,
+              reportJson: this.compassData,
+              geoP75Result: this.geoP75Result || undefined,
+              h3MapData: this.h3MapData || undefined,
+            })
+          );
+          console.log(`[CI Artifacts] Reporte + P75 + CSV persistidos en GCS (${this.folder})`);
+        } catch (saveErr) {
+          console.warn('[CI Artifacts] Error al persistir artefactos en GCS (non-fatal):', saveErr);
+        }
+      }
 
       // Breve pausa visual antes de habilitar el botón final (agregado +5 segundos)
       await new Promise(resolve => setTimeout(resolve, 6200));

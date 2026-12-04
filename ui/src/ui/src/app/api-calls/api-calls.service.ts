@@ -285,8 +285,37 @@ export class ApiCallsService implements ApiCalls {
     release?: string;
     targetGeokeys?: string[];
     inventoryRows?: Array<{ geokey: string; estado?: string; municipio?: string; adults?: number; estrato?: string; gasto?: number }>;
+    async?: boolean;
   }): Observable<any> {
     return this.httpClient.post<any>(`${API_BASE_URL}/ci/geokey-catalog/sync`, payload);
+  }
+
+  getGeoCatalogSyncStatus(jobId: string): Observable<any> {
+    return this.httpClient.get<any>(
+      `${API_BASE_URL}/ci/geokey-catalog/sync/${encodeURIComponent(jobId)}`
+    );
+  }
+
+  saveRunArtifacts(payload: {
+    gcsFolder: string;
+    reportJson?: any;
+    geoP75Result?: any;
+    h3MapData?: any[];
+  }): Observable<any> {
+    return this.httpClient.post<any>(`${API_BASE_URL}/ci/run-artifacts/save`, payload);
+  }
+
+  loadRunArtifacts(gcsFolder: string): Observable<{
+    exists: boolean;
+    gcsFolder: string;
+    reportJson: any;
+    geoP75Result: GeoKeyClassifyResponse | null;
+    h3MapData: any[];
+    hasCsv: boolean;
+  }> {
+    return this.httpClient.get<any>(
+      `${API_BASE_URL}/ci/run-artifacts/${encodeURIComponent(gcsFolder)}`
+    );
   }
 
   generateGeoIntelligence(

@@ -116,6 +116,31 @@ export class StorageManager {
   }
 
   /**
+   * Sube contenido de texto UTF-8 (JSON o CSV) directamente a GCS sin overhead de base64.
+   */
+  static async uploadText(
+    content: string,
+    folder: string,
+    filename: string,
+    contentType = 'application/json; charset=utf-8'
+  ): Promise<string> {
+    try {
+      const cleanFolder = folder.replace(/\/+$/, '');
+      const fullName = `${cleanFolder}/${filename}`;
+      const file = bucket.file(fullName);
+      await file.save(Buffer.from(content, 'utf-8'), {
+        contentType,
+        resumable: false,
+      });
+      console.log(`Uploaded text artifact to ${bucket.name}/${fullName}`);
+      return fullName;
+    } catch (error) {
+      console.error(`Error uploading text file ${filename}:`, error);
+      throw error;
+    }
+  }
+
+  /**
    * Elimina un archivo individual.
    */
   static async deleteFile(filePath: string): Promise<void> {
