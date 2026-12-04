@@ -14,8 +14,121 @@ import {
   ClassifiedGeoKeyRow,
   GeoClassifyRequest,
   GeoClassifyResponse,
+  SelectedAxisRationale,
 } from './geo.types';
-import { resolveProfileAndAxes } from './taxonomy-profiles';
+import {
+  getCatalogSummaryForAi,
+  getMasterAxesList,
+  MASTER_OPPORTUNITY_AXES,
+  OpportunityAxisConfig,
+} from './taxonomy-profiles';
+import { CI_INTELLIGENCE_PROMPTS } from '../prompts';
+import { VertexHelper } from '../vertex';
+
+/**
+ * Selecciona dinámicamente qué categorías del catálogo de 13 macro-categorías de Overture
+ * aplican al video y brief usando Vertex AI (cero reglas hardcodeadas por marca).
+ */
+async function selectAxesDynamicallyFromContext(req: GeoClassifyRequest): Promise<{
+  mode: 'ai_video_context' | 'explicit_axes' | 'all_catalog_fallback';
+  rationale: string;
+  axes: OpportunityAxisConfig[];
+  selectedMeta: SelectedAxisRationale[];
+}> {
+  // 1. Si se enviaron ejes explícitos (ej. selección manual o test de regresión)
+  if (req.activeAxes && req.activeAxes.length > 0) {
+    const axes = req.activeAxes
+      .map(id => MASTER_OPPORTUNITY_AXES[id])
+      .filter((a): a is OpportunityAxisConfig => Boolean(a));
+    if (axes.length > 0) {
+      return {
+        mode: 'explicit_axes',
+        rationale: 'Categorías definidas explícitamente en la solicitud.',
+        axes,
+        selectedMeta: axes.map(a => ({
+          id: a.id,
+          shortLabel: a.shortLabel,
+          displayName: a.displayName,
+          reason: 'Selección explícita.',
+        })),
+      };
+    }
+  }
+
+  // 2. Selección semántica real con Vertex AI leyendo el análisis del video (Paso 3) + brief de campaña
+  try {
+    const videoJson = JSON.stringify(req.videoContext || {}, null, 2);
+    const campaignJson = JSON.stringify(
+      {
+        brandName: req.brandName || '',
+        campaignName: req.campaignName || '',
+        ...(req.campaignContext || {}),
+      },
+      null,
+      2
+    );
+    const catalogJson = JSON.stringify(getCatalogSummaryForAi(), null, 2);
+
+    const prompt = CI_INTELLIGENCE_PROMPTS.geoAxisSelection
+      .replace('{{videoContextJson}}', videoJson)
+      .replace('{{campaignContextJson}}', campaignJson)
+      .replace('{{overtureCatalogJson}}', catalogJson);
+
+    let raw = await VertexHelper.generate(prompt);
+    raw = raw.trim();
+    if (raw.startsWith('```json')) raw = raw.substring(7);
+    else if (raw.startsWith('```')) raw = raw.substring(3);
+    if (raw.endsWith('```')) raw = raw.substring(0, raw.length - 3);
+    const parsed = JSON.parse(raw.trim());
+
+    const pickedAxes: OpportunityAxisConfig[] = [];
+    const pickedMeta: SelectedAxisRationale[] = [];
+    const seen = new Set<string>();
+
+    for (const item of parsed?.selected_axes || []) {
+      const id = String(item?.id || '').trim();
+      const ax = MASTER_OPPORTUNITY_AXES[id];
+      if (ax && !seen.has(id)) {
+        seen.add(id);
+        pickedAxes.push(ax);
+        pickedMeta.push({
+          id: ax.id,
+          shortLabel: ax.shortLabel,
+          displayName: ax.displayName,
+          reason: String(item?.reason || ax.description),
+        });
+      }
+    }
+
+    if (pickedAxes.length > 0) {
+      console.log(
+        `[GeoKey Axis Selector IA] Seleccionadas ${pickedAxes.length} categorías desde video+brief: ${pickedAxes.map(a => a.id).join(', ')}`
+      );
+      return {
+        mode: 'ai_video_context',
+        rationale: String(parsed?.selection_rationale || 'Selección dinámica según análisis del video y brief.'),
+        axes: pickedAxes,
+        selectedMeta: pickedMeta,
+      };
+    }
+  } catch (err: any) {
+    console.warn('[GeoKey Axis Selector IA] Fallback a catálogo completo por error en Vertex AI:', err?.message || err);
+  }
+
+  // 3. Respaldo técnico puro sin heurísticas de marca: evaluar todo el catálogo de 13 categorías
+  const allAxes = getMasterAxesList();
+  return {
+    mode: 'all_catalog_fallback',
+    rationale: 'Evaluación sobre las 13 categorías maestras de Overture Maps.',
+    axes: allAxes,
+    selectedMeta: allAxes.map(a => ({
+      id: a.id,
+      shortLabel: a.shortLabel,
+      displayName: a.displayName,
+      reason: a.description,
+    })),
+  };
+}
 
 function csvEscape(value: any): string {
   const str = value === null || value === undefined ? '' : String(value);
@@ -178,13 +291,9 @@ export async function classifyCampaignGeokeys(
     });
   }
 
-  // 3. Resolver perfil y ejes activos + correr motor estadístico P75/P50
-  const { profileName, axes } = resolveProfileAndAxes({
-    industryProfile: req.industryProfile,
-    activeAxes: req.activeAxes,
-    brandName: req.brandName,
-    campaignName: req.campaignName,
-  });
+  // 3. Selección dinámica de categorías según contexto del video + brief (Vertex AI) + motor P75/P50
+  const selection = await selectAxesDynamicallyFromContext(req);
+  const axes = selection.axes;
 
   const quantile = req.quantile ?? 0.75;
   const targetEstratos = req.targetEstratos && req.targetEstratos.length > 0 ? req.targetEstratos : ['AB', 'C+'];
@@ -203,7 +312,9 @@ export async function classifyCampaignGeokeys(
     country_code: combinedCountryCode,
     country_codes: countryCodes,
     country_name: combinedCountryName,
-    industry_profile: profileName,
+    selection_mode: selection.mode,
+    selection_rationale: selection.rationale,
+    selected_axes: selection.selectedMeta,
     quantile,
     overture_release: detectedRelease,
     summary: {

@@ -231,10 +231,38 @@ export interface V2GeoOportunidad {
 export interface V2GeoAdaptacion {
   oportunidad_id: string;
   tipo: 'KEEP' | 'EXPLORE' | 'ADAPT';
+  intervencion?: 'personalize' | 'amplify';
   titulo: string;
   descripcion: string;
   formato: string;
   ideal_para: string[];
+}
+
+export interface V2CreativeAdaptationDetail {
+  territorio_id: string;
+  territorio_nombre: string;
+  opportunity_detected: boolean;
+  opportunity_summary: string;
+  tipo: 'KEEP' | 'EXPLORE' | 'ADAPT' | null;
+  intervencion: 'personalize' | 'amplify' | null;
+  adaptation_dimensions: {
+    context: string | null;
+    audience: string | null;
+    product_value: string | null;
+    creative_structure: string | null;
+  };
+  selected_format: 'branded_bar' | 'video_card' | 'canvas' | 'qr_code' | null;
+  format_rationale: string;
+  ideal_para?: string[];
+  creative_copy: string | null;
+  cta: string | null;
+  rationale: string;
+  limitations: string;
+  evidence_used: {
+    video_signals: string[];
+    geo_signals: string[];
+    brief_signals: string[];
+  };
 }
 
 export interface V2Territory {
@@ -246,6 +274,7 @@ export interface V2Territory {
   temas_mapa?: string[];
   oportunidades?: V2GeoOportunidad[];
   adaptaciones?: V2GeoAdaptacion[];
+  creative_adaptation?: V2CreativeAdaptationDetail | null;
   
   // Backwards compatibility
   demografia?: V2GeoDemografia;
@@ -595,7 +624,8 @@ export interface GeoKeyClassifyPayload {
   countries?: string[];
   campaignName?: string;
   brandName?: string;
-  industryProfile?: string;
+  videoContext?: Record<string, any>;
+  campaignContext?: Record<string, any>;
   activeAxes?: string[];
   targetEstratos?: string[];
   quantile?: number;
@@ -604,8 +634,11 @@ export interface GeoKeyClassifyPayload {
 
 export interface GeoKeyClassifyResponse {
   country_code: string;
+  country_codes?: string[];
   country_name: string;
-  industry_profile: string;
+  selection_mode: string;
+  selection_rationale: string;
+  selected_axes: Array<{ id: string; shortLabel: string; displayName: string; reason: string }>;
   quantile: number;
   overture_release: string;
   summary: {

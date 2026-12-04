@@ -28,6 +28,51 @@
     </article>
   </div>
 
+  <!-- CAPA 1.5: Experimentos reales generados para esta campaña (Paso 6) -->
+  <div *ngIf="section.source === 'api' && section.data?.tests?.length"
+    style="margin: 28px 0 36px; display: flex; flex-direction: column; gap: 16px;">
+    <div>
+      <span class="v2-example-eyebrow">EXPERIMENTOS RECOMENDADOS PARA ESTA CAMPAÑA</span>
+      <h3 style="margin: 6px 0 4px; font-size: 20px; font-weight: 800; color: #000050;">
+        {{ section.data?.tests?.length }} hipótesis prioritarias (Video Máster vs. Adaptación)
+      </h3>
+      <p style="margin: 0; font-size: 13.5px; color: rgba(0,0,80,0.68);">
+        Alineadas con el diagnóstico ABCD, la clasificación GeoKey P75 y las decisiones de Adaptación Creativa.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px;">
+      <article *ngFor="let test of section.data?.tests; let tIdx = index"
+        style="background: #fff; border: 1px solid rgba(89, 103, 246, 0.18); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 16px rgba(0, 0, 80, 0.04);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #5967F6; background: rgba(89, 103, 246, 0.1); padding: 4px 10px; border-radius: 999px;">
+            TEST 0{{ tIdx + 1 }}
+          </span>
+          <span style="font-size: 11px; font-weight: 700; color: #000050; background: rgba(174, 243, 102, 0.35); padding: 4px 10px; border-radius: 999px;">
+            {{ test.variantLabel }}
+          </span>
+        </div>
+
+        <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #000050; line-height: 1.4;">
+          {{ test.recommendation }}
+        </h4>
+
+        <blockquote style="margin: 0; padding: 10px 12px; background: #F8F9FE; border-left: 3px solid #5967F6; border-radius: 0 8px 8px 0; font-size: 13px; color: #334155; line-height: 1.5;">
+          {{ test.hypothesis }}
+        </blockquote>
+
+        <div style="margin-top: auto; padding-top: 8px; border-top: 1px solid rgba(0,0,80,0.06);">
+          <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B; margin-bottom: 6px;">
+            Métricas de éxito
+          </div>
+          <div class="v2-kpi-chips">
+            <span *ngFor="let metric of test.successMetrics" class="v2-kpi-chip">{{ metric }}</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
   <!-- CAPA 2: Ejemplo Ilustrativo de Experimentación -->
   <div class="v2-example-container">
     <header class="v2-example-header">

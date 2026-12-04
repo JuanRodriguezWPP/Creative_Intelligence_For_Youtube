@@ -6,7 +6,7 @@ import {
   seedCountryFromFactualCsv,
   syncCountryFromOvertureS3,
 } from '../geo/overture-sync.service';
-import { INDUSTRY_PROFILES, MASTER_OPPORTUNITY_AXES } from '../geo/taxonomy-profiles';
+import { MASTER_OPPORTUNITY_AXES } from '../geo/taxonomy-profiles';
 import { LATAM_COUNTRIES } from '../geo/country-registry';
 import { GeoClassifyRequest } from '../geo/geo.types';
 
@@ -47,7 +47,6 @@ router.get('/geokey-catalog/stats', async (_req: Request, res: Response) => {
     res.json({
       db_engine: repo.engine,
       supported_latam_countries: LATAM_COUNTRIES.map(c => ({ code: c.code, name: c.name })),
-      industry_profiles: Object.keys(INDUSTRY_PROFILES),
       master_axes_count: Object.keys(MASTER_OPPORTUNITY_AXES).length,
       countries,
       recent_syncs: history.slice(0, 10),

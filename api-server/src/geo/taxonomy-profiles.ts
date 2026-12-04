@@ -1,6 +1,9 @@
 /**
- * Catálogo maestro de las 14+ macro-categorías de Overture Maps y perfiles de ejes
- * de oportunidad por vertical/campaña (0 pesos arbitrarios, solo selección semántica).
+ * Catálogo maestro de las 13 macro-categorías de Overture Maps (Places + Base Land Use)
+ * mapeadas 1-a-1 a las columnas numéricas de la tabla SQL/BigQuery de 68 columnas.
+ *
+ * Cero reglas hardcodeadas por marca y cero pesos arbitrarios: la selección de qué categorías
+ * aplican a cada campaña la realiza dinámicamente Vertex AI leyendo el video + brief.
  */
 
 import { OvertureGeoKeyRecord } from './geo.types';
@@ -24,12 +27,7 @@ export interface OpportunityAxisConfig {
   requireMedianShareOnLandUsePath?: boolean;
 }
 
-/**
- * Catálogo maestro completo (cubre las 12 macro-categorías raíz de Overture + sub-ejes
- * estratégicos Automotriz y Bancos/Finanzas + Uso de Suelo).
- */
 export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
-  // ── 4 Ejes validados en prueba metodológica Ford Explorer (Automotriz) ──
   OP1_EJECUTIVA_CORP: {
     id: 'OP1_EJECUTIVA_CORP',
     shortLabel: 'Ejecutiva / Corporativo',
@@ -71,8 +69,6 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     minLandUseCount: 10,
     requireMedianShareOnLandUsePath: true,
   },
-
-  // ── Ejes Ampliados del Catálogo Maestro (13+ Macro-Categorías LATAM) ──
   AX_COMERCIO_RETAIL: {
     id: 'AX_COMERCIO_RETAIL',
     shortLabel: 'Comercio y Retail',
@@ -153,96 +149,15 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
   },
 };
 
-export const INDUSTRY_PROFILES: Record<string, string[]> = {
-  automotive_suv: [
-    'OP1_EJECUTIVA_CORP',
-    'OP2_ADQUISICION_AUTO',
-    'OP3_RESIDENCIAL_CONFORT',
-    'OP4_ESCAPADA_CULTURA',
-  ],
-  retail_cpg: [
-    'AX_COMERCIO_RETAIL',
-    'AX_GASTRONOMIA',
-    'OP3_RESIDENCIAL_CONFORT',
-    'AX_EDUCACION_CAMPUS',
-  ],
-  health_pharma: [
-    'AX_SALUD_HOSPITALES',
-    'OP3_RESIDENCIAL_CONFORT',
-    'AX_TRANSPORTE_MOVILIDAD',
-    'AX_GOBIERNO_COMUNIDAD',
-  ],
-  finance_banking: [
-    'OP1_EJECUTIVA_CORP',
-    'AX_FINANZAS_BANCOS',
-    'AX_COMERCIO_RETAIL',
-    'OP3_RESIDENCIAL_CONFORT',
-  ],
-  travel_hospitality: [
-    'AX_HOTELES_TURISMO',
-    'AX_TRANSPORTE_MOVILIDAD',
-    'OP4_ESCAPADA_CULTURA',
-    'AX_GASTRONOMIA',
-  ],
-  beauty_lifestyle: [
-    'AX_BELLEZA_BIENESTAR',
-    'AX_COMERCIO_RETAIL',
-    'AX_GASTRONOMIA',
-    'OP3_RESIDENCIAL_CONFORT',
-  ],
-  universal_latam: [
-    'OP1_EJECUTIVA_CORP',
-    'AX_COMERCIO_RETAIL',
-    'AX_GASTRONOMIA',
-    'OP3_RESIDENCIAL_CONFORT',
-    'OP4_ESCAPADA_CULTURA',
-    'AX_SALUD_HOSPITALES',
-    'AX_TRANSPORTE_MOVILIDAD',
-    'AX_EDUCACION_CAMPUS',
-  ],
-};
+export function getMasterAxesList(): OpportunityAxisConfig[] {
+  return Object.values(MASTER_OPPORTUNITY_AXES);
+}
 
-/**
- * Resuelve el perfil de ejes activos según los datos de campaña o selección explícita.
- */
-export function resolveProfileAndAxes(params: {
-  industryProfile?: string;
-  activeAxes?: string[];
-  brandName?: string;
-  campaignName?: string;
-}): { profileName: string; axes: OpportunityAxisConfig[] } {
-  if (params.activeAxes && params.activeAxes.length > 0) {
-    const selected = params.activeAxes
-      .map(id => MASTER_OPPORTUNITY_AXES[id])
-      .filter((a): a is OpportunityAxisConfig => Boolean(a));
-    if (selected.length > 0) {
-      return { profileName: params.industryProfile || 'custom', axes: selected };
-    }
-  }
-
-  let profileKey = params.industryProfile || '';
-  if (!profileKey || !INDUSTRY_PROFILES[profileKey]) {
-    const text = `${params.brandName || ''} ${params.campaignName || ''}`.toLowerCase();
-    if (/ford|explorer|mazda|toyota|nissan|chevrolet|honda|kia|hyundai|vw|volkswagen|bmw|audi|mercedes|suv|auto|vehiculo|camioneta|motor/.test(text)) {
-      profileKey = 'automotive_suv';
-    } else if (/farma|salud|clinic|hospit|medic|pfizer|bayer|sanofi|roche/.test(text)) {
-      profileKey = 'health_pharma';
-    } else if (/banco|bank|bbva|santander|banamex|banorte|hsbc|nubank|fintech|seguro|credit/.test(text)) {
-      profileKey = 'finance_banking';
-    } else if (/hotel|viaje|aerolin|aeromexico|avianca|latam|turis|resort|airbnb/.test(text)) {
-      profileKey = 'travel_hospitality';
-    } else if (/belleza|beauty|loreal|cosmet|spa|skincare|shampoo/.test(text)) {
-      profileKey = 'beauty_lifestyle';
-    } else if (/coca|pepsi|bimbo|nestle|walmart|oxxo|super|bebida|snack|retail|tienda|consumo/.test(text)) {
-      profileKey = 'retail_cpg';
-    } else {
-      profileKey = 'universal_latam';
-    }
-  }
-
-  const axisIds = INDUSTRY_PROFILES[profileKey] || INDUSTRY_PROFILES.universal_latam;
-  return {
-    profileName: profileKey,
-    axes: axisIds.map(id => MASTER_OPPORTUNITY_AXES[id]).filter(Boolean),
-  };
+/** Resumen compacto del catálogo de 13 categorías de Overture para el selector semántico en Vertex AI. */
+export function getCatalogSummaryForAi(): Array<{ id: string; nombre: string; descripcion: string }> {
+  return getMasterAxesList().map(ax => ({
+    id: ax.id,
+    nombre: ax.displayName,
+    descripcion: ax.description,
+  }));
 }

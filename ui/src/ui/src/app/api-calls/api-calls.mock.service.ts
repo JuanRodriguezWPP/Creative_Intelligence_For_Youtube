@@ -434,7 +434,9 @@ export class ApiCallsService implements ApiCalls {
         subscriber.next({
           country_code: 'MX',
           country_name: payload.country || 'México',
-          industry_profile: payload.industryProfile || 'universal_latam',
+          selection_mode: 'ai_video_context',
+          selection_rationale: 'Mock selection',
+          selected_axes: [],
           quantile: 0.75,
           overture_release: '2026-10-21.0',
           summary: {

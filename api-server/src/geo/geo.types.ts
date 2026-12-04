@@ -242,18 +242,30 @@ export interface GeoClassifyRequest {
   countries?: string[];
   campaignName?: string;
   brandName?: string;
-  industryProfile?: string;
+  /** Análisis del video (Paso 3 - Video Intelligence) para selección dinámica de categorías Overture. */
+  videoContext?: Record<string, any>;
+  /** Brief y contexto de campaña del formulario para selección dinámica de categorías Overture. */
+  campaignContext?: Record<string, any>;
   activeAxes?: string[];
   targetEstratos?: string[];
   quantile?: number; // Default 0.75 (P75)
   rows: CampaignGeoInputRow[];
 }
 
+export interface SelectedAxisRationale {
+  id: string;
+  shortLabel: string;
+  displayName: string;
+  reason: string;
+}
+
 export interface GeoClassifyResponse {
   country_code: string;
   country_codes: string[];
   country_name: string;
-  industry_profile: string;
+  selection_mode: 'ai_video_context' | 'explicit_axes' | 'all_catalog_fallback';
+  selection_rationale: string;
+  selected_axes: SelectedAxisRationale[];
   quantile: number;
   overture_release: string;
   summary: {

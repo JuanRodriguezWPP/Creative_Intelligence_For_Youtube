@@ -34,12 +34,19 @@ export function buildTerritoryModalViewModel(territory: V2Territory | null): Ter
 
   const taxonomy = ['ADAPT', 'EXPLORE', 'KEEP'] as const;
 
-  // NUEVO ESQUEMA (V3)
+  // NUEVO ESQUEMA (V3 + Creative Adaptation)
   if (territory.oportunidades && territory.oportunidades.length > 0) {
+    const matchedAdaptationIndexes = new Set<number>();
+    const rawAdaptations = territory.adaptaciones || [];
+
     territory.oportunidades.forEach((item, index) => {
-      // Find associated adaptations
-      const associatedAdaptations = (territory.adaptaciones || []).filter(a => a.oportunidad_id === item.id);
-      const firstAdaptation = associatedAdaptations[0];
+      // Find associated adaptations by oportunidad_id (or attach unmatched Step 5 adaptation to opp 0)
+      const associatedAdaptations = rawAdaptations.filter((a, aIdx) => {
+        const directMatch = a.oportunidad_id === item.id;
+        if (directMatch) matchedAdaptationIndexes.add(aIdx);
+        return directMatch;
+      });
+      const firstAdaptation = associatedAdaptations[0] || (index === 0 ? rawAdaptations[0] : undefined);
       const firstFormatInfo = firstAdaptation ? resolveFormatInfo(firstAdaptation.formato) : null;
       const rawFirstIntervention = (firstAdaptation as any)?.intervencion || (firstAdaptation as any)?.intervention;
       const firstIntervention = rawFirstIntervention
@@ -57,7 +64,7 @@ export function buildTerritoryModalViewModel(territory: V2Territory | null): Ter
         opportunity: valueOrFallback(item.oportunidad),
         suggestedFormat: firstFormatInfo ? firstFormatInfo.name : NOT_AVAILABLE,
         intervention: firstIntervention,
-        adaptationCount: associatedAdaptations.length,
+        adaptationCount: associatedAdaptations.length || (index === 0 && rawAdaptations.length > 0 ? rawAdaptations.length : 0),
         relevanceLabel: item.relevancia || (index === 0 ? 'Alta relevancia' : 'Media relevancia'),
       });
 
@@ -68,7 +75,6 @@ export function buildTerritoryModalViewModel(territory: V2Territory | null): Ter
           ? (rawIntervention.toLowerCase() as 'personalize' | 'amplify')
           : (element.tipo === 'ADAPT' ? 'personalize' : 'amplify');
 
-        // Ser súper defensivos con la forma en que la IA podría retornar el segundo de la evidencia
         let extractedTimestamp: number | undefined = undefined;
         if (item.evidencia) {
           const raw = (item.evidencia as any).timestamp_s ?? (item.evidencia as any).timestamp ?? (item.evidencia as any).segundo;
@@ -92,6 +98,53 @@ export function buildTerritoryModalViewModel(territory: V2Territory | null): Ter
           previewUrl: formatInfo.previewUrl,
           timestamp_s: extractedTimestamp,
         });
+      });
+    });
+
+    // Garantizar que ninguna adaptación generada en Paso 5 se pierda si el oportunidad_id no coincidió exactamente
+    rawAdaptations.forEach((element, aIdx) => {
+      if (matchedAdaptationIndexes.has(aIdx)) return;
+      const formatInfo = resolveFormatInfo(element.formato);
+      const rawIntervention = (element as any).intervencion || (element as any).intervention;
+      const intervention: 'personalize' | 'amplify' = rawIntervention
+        ? (rawIntervention.toLowerCase() as 'personalize' | 'amplify')
+        : (element.tipo === 'ADAPT' ? 'personalize' : 'amplify');
+      const primaryOpp = territory.oportunidades![0];
+      adaptations.push({
+        id: `unmatched-${aIdx}`,
+        sourceOpportunityIndex: 0,
+        sourceOpportunityLabel: primaryOpp ? `01 · ${primaryOpp.titulo}` : (territory.nombre || 'Territorio'),
+        classification: element.tipo || 'ADAPT',
+        intervention,
+        title: valueOrFallback(element.titulo),
+        description: valueOrFallback(element.descripcion),
+        suggestedFormat: formatInfo.name,
+        tags: uniqueValues([formatInfo.name, ...(element.ideal_para || [])])
+          .filter(value => value !== NOT_AVAILABLE),
+        idealFor: element.ideal_para || [],
+        previewUrl: formatInfo.previewUrl,
+      });
+    });
+  } else if (territory.adaptaciones && territory.adaptaciones.length > 0) {
+    territory.adaptaciones.forEach((element, aIdx) => {
+      const formatInfo = resolveFormatInfo(element.formato);
+      const rawIntervention = (element as any).intervencion || (element as any).intervention;
+      const intervention: 'personalize' | 'amplify' = rawIntervention
+        ? (rawIntervention.toLowerCase() as 'personalize' | 'amplify')
+        : (element.tipo === 'ADAPT' ? 'personalize' : 'amplify');
+      adaptations.push({
+        id: `direct-${aIdx}`,
+        sourceOpportunityIndex: 0,
+        sourceOpportunityLabel: territory.nombre || 'Territorio',
+        classification: element.tipo || 'ADAPT',
+        intervention,
+        title: valueOrFallback(element.titulo),
+        description: valueOrFallback(element.descripcion),
+        suggestedFormat: formatInfo.name,
+        tags: uniqueValues([formatInfo.name, ...(element.ideal_para || [])])
+          .filter(value => value !== NOT_AVAILABLE),
+        idealFor: element.ideal_para || [],
+        previewUrl: formatInfo.previewUrl,
       });
     });
   }

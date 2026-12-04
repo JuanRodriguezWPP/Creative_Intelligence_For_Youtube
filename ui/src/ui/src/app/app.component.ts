@@ -93,6 +93,8 @@ import { VideoComboComponent } from './video-combo/video-combo.component';
 import { CreativeServicesSectionComponent } from './report/creative-services-section/creative-services-section.component';
 import { TestingFrameworkSectionComponent } from './report/testing-framework-section/testing-framework-section.component';
 import {
+  CREATIVE_FORMATS_CATALOG,
+  CreativeFormatId,
   CreativeServiceFormat,
   CreativeServicesSection,
   ReportSectionViewModel,
@@ -3126,9 +3128,73 @@ export class AppComponent {
     return (territory.nombre || territory.demografia?.nombre || 'Territorio').split(' + ')[0].trim();
   }
 
-  /** Subtítulo de la tarjeta: clasificación del territorio. */
-  getTerritorySubtitle(territory: V2Territory): string {
+  /** Top 5 oportunidades P75 ordenadas igual que las enviadas a Vertex AI y los mini-mapas. */
+  getTopP75Opportunities(): GeoKeyClassifyResponse['opportunities'] {
+    return [...(this.geoP75Result?.opportunities || [])]
+      .sort((a, b) => b.total_geokeys_principal - a.total_geokeys_principal)
+      .slice(0, 5);
+  }
+
+  /** Retorna la oportunidad P75 asociada a un territorio del reporte. */
+  getP75OpportunityForTerritory(idx: number): GeoKeyClassifyResponse['opportunities'][number] | null {
+    const top = this.getTopP75Opportunities();
+    return top[idx] || null;
+  }
+
+  /** Subtítulo de la tarjeta: cobertura P75 real o clasificación histórica. */
+  getTerritorySubtitle(territory: V2Territory, idx?: number): string {
+    if (idx !== undefined) {
+      const p75Op = this.getP75OpportunityForTerritory(idx);
+      if (p75Op) {
+        const topCity = p75Op.top_municipios?.[0]?.municipio;
+        return `${p75Op.total_geokeys_principal.toLocaleString()} GeoKeys P75${topCity ? ' · ' + topCity : ''}`;
+      }
+    }
     return territory.demografia?.clasificacion || '';
+  }
+
+  /** Etiqueta de formato oficial (Paso 5: Adaptación Creativa) o "Video Máster". */
+  getTerritoryFormatLabel(territory: V2Territory): string {
+    const ca = territory.creative_adaptation;
+    if (ca) {
+      if (!ca.opportunity_detected) return 'Video Máster';
+      if (ca.selected_format) {
+        const key = String(ca.selected_format).toLowerCase().replace(/[-\s]+/g, '_') as CreativeFormatId;
+        return CREATIVE_FORMATS_CATALOG[key]?.name || ca.selected_format;
+      }
+    }
+    const firstAdapt = territory.adaptaciones?.[0];
+    if (firstAdapt?.formato) {
+      const key = String(firstAdapt.formato).toLowerCase().replace(/[-\s]+/g, '_') as CreativeFormatId;
+      return CREATIVE_FORMATS_CATALOG[key]?.name || firstAdapt.formato;
+    }
+    return '';
+  }
+
+  /** Dimensiones activas del Framework de Adaptación Creativa (4 dimensiones). */
+  getCreativeAdaptationDimensions(territory: V2Territory): Array<{ key: string; label: string; icon: string; text: string }> {
+    const dims = territory.creative_adaptation?.adaptation_dimensions;
+    if (!dims) return [];
+    const items: Array<{ key: string; label: string; icon: string; text: string | null }> = [
+      { key: 'context', label: 'Contexto Territorial', icon: 'public', text: dims.context },
+      { key: 'audience', label: 'Audiencia y Estrato', icon: 'groups', text: dims.audience },
+      { key: 'product_value', label: 'Propuesta de Producto', icon: 'workspace_premium', text: dims.product_value },
+      { key: 'creative_structure', label: 'Estructura Creativa', icon: 'movie_edit', text: dims.creative_structure },
+    ];
+    return items.filter((item): item is { key: string; label: string; icon: string; text: string } =>
+      typeof item.text === 'string' && item.text.trim().length > 0
+    );
+  }
+
+  /** Mapa rápido hexágono H3 -> nombre de oportunidad P75 (si existe). */
+  private buildHexOpportunityLookup(): Map<string, string> {
+    const lookup = new Map<string, string>();
+    for (const op of this.geoP75Result?.opportunities || []) {
+      for (const hex of op.hexagons || []) {
+        if (!lookup.has(hex)) lookup.set(hex, op.nombre);
+      }
+    }
+    return lookup;
   }
 
   /**
@@ -3169,12 +3235,29 @@ export class AppComponent {
       this.mapInstance = null;
     }
 
+    // Centrar dinámicamente sobre los datos reales (funciona para cualquier país LATAM)
+    let initialCenter: [number, number] = [-102.5528, 23.6345];
+    const topP75 = this.getTopP75Opportunities();
+    if (topP75[0]?.coordenada_central) {
+      const [latStr, lngStr] = topP75[0].coordenada_central.split(',');
+      const lat = parseFloat(latStr.trim());
+      const lng = parseFloat(lngStr.trim());
+      if (!isNaN(lat) && !isNaN(lng)) {
+        initialCenter = [lng, lat];
+      }
+    } else if (this.h3MapData && this.h3MapData.length > 0 && typeof h3 !== 'undefined') {
+      try {
+        const [lat, lng] = h3.cellToLatLng(this.h3MapData[0].h3_id);
+        initialCenter = [lng, lat];
+      } catch (_) {}
+    }
+
     // Initialize MapLibre base map
     this.mapInstance = new maplibregl.Map({
       container: 'map-container',
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-      center: [-102.5528, 23.6345], // Centro de México
-      zoom: 4,
+      center: initialCenter,
+      zoom: 4.5,
       pitch: 45,
       bearing: 0,
       attributionControl: false,
@@ -3186,6 +3269,8 @@ export class AppComponent {
     } catch (_) {}
 
     if (this.h3MapData && this.h3MapData.length > 0) {
+      const hexOppLookup = this.buildHexOpportunityLookup();
+      const hasP75 = hexOppLookup.size > 0;
 
       const h3Layer = new deck.H3HexagonLayer({
         id: 'h3-hexagon-layer',
@@ -3193,22 +3278,32 @@ export class AppComponent {
         pickable: true,
         wireframe: false,
         filled: true,
-        extruded: false, // Apagamos la extrusión extrema 3D
-        coverage: 0.6,   // Reducimos el tamaño para separar los hexágonos (efecto de puntos/píxeles)
+        extruded: false,
+        coverage: 0.65,
         getHexagon: (d: any) => d.h3_id,
-        getFillColor: (d: any) => this.getH3FillColor(d.value),
+        getFillColor: (d: any) => {
+          if (!hasP75) return this.getH3FillColor(d.value);
+          // Oportunidad P75 en verde lima brillante; Video Máster (grupo control) en índigo suave
+          return hexOppLookup.has(d.h3_id) ? this.getH3FillColor(d.value) : [89, 103, 246, 115];
+        },
         onHover: (info: any) => {
           const tooltip = document.getElementById('deck-tooltip');
           if (tooltip) {
             if (info.object) {
+              const oppName = hexOppLookup.get(info.object.h3_id);
+              const badgeHtml = hasP75
+                ? (oppName
+                    ? `<div style="margin-bottom: 4px; font-weight: 600; color: #AEF366;">Oportunidad P75 · ${oppName}</div>`
+                    : `<div style="margin-bottom: 4px; font-weight: 600; color: #A5B4FC;">Video Máster (Control)</div>`)
+                : `<div style="margin-bottom: 4px; font-weight: 500; color: #aef366;">Detalle de Zona</div>`;
               tooltip.style.display = 'block';
               tooltip.style.left = (info.x + 15) + 'px';
               tooltip.style.top = (info.y + 15) + 'px';
               tooltip.innerHTML = `
-                <div style="margin-bottom: 4px; font-weight: 500; color: #aef366;">Detalle de Zona</div>
+                ${badgeHtml}
                 <div style="margin-bottom: 2px;"><strong>ID:</strong> ${info.object.h3_id}</div>
                 <div style="margin-bottom: 2px;"><strong>Ubicación:</strong> ${info.object.municipio}, ${info.object.estado}</div>
-                <div><strong>Audiencia:</strong> ${info.object.value.toLocaleString()} personas</div>
+                <div><strong>Audiencia:</strong> ${(info.object.value || 0).toLocaleString()} adultos</div>
               `;
             } else {
               tooltip.style.display = 'none';
@@ -3235,9 +3330,7 @@ export class AppComponent {
     }
     
     const territorios = this.compassData?.geo_intelligence?.territorios || [];
-    const p75Opportunities = [...(this.geoP75Result?.opportunities || [])]
-      .sort((a, b) => b.total_geokeys_principal - a.total_geokeys_principal)
-      .slice(0, 5);
+    const p75Opportunities = this.getTopP75Opportunities();
     if (!territorios.length || !p75Opportunities.length) return;
 
     // Wait for ngFor to render the DOM elements
@@ -3318,28 +3411,25 @@ export class AppComponent {
     }
 
     let defaultCenter: [number, number] = [-102.5528, 23.6345];
-    let defaultZoom = 4;
-    let mapDataToUse = this.h3MapData || [];
+    let defaultZoom = 5;
+    const activeP75 = this.getP75OpportunityForTerritory(this.selectedTerritoryIndex);
+    const activeHexSet = new Set<string>(activeP75?.hexagons || []);
 
-    // Filter by state/municipality if the active territory has a matching name
-    if (this.activeTerritory && this.activeTerritory.nombre) {
-      const territoryName = this.activeTerritory.nombre.toLowerCase();
-      const filtered = mapDataToUse.filter((d: any) => 
-        (d.estado && territoryName.includes(d.estado.toLowerCase())) || 
-        (d.municipio && territoryName.includes(d.municipio.toLowerCase()))
-      );
-      if (filtered.length > 0) {
-        mapDataToUse = filtered;
+    if (activeP75?.coordenada_central) {
+      const [latStr, lngStr] = activeP75.coordenada_central.split(',');
+      const lat = parseFloat(latStr.trim());
+      const lng = parseFloat(lngStr.trim());
+      if (!isNaN(lat) && !isNaN(lng)) {
+        defaultCenter = [lng, lat];
+        defaultZoom = 7.5;
       }
-    }
-
-    if (mapDataToUse.length > 0) {
-      const maxHex = mapDataToUse.reduce((prev: any, current: any) => (prev.value > current.value) ? prev : current);
+    } else if (this.h3MapData && this.h3MapData.length > 0) {
+      const maxHex = this.h3MapData.reduce((prev: any, current: any) => (prev.value > current.value) ? prev : current);
       if (maxHex && maxHex.h3_id && typeof h3 !== 'undefined') {
         try {
           const [lat, lng] = h3.cellToLatLng(maxHex.h3_id);
           defaultCenter = [lng, lat];
-          defaultZoom = 10;
+          defaultZoom = 9;
         } catch (e) {
           console.warn('h3ToGeo error:', e);
         }
@@ -3352,12 +3442,14 @@ export class AppComponent {
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
       center: defaultCenter,
       zoom: defaultZoom,
-      pitch: 45,
+      pitch: 40,
       bearing: 0,
       attributionControl: false
     });
 
     if (this.h3MapData && this.h3MapData.length > 0) {
+      const hasActiveHexSet = activeHexSet.size > 0;
+      const activeName = activeP75?.nombre || this.activeTerritory?.nombre || 'Territorio activo';
 
       const h3Layer = new deck.H3HexagonLayer({
         id: 'modal-h3-hexagon-layer',
@@ -3365,23 +3457,30 @@ export class AppComponent {
         pickable: true,
         wireframe: false,
         filled: true,
-        extruded: false, // Apagamos la extrusión extrema 3D
-        coverage: 0.6,   // Reducimos el tamaño para separar los hexágonos (efecto de puntos/píxeles)
+        extruded: false,
+        coverage: 0.7,
         getHexagon: (d: any) => d.h3_id,
-        getFillColor: (d: any) => this.getH3FillColor(d.value),
+        getFillColor: (d: any) => {
+          if (!hasActiveHexSet) return this.getH3FillColor(d.value);
+          // Resaltar en verde lima los GeoKeys P75 de este territorio y atenuar el resto
+          return activeHexSet.has(d.h3_id) ? [174, 243, 102, 235] : [89, 103, 246, 55];
+        },
         onHover: (info: any) => {
           const tooltip = document.getElementById('modal-deck-tooltip');
           if (!tooltip) return;
           if (info.object) {
+            const isInActive = hasActiveHexSet && activeHexSet.has(info.object.h3_id);
             tooltip.style.display = 'block';
             tooltip.style.left = info.x + 10 + 'px';
             tooltip.style.top = info.y + 10 + 'px';
             tooltip.innerHTML = `
-                <div style="font-weight: 600; margin-bottom: 4px; border-bottom: 1px solid #334155; padding-bottom: 4px;">GeoKey</div>
+                <div style="font-weight: 600; margin-bottom: 4px; border-bottom: 1px solid #334155; padding-bottom: 4px; color: ${isInActive ? '#AEF366' : '#A5B4FC'};">
+                  ${isInActive ? activeName : 'Zona de referencia'}
+                </div>
                 <div style="margin-bottom: 2px;"><strong>ID:</strong> ${info.object.h3_id}</div>
                 <div style="margin-bottom: 2px;"><strong>Estado:</strong> ${info.object.estado}</div>
                 <div style="margin-bottom: 2px;"><strong>Municipio:</strong> ${info.object.municipio}</div>
-                <div><strong>Audiencia:</strong> ${info.object.value.toLocaleString()} adultos</div>
+                <div><strong>Audiencia:</strong> ${(info.object.value || 0).toLocaleString()} adultos</div>
               `;
           } else {
             tooltip.style.display = 'none';
@@ -3950,19 +4049,21 @@ export class AppComponent {
       if (this.hasGeoData) {
         this.advanceStep(4);
         try {
-          // 4.1 Clasificación determinística P75/P50 sobre DB SQL por país (68 columnas Overture, 0 eliminados)
+          // 4.1 Selección dinámica de categorías (Video + Brief en Vertex AI) + BigQuery (68 cols) + P75/P50
           const p75Result = await firstValueFrom(
             this.apiCallsService.classifyGeokeys({
               country: this.country || 'México',
               countries: this.selectedCountries.length > 0 ? this.selectedCountries : undefined,
               campaignName: this.campaignName,
               brandName: this.brandName,
+              videoContext: this.compassData?.evaluacion_creativa || undefined,
+              campaignContext: this.compassData?.contexto_campania || undefined,
               rows: this.geoCsvRawRows,
             })
           );
           this.geoP75Result = p75Result;
           console.log(
-            `[GeoKey P75] ${p75Result.country_code} | ${p75Result.summary.total_geokeys} GeoKeys -> ${p75Result.summary.si_oportunidad} SÍ / ${p75Result.summary.video_master} Video Máster (0 eliminados)`
+            `[GeoKey P75] ${p75Result.country_code} | Ejes elegidos por IA (${p75Result.selection_mode}): ${p75Result.selected_axes?.map(a => a.id).join(', ')} | ${p75Result.summary.total_geokeys} GeoKeys -> ${p75Result.summary.si_oportunidad} SÍ / ${p75Result.summary.video_master} Video Máster (0 eliminados)`
           );
 
           // Ordenar oportunidades por volumen de GeoKeys primarios y enviar Top 5 a Vertex AI + Mini-mapas
@@ -3979,7 +4080,9 @@ export class AppComponent {
           const geoP75SummaryPayload = {
             country_code: p75Result.country_code,
             country_name: p75Result.country_name,
-            industry_profile: p75Result.industry_profile,
+            selection_mode: p75Result.selection_mode,
+            selection_rationale: p75Result.selection_rationale,
+            selected_axes: p75Result.selected_axes,
             overture_release: p75Result.overture_release,
             quantile: p75Result.quantile,
             summary: p75Result.summary,
@@ -4048,7 +4151,8 @@ export class AppComponent {
               };
             }
 
-            // 4.3 Etapa Creative Adaptation (Framework de 4 dimensiones: Interpretar -> Generar)
+            // ── PASO 5 (REAL): Adaptación Creativa (4 dimensiones + Selección de Formato + Copy/CTA) ──
+            this.advanceStep(5);
             try {
               const videoAnalysisJson = JSON.stringify(this.compassData.evaluacion_creativa || {});
               const geoIntelligenceForAdaptation = JSON.stringify({
@@ -4083,6 +4187,27 @@ export class AppComponent {
                     null;
                   if (matched) {
                     ter.creative_adaptation = matched;
+                    // Sincronizar el formato seleccionado y copy/CTA desde Creative Adaptation hacia ter.adaptaciones
+                    if (matched.opportunity_detected && matched.selected_format) {
+                      const descParts = [
+                        matched.creative_copy ? `Copy: ${matched.creative_copy}` : '',
+                        matched.cta ? `CTA: ${matched.cta}` : '',
+                        matched.format_rationale || matched.rationale || '',
+                      ].filter(Boolean);
+                      ter.adaptaciones = [
+                        {
+                          oportunidad_id: ter.oportunidades?.[0]?.id || `Oportunidad-0${idx + 1}`,
+                          tipo: matched.tipo || 'ADAPT',
+                          intervencion: matched.intervencion || 'personalize',
+                          titulo: matched.opportunity_summary || ter.nombre,
+                          descripcion: descParts.join(' · '),
+                          formato: matched.selected_format,
+                          ideal_para: Array.isArray(matched.ideal_para) ? matched.ideal_para : [],
+                        },
+                      ];
+                    } else {
+                      ter.adaptaciones = [];
+                    }
                   }
                 });
                 console.log('Compass: Creative Adaptation Framework attached:', adaptationParsed.adaptations.length);
@@ -4124,8 +4249,8 @@ export class AppComponent {
       }
 
 
-      // ── PASO 5 (REAL): Testing Framework ────────────────────────────────
-      this.advanceStep(5);
+      // ── PASO 6 (REAL): Priorizando insights y Testing Framework ─────────
+      this.advanceStep(6);
       try {
         if (!this.compassData?.testing_framework) {
           const fullContextJson = JSON.stringify(this.compassData);
