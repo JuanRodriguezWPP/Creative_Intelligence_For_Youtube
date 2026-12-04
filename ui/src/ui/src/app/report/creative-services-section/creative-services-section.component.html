@@ -20,17 +20,46 @@
 
   <div *ngIf="section.state === 'mock'" class="v2-source-badge" role="status">LOCAL MOCK DATA</div>
 
-  <!-- Resumen global de Adaptación Creativa (Paso 5) -->
-  <div *ngIf="adaptationSummary && adaptationSummary.total > 0"
-    style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #F8F9FE; border: 1px solid rgba(89, 103, 246, 0.18); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;">
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <mat-icon style="color: #5967F6;" aria-hidden="true">auto_awesome</mat-icon>
-      <div style="font-size: 13.5px; color: #000050;">
-        <strong>Selección de formatos (Adaptación Creativa):</strong>
-        {{ adaptationSummary.adaptedCount }} territorio(s) con formato oficial asignado
-        <span *ngIf="adaptationSummary.videoMasterCount > 0">
-          · {{ adaptationSummary.videoMasterCount }} mantiene(n) Video Máster
+  <!-- Formato Único Recomendado para toda la campaña (Objetivo Negocio + Campaña + ABCD) -->
+  <div *ngIf="recommendedFormat as rec"
+    style="background: linear-gradient(135deg, rgba(174, 243, 102, 0.22) 0%, rgba(89, 103, 246, 0.08) 100%); border: 1.5px solid #AEF366; border-radius: 16px; padding: 18px 22px; margin-bottom: 22px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #AEF366; color: #000050; display: flex; align-items: center; justify-content: center;">
+          <mat-icon aria-hidden="true">verified</mat-icon>
         </span>
+        <div>
+          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #5967F6;">
+            Formato único recomendado para esta campaña
+          </div>
+          <div style="font-size: 18px; font-weight: 800; color: #000050;">
+            {{ rec.formatName }}
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 12.5px; font-weight: 600; color: #000050; background: #fff; border: 1px solid rgba(0,0,80,0.1); padding: 6px 12px; border-radius: 999px;">
+        Aplicado en {{ rec.adaptedTerritoriesCount }} territorio(s)
+        <span *ngIf="rec.videoMasterCount > 0"> · {{ rec.videoMasterCount }} en Video Máster</span>
+      </div>
+    </div>
+
+    <p *ngIf="rec.alignmentRationale" style="margin: 0; font-size: 13.5px; color: #000050; line-height: 1.5;">
+      {{ rec.alignmentRationale }}
+    </p>
+
+    <div *ngIf="rec.businessObjectiveFit || rec.campaignObjectiveFit || rec.abcdAlignment"
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+      <div *ngIf="rec.businessObjectiveFit" style="background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,80,0.08); border-radius: 10px; padding: 10px 12px;">
+        <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #5967F6; margin-bottom: 4px;">Objetivo de Negocio</div>
+        <div style="font-size: 12px; color: #334155; line-height: 1.45;">{{ rec.businessObjectiveFit }}</div>
+      </div>
+      <div *ngIf="rec.campaignObjectiveFit" style="background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,80,0.08); border-radius: 10px; padding: 10px 12px;">
+        <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #5967F6; margin-bottom: 4px;">Objetivo de Campaña</div>
+        <div style="font-size: 12px; color: #334155; line-height: 1.45;">{{ rec.campaignObjectiveFit }}</div>
+      </div>
+      <div *ngIf="rec.abcdAlignment" style="background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,80,0.08); border-radius: 10px; padding: 10px 12px;">
+        <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #5967F6; margin-bottom: 4px;">Alineación ABCD</div>
+        <div style="font-size: 12px; color: #334155; line-height: 1.45;">{{ rec.abcdAlignment }}</div>
       </div>
     </div>
   </div>
@@ -42,7 +71,9 @@
         class="v2-service-card"
         [attr.data-edit-id]="'sec03-format-' + format.id"
         [class.ci-edit-highlight]="isEditMode && activeEditFieldId === ('sec03-format-' + format.id)"
-        [class.v2-service-card--selected]="selectedFormatId === format.id"
+        [class.v2-service-card--selected]="selectedFormatId === format.id || isRecommendedFormat(format.id)"
+        [style.border]="isRecommendedFormat(format.id) ? '2px solid #AEF366' : null"
+        [style.box-shadow]="isRecommendedFormat(format.id) ? '0 8px 24px rgba(174, 243, 102, 0.28)' : null"
         [class.v2-service-card--unavailable]="!format.available">
         <div class="v2-service-img">
           <ng-container *ngIf="!failedPreviewIds.has(format.id); else previewFallback">
@@ -73,18 +104,14 @@
         </div>
 
         <div class="v2-service-content">
-          <div *ngIf="getTerritoriesForFormat(format.id) as matchedTers" style="margin-bottom: 8px;">
-            <span *ngIf="matchedTers.length > 0"
-              style="display: inline-flex; align-items: center; gap: 5px; background: rgba(174, 243, 102, 0.35); color: #14532d; border: 1px solid rgba(132, 204, 22, 0.55); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;">
-              <mat-icon style="font-size: 14px; width: 14px; height: 14px;" aria-hidden="true">check_circle</mat-icon>
-              Recomendado en {{ matchedTers.length }} territorio{{ matchedTers.length > 1 ? 's' : '' }}
+          <div *ngIf="isRecommendedFormat(format.id)" style="margin-bottom: 8px;">
+            <span
+              style="display: inline-flex; align-items: center; gap: 5px; background: #AEF366; color: #000050; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;" aria-hidden="true">verified</mat-icon>
+              Formato Recomendado
             </span>
           </div>
           <h3 class="v2-service-title">{{ format.name }}</h3>
-          <p *ngIf="getTerritoriesForFormat(format.id).length > 0"
-            style="margin: -4px 0 8px; font-size: 11.5px; font-weight: 600; color: #5967F6;">
-            Territorios: {{ getTerritoriesForFormat(format.id).join(' · ') }}
-          </p>
           <p class="v2-service-desc">{{ format.description }}</p>
           <div class="v2-service-bottom">
             <div class="v2-service-ideal">Ideal para:</div>

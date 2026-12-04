@@ -776,12 +776,22 @@ Analiza conjuntamente las 3 fuentes ya ejecutadas:
 3. Brief y Objetivo de Campaña (marca, audiencia, tono, restricciones y objetivo):
 {{campaignBriefJson}}
 
-CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS — SELECCIONA AQUÍ EL FORMATO)
-Usa ÚNICA Y EXCLUSIVAMENTE uno de estos 4 identificadores cuando opportunity_detected sea true (si opportunity_detected es false, devuelve null):
+CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS — ELIGE 1 SOLO FORMATO PARA TODA LA CAMPAÑA)
+Debes seleccionar ÚNICAMENTE 1 (UN SOLO) formato oficial para toda la campaña dentro de estos 4 identificadores, asegurando que ese formato único alinee simultáneamente:
+- El **Objetivo de Negocio** (objetivo_negocio),
+- El **Objetivo de Campaña** (objetivo_campania), y
+- La **Calificación y diagnóstico ABCD** del vídeo máster (evaluacion_creativa: fortalezas y brechas detectadas en Atención, Branding, Conexión y Dirección).
+
+Catálogo exclusivo:
 1. "branded_bar" (Branded Bar): Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido. Ideal para: Branding Continuo, Ofertas y Precios, Consideración, CTA Claro.
 2. "video_card" (Video Card): Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente. Ideal para: Educación de Producto, Storytelling, Cierres Contundentes, Dirección y Engagement.
 3. "canvas" (Canvas): Lienzo perimetral de marca que enmarca el video y amplía el espacio visual alrededor del master para mostrar mensajes territoriales, datos contextuales o elementos gráficos inmersivos. Ideal para: Contexto Territorial, Relevancia Local, Impacto Visual, Atención.
 4. "qr_code" (QR Code): Integración estratégica de un código QR dinámico en pantalla que conecta la experiencia de video en CTV o YouTube directamente con una acción digital desde el celular. Ideal para: Conversión Directa, Tráfico a Landing, Conexión Omnicanal, Activación Móvil.
+
+REGLA DE FORMATO ÚNICO:
+- Selecciona 1 solo formato ganador en el objeto raíz "recommended_format".
+- TODOS los territorios donde opportunity_detected sea true DEBEN usar exactamente ese mismo "selected_format" (igual a recommended_format.format_id), adaptando únicamente su copy, CTA y enfoque territorial.
+- Si opportunity_detected es false en un territorio, devuelve selected_format: null (se mantiene el Video Máster).
 
 Tipos de intención permitidos en "tipo": "KEEP" | "EXPLORE" | "ADAPT" (o null si opportunity_detected es false).
 Tipos de intervención permitidos en "intervencion": "personalize" | "amplify" (o null si opportunity_detected es false).
@@ -816,8 +826,16 @@ FORMATO DE RESPUESTA (JSON ESTRICTO)
 Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" por cada territorio recibido en Geo Intelligence (respetando su mismo "territorio_id"):
 
 {
-  "framework_version": "ci-adtv-creative-adaptation-v1",
-  "summary": "Síntesis breve de cuántas oportunidades tuvieron sustento real para adaptación, qué formatos se seleccionaron y cuántas se mantienen con el vídeo master.",
+  "framework_version": "ci-adtv-creative-adaptation-v2",
+  "summary": "Síntesis breve de cuántas oportunidades tuvieron sustento real para adaptación, cuál es el formato único seleccionado para la campaña y cuántas zonas se mantienen con el vídeo master.",
+  "recommended_format": {
+    "format_id": "canvas",
+    "format_name": "Canvas",
+    "alignment_rationale": "Explicación ejecutiva de por qué ESTE ÚNICO formato oficial alinea simultáneamente el objetivo de negocio, el objetivo de campaña y el diagnóstico ABCD del vídeo máster.",
+    "business_objective_fit": "Cómo este formato apoya directamente el objetivo de negocio.",
+    "campaign_objective_fit": "Cómo este formato potencia el objetivo de campaña.",
+    "abcd_alignment": "Cómo capitaliza fortalezas o resuelve oportunidades de mejora detectadas en la calificación ABCD."
+  },
   "adaptations": [
     {
       "territorio_id": "T01",
@@ -826,7 +844,7 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
       "opportunity_summary": "Descripción breve de la oportunidad y las señales concretas que la sustentan.",
       "adaptation_dimensions": ["contextualizacion_ocasion_uso", "enfasis_en_beneficios"],
       "selected_format": "canvas",
-      "format_rationale": "Por qué este formato oficial del catálogo es el más adecuado para el cruce de vídeo, territorio y objetivo (o null si opportunity_detected es false).",
+      "format_rationale": "Cómo se aplica el formato único recomendado en este territorio específico (o null si opportunity_detected es false).",
       "tipo": "ADAPT",
       "intervencion": "personalize",
       "ideal_para": ["Contexto Territorial", "Relevancia Local"],
@@ -860,7 +878,7 @@ para formular de 2 a 3 hipótesis de experimentación creativa (tests) comparand
 Cada test debe proponer una intervención ilustrativa (mockup) sobre el asset original con un formato oficial del catálogo, justificada por una hipótesis medible.
 
 REGLAS ESTRICTAS PARA EL DISEÑO DEL TESTING FRAMEWORK:
-1. **Anclaje en los Datos y Coherencia con Adaptación Creativa:** Las recomendaciones deben basarse 100% en las debilidades reales detectadas en ABCD y en las adaptaciones aprobadas en creative_adaptation (opportunity_detected = true). NO inventes debilidades ni contradigas los formatos ya seleccionados en creative_adaptation.
+1. **Anclaje en los Datos y Coherencia con el Formato Único Recomendado:** Las recomendaciones deben basarse 100% en las debilidades reales detectadas en ABCD y en el formato único seleccionado en creative_adaptation.recommended_format (aplicado en los territorios donde opportunity_detected = true). NO inventes debilidades ni propongas un formato distinto al seleccionado en creative_adaptation.recommended_format.
 2. **Catálogo Oficial de Formatos (EXCLUSIVO — elige según su uso ideal):**
    - "branded_bar" (Branded Bar): Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido. Ideal para: Branding Continuo, Ofertas y Precios, Consideración, CTA Claro.
    - "video_card" (Video Card): Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente. Ideal para: Educación de Producto, Storytelling, Cierres Contundentes, Dirección y Engagement.

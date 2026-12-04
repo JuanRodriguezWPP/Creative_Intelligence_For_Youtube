@@ -318,6 +318,30 @@ export class ApiCallsService implements ApiCalls {
     );
   }
 
+  createSharedReport(payload: {
+    brandName?: string;
+    campaignName?: string;
+    country?: string;
+    gcsFolder?: string;
+    snapshot: Record<string, any>;
+  }): Observable<{
+    share_id: string;
+    share_path: string;
+    created_at: string;
+    db_engine: string;
+  }> {
+    return this.httpClient.post<any>(`${API_BASE_URL}/ci/reports/share`, payload);
+  }
+
+  getSharedReport(shareId: string): Observable<{
+    record: any;
+    snapshot: Record<string, any>;
+  }> {
+    return this.httpClient.get<any>(
+      `${API_BASE_URL}/ci/reports/share/${encodeURIComponent(shareId)}`
+    );
+  }
+
   generateGeoIntelligence(
     ciContextJson: string,
     geoP75Json: string

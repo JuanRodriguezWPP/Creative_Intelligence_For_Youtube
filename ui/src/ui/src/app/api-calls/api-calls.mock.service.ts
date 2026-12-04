@@ -758,6 +758,26 @@ export class ApiCallsService implements ApiCalls {
       hasCsv: false,
     });
   }
+
+  createSharedReport(payload: {
+    brandName?: string;
+    campaignName?: string;
+    country?: string;
+    gcsFolder?: string;
+    snapshot: Record<string, any>;
+  }): Observable<any> {
+    const shareId = `mock-${Date.now()}`;
+    return of({
+      share_id: shareId,
+      share_path: `/?report=${shareId}`,
+      created_at: new Date().toISOString(),
+      db_engine: 'mock',
+    });
+  }
+
+  getSharedReport(shareId: string): Observable<any> {
+    return of({ record: { share_id: shareId }, snapshot: {} });
+  }
 }
 
 

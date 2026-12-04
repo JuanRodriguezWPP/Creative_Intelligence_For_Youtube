@@ -13,6 +13,10 @@ import {
 import { MASTER_OPPORTUNITY_AXES } from '../geo/taxonomy-profiles';
 import { LATAM_COUNTRIES } from '../geo/country-registry';
 import { GeoClassifyRequest } from '../geo/geo.types';
+import {
+  createSharedClientReport,
+  getSharedClientReport,
+} from '../geo/shared-reports.repository';
 
 const router = Router();
 
@@ -220,6 +224,47 @@ router.get('/run-artifacts/:gcsFolder', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error('Error in GET /api/ci/run-artifacts/:gcsFolder:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/ci/reports/share — Crea una URL única por cliente (BigQuery + snapshot en GCS)
+router.post('/reports/share', async (req: Request, res: Response) => {
+  try {
+    const { brandName, campaignName, country, gcsFolder, snapshot } = req.body || {};
+    if (!snapshot || typeof snapshot !== 'object') {
+      res.status(400).json({ error: 'Se requiere `snapshot` del reporte para generar la URL única.' });
+      return;
+    }
+    const created = await createSharedClientReport({
+      brandName,
+      campaignName,
+      country,
+      gcsFolder,
+      snapshot,
+    });
+    res.status(201).json({
+      ...created,
+      share_path: `/?report=${created.share_id}`,
+    });
+  } catch (error: any) {
+    console.error('Error in POST /api/ci/reports/share:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/ci/reports/share/:shareId — Recupera el reporte compartido por su URL única
+router.get('/reports/share/:shareId', async (req: Request, res: Response) => {
+  try {
+    const shareId = decodeURIComponent(String(req.params.shareId || ''));
+    const found = await getSharedClientReport(shareId);
+    if (!found) {
+      res.status(404).json({ error: `Reporte compartido no encontrado: ${shareId}` });
+      return;
+    }
+    res.json(found);
+  } catch (error: any) {
+    console.error('Error in GET /api/ci/reports/share/:shareId:', error);
     res.status(500).json({ error: error.message });
   }
 });

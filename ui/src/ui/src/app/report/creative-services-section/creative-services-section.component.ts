@@ -30,11 +30,28 @@ export class CreativeServicesSectionComponent {
   @Input() customFormats?: CreativeServiceFormat[];
   @Input() formatUsage?: Record<string, string[]>;
   @Input() adaptationSummary?: { total: number; adaptedCount: number; videoMasterCount: number };
+  @Input() recommendedFormat?: {
+    formatId: string;
+    formatName: string;
+    alignmentRationale: string;
+    businessObjectiveFit?: string;
+    campaignObjectiveFit?: string;
+    abcdAlignment?: string;
+    adaptedTerritoriesCount: number;
+    videoMasterCount: number;
+  } | null;
   @Output() formatSelected = new EventEmitter<CreativeServiceFormat>();
   @ViewChild('formatTrack') private formatTrack?: ElementRef<HTMLElement>;
 
   selectedFormatId: string | null = null;
   failedPreviewIds = new Set<string>();
+
+  isRecommendedFormat(formatId: string): boolean {
+    if (!this.recommendedFormat?.formatId) return false;
+    const normA = String(formatId || '').toLowerCase().replace(/[-\s]+/g, '_');
+    const normB = String(this.recommendedFormat.formatId).toLowerCase().replace(/[-\s]+/g, '_');
+    return normA === normB;
+  }
 
   getTerritoriesForFormat(formatId: string): string[] {
     if (!this.formatUsage) return [];

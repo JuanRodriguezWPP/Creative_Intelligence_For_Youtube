@@ -1190,12 +1190,44 @@ limitations under the License.
         <!-- ═══════════════════════════════════════════════════════════ -->
         <!-- V2 REPORT: CREATIVE INTELLIGENCE FOR ADVANCED TV           -->
         <!-- ═══════════════════════════════════════════════════════════ -->
-        <div class="v2-report">
-          <div class="v2-report-layout">
-            <!-- ── STICKY SIDEBAR NAVIGATION & WORDPRESS-STYLE EDITOR ───────── -->
-            <aside class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
+        <div class="v2-report" style="position: relative;">
+          <!-- Banner de carga / error cuando el cliente abre una URL única (?report=...) -->
+          <div *ngIf="loadingSharedReport"
+            style="padding: 48px 24px; text-align: center; color: #000050; font-weight: 600;">
+            Cargando reporte compartido del cliente...
+          </div>
+          <div *ngIf="sharedReportError"
+            style="margin: 24px; padding: 16px 20px; border-radius: 12px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 14px;">
+            {{ sharedReportError }}
+          </div>
+
+          <!-- Toast de confirmación al guardar cambios en el editor -->
+          <div *ngIf="reportEditSavedToast"
+            style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; background: #000050; color: #AEF366; border: 1.5px solid #AEF366; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 32px rgba(0,0,80,0.35); font-size: 13.5px; font-weight: 700;">
+            <mat-icon style="color: #AEF366;">check_circle</mat-icon>
+            <span>Cambios guardados en el reporte</span>
+          </div>
+
+          <!-- Botón flotante para volver a mostrar el panel izquierdo cuando está oculto (NUNCA en el reporte generado para cliente) -->
+          <button *ngIf="isReportSidebarHidden && !isSharedClientView" type="button" (click)="toggleReportSidebar()"
+            title="Mostrar panel lateral"
+            style="position: fixed; top: 18px; left: 18px; z-index: 900; background: #000050; color: #AEF366; border: 1.5px solid rgba(174, 243, 102, 0.55); border-radius: 999px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,80,0.3);">
+            <mat-icon style="font-size: 18px; width: 18px; height: 18px;">menu_open</mat-icon>
+            <span>Mostrar panel</span>
+          </button>
+
+          <div class="v2-report-layout" [style.grid-template-columns]="(isReportSidebarHidden || isSharedClientView) ? '1fr' : null">
+            <!-- ── STICKY SIDEBAR NAVIGATION & WORDPRESS-STYLE EDITOR (oculto por completo en URL única de cliente) ── -->
+            <aside *ngIf="!isReportSidebarHidden && !isSharedClientView" class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
               <!-- MODO LECTURA NORMAL -->
               <ng-container *ngIf="!isReportEditMode">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
+                  <button type="button" (click)="toggleReportSidebar()" title="Ocultar panel lateral"
+                    style="background: rgba(255,255,255,0.06); color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 5px 11px; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; cursor: pointer;">
+                    <mat-icon style="font-size: 15px; width: 15px; height: 15px;">chevron_left</mat-icon>
+                    <span>Ocultar panel</span>
+                  </button>
+                </div>
                 <div class="v2-sidebar-brand-block">
                   <div class="v2-sidebar-wpp-wrap">
                     <img src="assets/logos/WPPMediaSolution_Logo.svg" alt="WPP Media Solutions"
@@ -1211,8 +1243,8 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- Botón Trigger de Modo Edición -->
-                <div class="v2-sidebar-edit-trigger-box">
+                <!-- Botón Trigger de Modo Edición (oculto en vista compartida para cliente) -->
+                <div class="v2-sidebar-edit-trigger-box" *ngIf="!isSharedClientView">
                   <button type="button" class="v2-btn-enter-edit" (click)="toggleReportEditMode()">
                     <mat-icon>edit_note</mat-icon>
                     <span>Editar Informe</span>
@@ -1273,9 +1305,11 @@ limitations under the License.
                 </div>
 
                 <div class="v2-sidebar-footer">
-                  <button type="button" class="v2-sidebar-download-btn" (click)="downloadReport()" [disabled]="!ciData">
-                    <mat-icon>download</mat-icon>
-                    <span>Descargar Reporte</span>
+                  <button type="button" class="v2-sidebar-download-btn"
+                    (click)="isSharedClientView ? downloadReport() : downloadAndCreateClientUrl()"
+                    [disabled]="!ciData">
+                    <mat-icon>{{ isSharedClientView ? 'download' : 'share' }}</mat-icon>
+                    <span>{{ isSharedClientView ? 'Descargar Reporte' : 'Descargar y Crear URL' }}</span>
                   </button>
                   <div class="v2-sidebar-footer-note">CI YouTube · Advanced TV</div>
                 </div>
@@ -1291,9 +1325,14 @@ limitations under the License.
                       <span>Modifica y visualiza en vivo</span>
                     </div>
                   </div>
-                  <button type="button" class="v2-editor-close-btn" (click)="toggleReportEditMode()" title="Salir del modo edición">
-                    <mat-icon>close</mat-icon>
-                  </button>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <button type="button" class="v2-editor-close-btn" (click)="toggleReportSidebar()" title="Ocultar panel lateral">
+                      <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <button type="button" class="v2-editor-close-btn" (click)="toggleReportEditMode()" title="Salir del modo edición">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="v2-editor-content">
@@ -2347,7 +2386,8 @@ limitations under the License.
                 [customSubtitle]="sec03Subtitle"
                 [customFormats]="editableCreativeFormats"
                 [formatUsage]="getCreativeAdaptationGlobalSummary().formatUsage"
-                [adaptationSummary]="getCreativeAdaptationGlobalSummary()">
+                [adaptationSummary]="getCreativeAdaptationGlobalSummary()"
+                [recommendedFormat]="getRecommendedCampaignFormat()">
               </app-creative-services-section>
 
               <!-- ── 05/05  TESTING FRAMEWORK ────────────────────────────── -->
@@ -2464,6 +2504,71 @@ limitations under the License.
   </mat-sidenav>
 </mat-sidenav-container>
 
+
+<!-- ── MODAL URL ÚNICA POR CLIENTE (DB + GCS) ──────────────────────────────── -->
+<div class="ca-modal-overlay" *ngIf="showShareUrlModal" (click)="closeShareUrlModal()" style="z-index: 9500;">
+  <div class="ca-modal" (click)="$event.stopPropagation()" style="max-width: 560px; padding: 28px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 42px; height: 42px; border-radius: 12px; background: #AEF366; color: #000050; display: flex; align-items: center; justify-content: center;">
+          <mat-icon>link</mat-icon>
+        </div>
+        <div>
+          <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #000050;">URL única del cliente</h3>
+          <p style="margin: 2px 0 0; font-size: 12.5px; color: #64748B;">Reporte descargado y publicado con enlace exclusivo en base de datos.</p>
+        </div>
+      </div>
+      <button type="button" (click)="closeShareUrlModal()"
+        style="background: transparent; border: none; color: #64748B; cursor: pointer; display: flex; align-items: center;">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div *ngIf="creatingSharedUrl" style="padding: 20px 0; text-align: center; color: #5967F6; font-weight: 600; font-size: 14px;">
+      Guardando snapshot del reporte en base de datos y generando URL única...
+    </div>
+
+    <div *ngIf="sharedReportCreateError"
+      style="padding: 12px 14px; border-radius: 10px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; font-size: 13px; margin-bottom: 12px;">
+      {{ sharedReportCreateError }}
+    </div>
+
+    <div *ngIf="!creatingSharedUrl && sharedReportUrl" style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="background: #F8F9FE; border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5967F6; margin-bottom: 6px;">
+          Enlace exclusivo para {{ brandName || 'Cliente' }} · {{ campaignName || 'Campaña' }}
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="text" [value]="sharedReportUrl" readonly
+            style="flex: 1; background: #fff; border: 1px solid rgba(0,0,80,0.14); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; color: #000050; font-family: monospace;" />
+          <button type="button" (click)="copySharedReportUrl()"
+            style="background: #000050; color: #AEF366; border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">{{ sharedReportCopied ? 'check' : 'content_copy' }}</mat-icon>
+            <span>{{ sharedReportCopied ? '¡Copiado!' : 'Copiar' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <a [href]="sharedReportUrl" target="_blank" rel="noopener noreferrer"
+          style="color: #5967F6; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+          <mat-icon style="font-size: 17px; width: 17px; height: 17px;">open_in_new</mat-icon>
+          Abrir vista cliente
+        </a>
+        <div style="display: flex; gap: 8px;">
+          <button *ngIf="geoP75Result?.csv_ad_server_content" type="button" (click)="downloadGeoAdServerCsv()"
+            style="background: rgba(174, 243, 102, 0.25); color: #000050; border: 1px solid #AEF366; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            Descargar CSV P75
+          </button>
+          <button type="button" (click)="closeShareUrlModal()"
+            style="background: #000050; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- CONFIRM ANALYSIS MODAL -->
 <div class="ca-modal-overlay" *ngIf="showAnalysisModal">
@@ -2864,6 +2969,42 @@ limitations under the License.
                         style="background: rgba(174, 243, 102, 0.12); border: 1px solid rgba(174, 243, 102, 0.28); color: #E2E8F0; font-size: 11px; padding: 3px 8px; border-radius: 6px;">{{ neg }}</span>
                     </div>
                   </div>
+
+                  <!-- Lista completa de GeoKeys H3 L7 que abarcan esta categoría -->
+                  <div *ngIf="getActiveTerritoryGeoKeys() as gkList"
+                    style="background: rgba(17, 16, 74, 0.85); border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                      <div style="color: #AEF366; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                        GeoKeys de esta categoría ({{ gkList.total.toLocaleString() }})
+                      </div>
+                      <button type="button" *ngIf="gkList.total > 0"
+                        (click)="downloadActiveTerritoryGeoKeysCsv()"
+                        style="background: rgba(174, 243, 102, 0.16); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.4); border-radius: 999px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                        <mat-icon style="font-size: 13px; width: 13px; height: 13px;">download</mat-icon> CSV
+                      </button>
+                    </div>
+                    <input type="text" [(ngModel)]="territoryGeoKeySearch"
+                      placeholder="Buscar por GeoKey, municipio o estado..."
+                      style="width: 100%; box-sizing: border-box; background: rgba(5, 5, 47, 0.9); border: 1px solid rgba(89, 103, 246, 0.35); border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px; outline: none;" />
+                    <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;">
+                      <div *ngFor="let gk of gkList.items.slice(0, 200)"
+                        style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 11.5px;">
+                        <div style="min-width: 0;">
+                          <div style="color: #AEF366; font-family: monospace; font-size: 11.5px; font-weight: 600;">{{ gk.geokey }}</div>
+                          <div style="color: #CBD5E1; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ gk.municipio }}, {{ gk.estado }}</div>
+                        </div>
+                        <span *ngIf="gk.adults > 0" style="color: #A5B4FC; font-size: 11px; font-weight: 600; white-space: nowrap;">
+                          {{ gk.adults.toLocaleString() }}
+                        </span>
+                      </div>
+                      <div *ngIf="gkList.items.length > 200" style="text-align: center; color: #A5B4FC; font-size: 11px; padding: 4px 0;">
+                        Mostrando 200 de {{ gkList.items.length.toLocaleString() }} GeoKeys · Usa el buscador o descarga el CSV completo.
+                      </div>
+                      <div *ngIf="gkList.items.length === 0" style="text-align: center; color: #94A3B8; font-size: 11.5px; padding: 8px 0;">
+                        Sin coincidencias para "{{ territoryGeoKeySearch }}".
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </ng-container>
 
@@ -3087,14 +3228,14 @@ limitations under the License.
                     <div style="color: #AEF366; font-weight: 700; margin-bottom: 4px;">Por qué este formato</div>
                     <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.format_rationale }}</p>
                   </div>
-                  <div *ngIf="ca.limitations">
+                  <div *ngIf="getCreativeAdaptationLimitations(activeTerritory) as limText">
                     <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Limitaciones / Guardrails</div>
-                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.limitations }}</p>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ limText }}</p>
                   </div>
                 </div>
 
                 <!-- Evidencia utilizada (Video + Geo + Brief) -->
-                <div *ngIf="ca.evidence_used && (ca.evidence_used.video_signals?.length || ca.evidence_used.geo_signals?.length || ca.evidence_used.brief_signals?.length)"
+                <div *ngIf="ca.evidence_used && (ca.evidence_used.video_signals?.length || getCreativeAdaptationGeoSignals(activeTerritory).length || ca.evidence_used.brief_signals?.length)"
                   style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px;">
                   <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
                     Evidencia utilizada
@@ -3104,7 +3245,7 @@ limitations under the License.
                       style="background: rgba(174, 243, 102, 0.14); border: 1px solid rgba(174, 243, 102, 0.3); color: #AEF366; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
                       Video · {{ sig }}
                     </span>
-                    <span *ngFor="let sig of ca.evidence_used.geo_signals"
+                    <span *ngFor="let sig of getCreativeAdaptationGeoSignals(activeTerritory)"
                       style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); color: #C7D2FE; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
                       Geo · {{ sig }}
                     </span>

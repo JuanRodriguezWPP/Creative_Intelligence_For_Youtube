@@ -826,15 +826,46 @@ export class AppComponent {
     { badge: '04 — LEARN', title: 'Decidir qué mantener, ajustar o volver a probar.', desc: 'Los resultados permiten mantener, ajustar o volver a probar la solución.' }
   ];
 
+  isReportSidebarHidden = false;
+  isSharedClientView = false;
+  loadingSharedReport = false;
+  sharedReportError = '';
+  reportEditSavedToast = false;
+  showShareUrlModal = false;
+  creatingSharedUrl = false;
+  sharedReportUrl = '';
+  sharedReportId = '';
+  sharedReportCopied = false;
+  sharedReportCreateError = '';
+
+  toggleReportSidebar(): void {
+    this.isReportSidebarHidden = !this.isReportSidebarHidden;
+    if (this.isReportSidebarHidden) {
+      this.isReportEditMode = false;
+      this.activeEditFieldId = null;
+    }
+    this.cdRef.detectChanges();
+    setTimeout(() => {
+      try { this.mapInstance?.resize(); } catch (_) {}
+      this.cardMapInstances?.forEach(c => { try { c?.map?.resize(); } catch (_) {} });
+    }, 220);
+  }
+
   toggleReportEditMode(): void {
+    if (this.isSharedClientView) return;
     this.isReportEditMode = !this.isReportEditMode;
     if (this.isReportEditMode) {
+      this.isReportSidebarHidden = false;
       this.ensureReportDataForEditing();
       this.openEditorAccordion = 'hero';
       this.selectEditField('hero-title');
     } else {
       this.activeEditFieldId = null;
     }
+    this.cdRef.detectChanges();
+    setTimeout(() => {
+      try { this.mapInstance?.resize(); } catch (_) {}
+    }, 220);
   }
 
   toggleEditorAccordion(section: string): void {
@@ -1004,19 +1035,223 @@ export class AppComponent {
   }
 
   saveReportChanges(): void {
+    if (this.ciData?.meta) {
+      this.ciData.meta.brand = this.brandName || this.ciData.meta.brand;
+      this.ciData.meta.campaign = this.campaignName || this.ciData.meta.campaign;
+      this.ciData.meta.country = this.country || this.ciData.meta.country;
+      this.ciData.meta.objective = this.campaignObjective || this.ciData.meta.objective;
+      this.ciData.meta.date = this.activationDate || this.ciData.meta.date;
+    }
     this.ciJson = JSON.stringify(this.ciData, null, 2);
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('v2_edited_report', this.ciJson);
       }
     } catch (_) {}
+
+    // Persistir también en GCS si hay carpeta activa
+    if (this.folder && this.ciData) {
+      this.apiCallsService
+        .saveRunArtifacts({
+          gcsFolder: this.folder,
+          reportJson: this.ciData,
+          geoP75Result: this.geoP75Result || undefined,
+          h3MapData: this.h3MapData || undefined,
+        })
+        .subscribe({ error: () => {} });
+    }
+
     this.isReportEditMode = false;
     this.activeEditFieldId = null;
+    this.reportEditSavedToast = true;
+    this.cdRef.detectChanges();
+    setTimeout(() => {
+      this.reportEditSavedToast = false;
+      this.cdRef.detectChanges();
+    }, 3500);
+  }
+
+  /** Construye el snapshot completo del reporte (con ediciones vivas) para URL única de cliente. */
+  private buildSharedReportSnapshot(): Record<string, any> {
+    return {
+      ciData: this.ciData,
+      geoP75Result: this.geoP75Result,
+      h3MapData: this.h3MapData || [],
+      avSegments: (this.avSegments || []).slice(0, 12).map(s => ({
+        av_segment_id: s.av_segment_id,
+        start_s: s.start_s,
+        end_s: s.end_s,
+        segment_screenshot_uri: s.segment_screenshot_uri,
+      })),
+      metaFields: {
+        brandName: this.brandName,
+        campaignName: this.campaignName,
+        campaignDescription: this.campaignDescription,
+        campaignObjective: this.campaignObjective,
+        country: this.country,
+        activationDate: this.activationDate,
+        reportMetaFormat: this.reportMetaFormat,
+        selectedFileDurationStr: this.selectedFileDurationStr,
+        selectedFileThumbnail: this.selectedFileThumbnail,
+      },
+      customTexts: {
+        reportHeroKicker: this.reportHeroKicker,
+        reportHeroTitle: this.reportHeroTitle,
+        reportHeroSubtitle: this.reportHeroSubtitle,
+        reportHeroDesc: this.reportHeroDesc,
+        sec01Title: this.sec01Title,
+        sec01Subtitle: this.sec01Subtitle,
+        sec02Title: this.sec02Title,
+        sec02Subtitle: this.sec02Subtitle,
+        sec03Title: this.sec03Title,
+        sec03Subtitle: this.sec03Subtitle,
+        sec04Title: this.sec04Title,
+        sec04Subtitle: this.sec04Subtitle,
+        sec04Desc: this.sec04Desc,
+        testingHypothesisText: this.testingHypothesisText,
+        testingMeasureDesc: this.testingMeasureDesc,
+        testingKpiChips: this.testingKpiChips,
+        methodologySteps: this.methodologySteps,
+        editableCreativeFormats: this.editableCreativeFormats,
+      },
+    };
+  }
+
+  /** Descarga el reporte JSON Y genera/guarda en DB + GCS una URL única para el cliente. */
+  downloadAndCreateClientUrl(event?: Event): void {
+    if (event) event.preventDefault();
+    if (!this.ciData) return;
+
+    this.downloadReport();
+    this.showShareUrlModal = true;
+    this.creatingSharedUrl = true;
+    this.sharedReportCopied = false;
+    this.sharedReportCreateError = '';
+    this.sharedReportUrl = '';
+    this.sharedReportId = '';
+    this.cdRef.detectChanges();
+
+    this.apiCallsService
+      .createSharedReport({
+        brandName: this.brandName || this.ciData?.meta?.brand || '',
+        campaignName: this.campaignName || this.ciData?.meta?.campaign || '',
+        country: this.country || this.ciData?.meta?.country || '',
+        gcsFolder: this.folder || '',
+        snapshot: this.buildSharedReportSnapshot(),
+      })
+      .subscribe({
+        next: (res) => {
+          this.creatingSharedUrl = false;
+          this.sharedReportId = res.share_id;
+          const origin = typeof window !== 'undefined' ? window.location.origin : '';
+          this.sharedReportUrl = `${origin}${res.share_path}`;
+          this.cdRef.detectChanges();
+        },
+        error: (err) => {
+          this.creatingSharedUrl = false;
+          this.sharedReportCreateError =
+            err?.error?.error || err?.message || 'No se pudo generar la URL única del cliente.';
+          this.cdRef.detectChanges();
+        },
+      });
+  }
+
+  copySharedReportUrl(): void {
+    if (!this.sharedReportUrl || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(this.sharedReportUrl).then(() => {
+      this.sharedReportCopied = true;
+      this.cdRef.detectChanges();
+      setTimeout(() => {
+        this.sharedReportCopied = false;
+        this.cdRef.detectChanges();
+      }, 2500);
+    });
+  }
+
+  closeShareUrlModal(): void {
+    this.showShareUrlModal = false;
+  }
+
+  /** Carga un reporte compartido desde DB + GCS cuando el cliente abre /?report=<share_id>. */
+  loadSharedClientReport(shareId: string): void {
+    this.isSharedClientView = true;
+    this.loadingSharedReport = true;
+    this.sharedReportError = '';
+    this.isReportSidebarHidden = true;
+    this.isReportEditMode = false;
+    this.cdRef.detectChanges();
+
+    this.apiCallsService.getSharedReport(shareId).subscribe({
+      next: ({ snapshot }) => {
+        if (!snapshot || !snapshot['ciData']) {
+          this.loadingSharedReport = false;
+          this.sharedReportError = 'El reporte solicitado no contiene datos válidos.';
+          this.cdRef.detectChanges();
+          return;
+        }
+        this.compassData = snapshot['ciData'];
+        this.ciJson = JSON.stringify(this.compassData, null, 2);
+        this.geoP75Result = snapshot['geoP75Result'] || null;
+        this.h3MapData = Array.isArray(snapshot['h3MapData']) ? snapshot['h3MapData'] : [];
+        if (Array.isArray(snapshot['avSegments'])) {
+          this.avSegments = snapshot['avSegments'];
+        }
+        const m = snapshot['metaFields'] || {};
+        this.brandName = m.brandName || this.compassData?.meta?.brand || '';
+        this.campaignName = m.campaignName || this.compassData?.meta?.campaign || '';
+        this.campaignDescription = m.campaignDescription || '';
+        this.campaignObjective = m.campaignObjective || this.compassData?.meta?.objective || '';
+        this.country = m.country || this.compassData?.meta?.country || '';
+        this.activationDate = m.activationDate || this.compassData?.meta?.date || '';
+        this.reportMetaFormat = m.reportMetaFormat || 'Video';
+        this.selectedFileDurationStr = m.selectedFileDurationStr || this.compassData?.meta?.video_duration || '';
+        this.selectedFileThumbnail = m.selectedFileThumbnail || '';
+
+        const ct = snapshot['customTexts'] || {};
+        if (ct.reportHeroKicker) this.reportHeroKicker = ct.reportHeroKicker;
+        if (ct.reportHeroTitle) this.reportHeroTitle = ct.reportHeroTitle;
+        if (ct.reportHeroSubtitle) this.reportHeroSubtitle = ct.reportHeroSubtitle;
+        if (ct.reportHeroDesc) this.reportHeroDesc = ct.reportHeroDesc;
+        if (ct.sec01Title) this.sec01Title = ct.sec01Title;
+        if (ct.sec01Subtitle) this.sec01Subtitle = ct.sec01Subtitle;
+        if (ct.sec02Title) this.sec02Title = ct.sec02Title;
+        if (ct.sec02Subtitle) this.sec02Subtitle = ct.sec02Subtitle;
+        if (ct.sec03Title) this.sec03Title = ct.sec03Title;
+        if (ct.sec03Subtitle) this.sec03Subtitle = ct.sec03Subtitle;
+        if (ct.sec04Title) this.sec04Title = ct.sec04Title;
+        if (ct.sec04Subtitle) this.sec04Subtitle = ct.sec04Subtitle;
+        if (ct.sec04Desc) this.sec04Desc = ct.sec04Desc;
+        if (ct.testingHypothesisText) this.testingHypothesisText = ct.testingHypothesisText;
+        if (ct.testingMeasureDesc) this.testingMeasureDesc = ct.testingMeasureDesc;
+        if (Array.isArray(ct.testingKpiChips)) this.testingKpiChips = ct.testingKpiChips;
+        if (Array.isArray(ct.methodologySteps)) this.methodologySteps = ct.methodologySteps;
+        if (Array.isArray(ct.editableCreativeFormats)) this.editableCreativeFormats = ct.editableCreativeFormats;
+
+        this.loadingSharedReport = false;
+        this.cdRef.detectChanges();
+
+        setTimeout(() => {
+          if (this.stepper) {
+            this.stepper.linear = false;
+            this.stepper.selectedIndex = 2;
+          }
+          this.cdRef.detectChanges();
+          setTimeout(() => this.initGeoMap(), 350);
+        }, 50);
+      },
+      error: (err) => {
+        this.loadingSharedReport = false;
+        this.sharedReportError =
+          err?.error?.error || 'No encontramos este reporte compartido. Verifica la URL.';
+        this.cdRef.detectChanges();
+      },
+    });
   }
 
   // ── Territory Modal State ──────────────────────────────────────────────────
   isTerritoryModalOpen = false;
   selectedTerritoryIndex = 0;
+  territoryGeoKeySearch = '';
   activeTerritoryTab: 'context' | 'opportunities' | 'adaptations' = 'context';
   selectedOpportunityIndex = 0;
   adaptationsOpportunityFilter: AdaptationOpportunityFilter = 'all';
@@ -1073,6 +1308,7 @@ export class AppComponent {
     const count = this.compassData?.geo_intelligence?.territorios?.length ?? 0;
     if (index < 0 || index >= count) return;
     this.selectedTerritoryIndex = index;
+    this.territoryGeoKeySearch = '';
     this.selectedOpportunityIndex = 0;
     this.adaptationsOpportunityFilter = 'all';
     if (this.activeTerritoryTab === 'context' && this.isTerritoryModalOpen) {
@@ -2841,7 +3077,14 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    // Initial check for mobile size map
+    // Si el cliente abrió una URL única compartida (/?report=<share_id>), cargar directo el reporte
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const sharedReportId = params.get('report');
+      if (sharedReportId && sharedReportId.trim()) {
+        this.loadSharedClientReport(sharedReportId.trim());
+      }
+    }
   }
 
   get cleanVideoName(): string {
@@ -3232,19 +3475,181 @@ export class AppComponent {
     return '';
   }
 
-  /** Dimensiones activas del Framework de Adaptación Creativa (4 dimensiones). */
+  /** Dimensiones activas del Framework de Adaptación Creativa (soporta array oficial v2 y objeto legacy). */
   getCreativeAdaptationDimensions(territory: V2Territory): Array<{ key: string; label: string; icon: string; text: string }> {
-    const dims = territory.creative_adaptation?.adaptation_dimensions;
+    const dims: any = territory.creative_adaptation?.adaptation_dimensions;
     if (!dims) return [];
+
+    const dimCatalog: Record<string, { label: string; icon: string; desc: string }> = {
+      personalizacion_geografica: {
+        label: 'Personalización Geográfica',
+        icon: 'public',
+        desc: 'Referencias a ubicaciones y zonas concretas respaldadas por Overture Maps.',
+      },
+      contextualizacion_ocasion_uso: {
+        label: 'Contextualización de Ocasión de Uso',
+        icon: 'explore',
+        desc: 'Conexión del producto con el entorno y momento territorial de la categoría.',
+      },
+      enfasis_en_beneficios: {
+        label: 'Énfasis en Beneficios',
+        icon: 'workspace_premium',
+        desc: 'Destacar beneficios reales del producto alineados a la oportunidad detectada.',
+      },
+      adaptacion_cta: {
+        label: 'Adaptación de CTA',
+        icon: 'ads_click',
+        desc: 'Ajuste de la llamada a la acción coherente con el objetivo de campaña.',
+      },
+    };
+
+    if (Array.isArray(dims)) {
+      return dims
+        .filter((d): d is string => typeof d === 'string' && d.trim().length > 0)
+        .map(rawKey => {
+          const key = rawKey.trim().toLowerCase();
+          const info = dimCatalog[key];
+          return {
+            key,
+            label: info?.label || rawKey.replace(/_/g, ' '),
+            icon: info?.icon || 'auto_awesome',
+            text: info?.desc || 'Dimensión activa aplicada en la adaptación territorial.',
+          };
+        });
+    }
+
     const items: Array<{ key: string; label: string; icon: string; text: string | null }> = [
-      { key: 'context', label: 'Contexto Territorial', icon: 'public', text: dims.context },
-      { key: 'audience', label: 'Audiencia y Estrato', icon: 'groups', text: dims.audience },
-      { key: 'product_value', label: 'Propuesta de Producto', icon: 'workspace_premium', text: dims.product_value },
-      { key: 'creative_structure', label: 'Estructura Creativa', icon: 'movie_edit', text: dims.creative_structure },
+      { key: 'context', label: 'Contexto Territorial', icon: 'public', text: dims.context ?? null },
+      { key: 'audience', label: 'Audiencia y Estrato', icon: 'groups', text: dims.audience ?? null },
+      { key: 'product_value', label: 'Propuesta de Producto', icon: 'workspace_premium', text: dims.product_value ?? null },
+      { key: 'creative_structure', label: 'Estructura Creativa', icon: 'movie_edit', text: dims.creative_structure ?? null },
     ];
     return items.filter((item): item is { key: string; label: string; icon: string; text: string } =>
       typeof item.text === 'string' && item.text.trim().length > 0
     );
+  }
+
+  /** Señales territoriales/geo utilizadas en Adaptación Creativa (soporta territorial_signals y geo_signals). */
+  getCreativeAdaptationGeoSignals(territory: V2Territory): string[] {
+    const ev = territory.creative_adaptation?.evidence_used;
+    if (!ev) return [];
+    return [...(ev.territorial_signals || []), ...(ev.geo_signals || [])].filter(Boolean);
+  }
+
+  /** Limitaciones/guardrails formateadas como texto legible (soporta string o string[]). */
+  getCreativeAdaptationLimitations(territory: V2Territory): string {
+    const lim = territory.creative_adaptation?.limitations;
+    if (!lim) return '';
+    if (Array.isArray(lim)) return lim.filter(Boolean).join(' · ');
+    return String(lim);
+  }
+
+  /** Retorna el ÚNICO formato oficial recomendado para toda la campaña (Negocio + Campaña + ABCD). */
+  getRecommendedCampaignFormat(): {
+    formatId: string;
+    formatName: string;
+    alignmentRationale: string;
+    businessObjectiveFit?: string;
+    campaignObjectiveFit?: string;
+    abcdAlignment?: string;
+    adaptedTerritoriesCount: number;
+    videoMasterCount: number;
+  } | null {
+    const caRoot: any = (this.ciData as any)?.creative_adaptation;
+    const summary = this.getCreativeAdaptationGlobalSummary();
+    const rec = caRoot?.recommended_format;
+
+    let formatId: string | null = rec?.format_id || null;
+    if (!formatId) {
+      // Fallback: tomar el formato seleccionado en la primera oportunidad adaptada
+      const ters = this.ciData?.geo_intelligence?.territorios || [];
+      const firstAdapted = ters.find(t => t.creative_adaptation?.opportunity_detected && t.creative_adaptation?.selected_format);
+      formatId = firstAdapted?.creative_adaptation?.selected_format || null;
+    }
+    if (!formatId) return null;
+
+    const normId = String(formatId).toLowerCase().replace(/[-\s]+/g, '_') as CreativeFormatId;
+    const catalogEntry = CREATIVE_FORMATS_CATALOG[normId];
+    return {
+      formatId: normId,
+      formatName: rec?.format_name || catalogEntry?.name || formatId,
+      alignmentRationale: rec?.alignment_rationale || caRoot?.summary || '',
+      businessObjectiveFit: rec?.business_objective_fit || undefined,
+      campaignObjectiveFit: rec?.campaign_objective_fit || undefined,
+      abcdAlignment: rec?.abcd_alignment || undefined,
+      adaptedTerritoriesCount: summary.adaptedCount,
+      videoMasterCount: summary.videoMasterCount,
+    };
+  }
+
+  /** Lista completa (y filtrable) de todas las GeoKeys H3 L7 que abarcan la categoría/territorio activo. */
+  getActiveTerritoryGeoKeys(): {
+    total: number;
+    items: Array<{ geokey: string; municipio: string; estado: string; adults: number }>;
+  } {
+    const activeP75 = this.getP75OpportunityForTerritory(this.selectedTerritoryIndex);
+    const hexList = activeP75?.hexagons || [];
+    if (!hexList.length) return { total: 0, items: [] };
+
+    const metaByHex = new Map<string, { municipio: string; estado: string; adults: number }>();
+    for (const d of this.h3MapData || []) {
+      const k = String(d.h3_id || '').toLowerCase().trim();
+      if (k) {
+        metaByHex.set(k, {
+          municipio: d.municipio || '—',
+          estado: d.estado || '—',
+          adults: Number(d.value || 0),
+        });
+      }
+    }
+
+    const q = (this.territoryGeoKeySearch || '').trim().toLowerCase();
+    const allItems = hexList.map(rawHex => {
+      const geokey = String(rawHex || '').toLowerCase().trim();
+      const meta = metaByHex.get(geokey);
+      return {
+        geokey,
+        municipio: meta?.municipio || '—',
+        estado: meta?.estado || '—',
+        adults: meta?.adults || 0,
+      };
+    });
+
+    const filtered = q
+      ? allItems.filter(
+          it =>
+            it.geokey.includes(q) ||
+            it.municipio.toLowerCase().includes(q) ||
+            it.estado.toLowerCase().includes(q)
+        )
+      : allItems;
+
+    return {
+      total: allItems.length,
+      items: filtered,
+    };
+  }
+
+  /** Descarga un CSV con TODAS las GeoKeys que pertenecen a la categoría/territorio activo en el modal. */
+  downloadActiveTerritoryGeoKeysCsv(): void {
+    const activeP75 = this.getP75OpportunityForTerritory(this.selectedTerritoryIndex);
+    const { items } = this.getActiveTerritoryGeoKeys();
+    if (!items.length) return;
+    const catName = (activeP75?.nombre || this.activeTerritory?.nombre || 'Categoria')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .slice(0, 40);
+    const header = 'geokey,categoria_oportunidad,estado,municipio,audiencia_adultos\n';
+    const esc = (v: string) => `"${String(v || '').replace(/"/g, '""')}"`;
+    const body = items
+      .map(it => `${it.geokey},${esc(activeP75?.nombre || '')},${esc(it.estado)},${esc(it.municipio)},${it.adults}`)
+      .join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `GeoKeys_${catName}_P75.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   /** Lista formateada de umbrales determinísticos P75 / P50 calculados por eje Overture. */
@@ -3524,26 +3929,58 @@ export class AppComponent {
     let defaultCenter: [number, number] = [-102.5528, 23.6345];
     let defaultZoom = 5;
     const activeP75 = this.getP75OpportunityForTerritory(this.selectedTerritoryIndex);
-    const activeHexSet = new Set<string>(activeP75?.hexagons || []);
+    const activeHexList = (activeP75?.hexagons || []).map(h => String(h || '').toLowerCase().trim()).filter(Boolean);
+    const activeHexSet = new Set<string>(activeHexList);
 
-    if (activeP75?.coordenada_central) {
+    // Indexar metadata de h3MapData normalizada a lowercase para enriquecer tooltips
+    const metaByHex = new Map<string, any>();
+    for (const d of this.h3MapData || []) {
+      const k = String(d.h3_id || '').toLowerCase().trim();
+      if (k) metaByHex.set(k, { ...d, h3_id: k });
+    }
+
+    // Construir dataset del mapa modal garantizando que SIEMPRE existan los hexágonos activos de la categoría
+    const modalHexData: any[] = [];
+    const seen = new Set<string>();
+    for (const hex of activeHexList) {
+      if (seen.has(hex)) continue;
+      seen.add(hex);
+      const existing = metaByHex.get(hex);
+      modalHexData.push(
+        existing
+          ? { ...existing, isActiveCategory: true }
+          : { h3_id: hex, value: 1000, estado: activeP75?.top_municipios?.[0]?.estado || '—', municipio: activeP75?.top_municipios?.[0]?.municipio || '—', isActiveCategory: true }
+      );
+    }
+    for (const [hex, item] of metaByHex.entries()) {
+      if (seen.has(hex)) continue;
+      seen.add(hex);
+      modalHexData.push({ ...item, isActiveCategory: false });
+    }
+
+    // Calcular centro y bounding box real de los hexágonos activos de esta categoría
+    let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    if (activeHexList.length > 0 && typeof h3 !== 'undefined') {
+      for (const hex of activeHexList) {
+        try {
+          const [lat, lng] = h3.cellToLatLng(hex);
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+          if (lng < minLng) minLng = lng;
+          if (lng > maxLng) maxLng = lng;
+        } catch (_) {}
+      }
+      if (Number.isFinite(minLat) && Number.isFinite(minLng)) {
+        defaultCenter = [(minLng + maxLng) / 2, (minLat + maxLat) / 2];
+        defaultZoom = 6;
+      }
+    } else if (activeP75?.coordenada_central) {
       const [latStr, lngStr] = activeP75.coordenada_central.split(',');
       const lat = parseFloat(latStr.trim());
       const lng = parseFloat(lngStr.trim());
       if (!isNaN(lat) && !isNaN(lng)) {
         defaultCenter = [lng, lat];
         defaultZoom = 7.5;
-      }
-    } else if (this.h3MapData && this.h3MapData.length > 0) {
-      const maxHex = this.h3MapData.reduce((prev: any, current: any) => (prev.value > current.value) ? prev : current);
-      if (maxHex && maxHex.h3_id && typeof h3 !== 'undefined') {
-        try {
-          const [lat, lng] = h3.cellToLatLng(maxHex.h3_id);
-          defaultCenter = [lng, lat];
-          defaultZoom = 9;
-        } catch (e) {
-          console.warn('h3ToGeo error:', e);
-        }
       }
     }
 
@@ -3553,59 +3990,75 @@ export class AppComponent {
       style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
       center: defaultCenter,
       zoom: defaultZoom,
-      pitch: 40,
+      pitch: 30,
       bearing: 0,
       attributionControl: false
     });
 
-    if (this.h3MapData && this.h3MapData.length > 0) {
-      const hasActiveHexSet = activeHexSet.size > 0;
-      const activeName = activeP75?.nombre || this.activeTerritory?.nombre || 'Territorio activo';
+    const activeName = activeP75?.nombre || this.activeTerritory?.nombre || 'Territorio activo';
 
-      const h3Layer = new deck.H3HexagonLayer({
-        id: 'modal-h3-hexagon-layer',
-        data: this.h3MapData,
-        pickable: true,
-        wireframe: false,
-        filled: true,
-        extruded: false,
-        coverage: 0.7,
-        getHexagon: (d: any) => d.h3_id,
-        getFillColor: (d: any) => {
-          if (!hasActiveHexSet) return this.getH3FillColor(d.value);
-          // Resaltar en verde lima los GeoKeys P75 de este territorio y atenuar el resto
-          return activeHexSet.has(d.h3_id) ? [174, 243, 102, 235] : [89, 103, 246, 55];
-        },
-        onHover: (info: any) => {
-          const tooltip = document.getElementById('modal-deck-tooltip');
-          if (!tooltip) return;
-          if (info.object) {
-            const isInActive = hasActiveHexSet && activeHexSet.has(info.object.h3_id);
-            tooltip.style.display = 'block';
-            tooltip.style.left = info.x + 10 + 'px';
-            tooltip.style.top = info.y + 10 + 'px';
-            tooltip.innerHTML = `
-                <div style="font-weight: 600; margin-bottom: 4px; border-bottom: 1px solid #334155; padding-bottom: 4px; color: ${isInActive ? '#AEF366' : '#A5B4FC'};">
-                  ${isInActive ? activeName : 'Zona de referencia'}
-                </div>
-                <div style="margin-bottom: 2px;"><strong>ID:</strong> ${info.object.h3_id}</div>
-                <div style="margin-bottom: 2px;"><strong>Estado:</strong> ${info.object.estado}</div>
-                <div style="margin-bottom: 2px;"><strong>Municipio:</strong> ${info.object.municipio}</div>
-                <div><strong>Audiencia:</strong> ${(info.object.value || 0).toLocaleString()} adultos</div>
-              `;
-          } else {
-            tooltip.style.display = 'none';
+    this.modalMapInstance.on('load', () => {
+      if (!this.modalMapInstance) return;
+      this.modalMapInstance.resize();
+
+      if (modalHexData.length > 0) {
+        const hasActiveHexSet = activeHexSet.size > 0;
+        const h3Layer = new deck.H3HexagonLayer({
+          id: 'modal-h3-hexagon-layer',
+          data: modalHexData,
+          pickable: true,
+          wireframe: false,
+          filled: true,
+          extruded: false,
+          coverage: 0.85,
+          getHexagon: (d: any) => d.h3_id,
+          getFillColor: (d: any) => {
+            if (!hasActiveHexSet) return this.getH3FillColor(d.value);
+            return d.isActiveCategory ? [174, 243, 102, 235] : [89, 103, 246, 55];
+          },
+          onHover: (info: any) => {
+            const tooltip = document.getElementById('modal-deck-tooltip');
+            if (!tooltip) return;
+            if (info.object) {
+              const isInActive = Boolean(info.object.isActiveCategory);
+              tooltip.style.display = 'block';
+              tooltip.style.left = info.x + 10 + 'px';
+              tooltip.style.top = info.y + 10 + 'px';
+              tooltip.innerHTML = `
+                  <div style="font-weight: 600; margin-bottom: 4px; border-bottom: 1px solid #334155; padding-bottom: 4px; color: ${isInActive ? '#AEF366' : '#A5B4FC'};">
+                    ${isInActive ? activeName : 'Zona de referencia'}
+                  </div>
+                  <div style="margin-bottom: 2px;"><strong>ID:</strong> ${info.object.h3_id}</div>
+                  <div style="margin-bottom: 2px;"><strong>Estado:</strong> ${info.object.estado}</div>
+                  <div style="margin-bottom: 2px;"><strong>Municipio:</strong> ${info.object.municipio}</div>
+                  <div><strong>Audiencia:</strong> ${(info.object.value || 0).toLocaleString()} adultos</div>
+                `;
+            } else {
+              tooltip.style.display = 'none';
+            }
           }
-        }
-      });
+        });
 
-      this.modalDeckOverlay = new deck.MapboxOverlay({
-        interleaved: true,
-        layers: [h3Layer]
-      });
+        this.modalDeckOverlay = new deck.MapboxOverlay({
+          interleaved: false,
+          layers: [h3Layer]
+        });
 
-      this.modalMapInstance.addControl(this.modalDeckOverlay as any);
-    }
+        this.modalMapInstance.addControl(this.modalDeckOverlay as any);
+      }
+
+      // Encuadrar automáticamente todos los hexágonos activos de esta categoría
+      if (Number.isFinite(minLat) && Number.isFinite(maxLat) && Number.isFinite(minLng) && Number.isFinite(maxLng)) {
+        try {
+          if (Math.abs(maxLat - minLat) > 0.001 || Math.abs(maxLng - minLng) > 0.001) {
+            this.modalMapInstance.fitBounds(
+              [[minLng, minLat], [maxLng, maxLat]],
+              { padding: 48, maxZoom: 10, duration: 400 }
+            );
+          }
+        } catch (_) {}
+      }
+    });
   }
 
   processVideoSelection() {
@@ -4290,6 +4743,12 @@ export class AppComponent {
                 for (const item of adaptationParsed.adaptations) {
                   if (item?.territorio_id) adaptById.set(String(item.territorio_id), item);
                 }
+                // Garantizar 1 ÚNICO formato oficial recomendado para toda la campaña
+                const singleFormatId =
+                  adaptationParsed.recommended_format?.format_id ||
+                  adaptationParsed.adaptations.find((a: any) => a?.opportunity_detected && a?.selected_format)?.selected_format ||
+                  null;
+
                 const ters = this.compassData.geo_intelligence.territorios || [];
                 ters.forEach((ter: any, idx: number) => {
                   const matched =
@@ -4297,8 +4756,11 @@ export class AppComponent {
                     adaptationParsed.adaptations[idx] ||
                     null;
                   if (matched) {
+                    if (matched.opportunity_detected && singleFormatId) {
+                      matched.selected_format = singleFormatId;
+                    }
                     ter.creative_adaptation = matched;
-                    // Sincronizar el formato seleccionado y copy/CTA desde Creative Adaptation hacia ter.adaptaciones
+                    // Sincronizar el formato único seleccionado y copy/CTA desde Creative Adaptation hacia ter.adaptaciones
                     if (matched.opportunity_detected && matched.selected_format) {
                       const descParts = [
                         matched.creative_copy ? `Copy: ${matched.creative_copy}` : '',

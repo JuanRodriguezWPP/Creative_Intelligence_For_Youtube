@@ -245,23 +245,24 @@ export interface V2CreativeAdaptationDetail {
   opportunity_summary: string;
   tipo: 'KEEP' | 'EXPLORE' | 'ADAPT' | null;
   intervencion: 'personalize' | 'amplify' | null;
-  adaptation_dimensions: {
-    context: string | null;
-    audience: string | null;
-    product_value: string | null;
-    creative_structure: string | null;
+  adaptation_dimensions: string[] | {
+    context?: string | null;
+    audience?: string | null;
+    product_value?: string | null;
+    creative_structure?: string | null;
   };
   selected_format: 'branded_bar' | 'video_card' | 'canvas' | 'qr_code' | null;
-  format_rationale: string;
+  format_rationale: string | null;
   ideal_para?: string[];
   creative_copy: string | null;
   cta: string | null;
   rationale: string;
-  limitations: string;
+  limitations: string | string[];
   evidence_used: {
-    video_signals: string[];
-    geo_signals: string[];
-    brief_signals: string[];
+    video_signals?: string[];
+    territorial_signals?: string[];
+    geo_signals?: string[];
+    brief_signals?: string[];
   };
 }
 
@@ -610,6 +611,22 @@ export interface ApiCalls {
     geoP75Result: GeoKeyClassifyResponse | null;
     h3MapData: any[];
     hasCsv: boolean;
+  }>;
+  createSharedReport(payload: {
+    brandName?: string;
+    campaignName?: string;
+    country?: string;
+    gcsFolder?: string;
+    snapshot: Record<string, any>;
+  }): Observable<{
+    share_id: string;
+    share_path: string;
+    created_at: string;
+    db_engine: string;
+  }>;
+  getSharedReport(shareId: string): Observable<{
+    record: any;
+    snapshot: Record<string, any>;
   }>;
   generateGeoIntelligence(
     ciContextJson: string,
