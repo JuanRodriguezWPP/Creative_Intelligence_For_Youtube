@@ -24,6 +24,8 @@ import {
   GeneratePreviewsResponse,
   GenerateVariantsResponse,
   GenerationSettings,
+  GeoKeyClassifyPayload,
+  GeoKeyClassifyResponse,
   PreviewSettings,
   PreviousRunsResponse,
   RenderedVariant,
@@ -422,6 +424,71 @@ export class ApiCallsService implements ApiCalls {
         }));
         subscriber.complete();
       }, 1500);
+    });
+  }
+
+  classifyGeokeys(payload: GeoKeyClassifyPayload): Observable<GeoKeyClassifyResponse> {
+    return new Observable<GeoKeyClassifyResponse>(subscriber => {
+      setTimeout(() => {
+        const total = payload.rows?.length || 0;
+        subscriber.next({
+          country_code: 'MX',
+          country_name: payload.country || 'México',
+          industry_profile: payload.industryProfile || 'universal_latam',
+          quantile: 0.75,
+          overture_release: '2026-10-21.0',
+          summary: {
+            total_geokeys: total,
+            geokeys_eliminados: 0,
+            si_oportunidad: Math.round(total * 0.69),
+            si_oportunidad_pct: 69,
+            video_master: total - Math.round(total * 0.69),
+            video_master_pct: 31,
+            prioridad_estrato_en_oportunidad: Math.round(total * 0.17),
+            target_estratos: ['AB', 'C+'],
+            cobertura_db: { encontrados_en_db: total, faltantes_en_db: 0, cobertura_pct: 100 },
+            desglose_master: {
+              U1_SIN_COBERTURA_API: 0,
+              U2_BAJA_DENSIDAD_MUESTRAL: 0,
+              U3_ENTORNO_RURAL_AGRICOLA: 0,
+              U4_URBANO_COMUN_SIN_PICO_P75: total - Math.round(total * 0.69),
+            },
+            conteo_por_oportunidad: {},
+          },
+          thresholds_p75_p50: {},
+          opportunities: [],
+          missing_geokeys_sample: [],
+          classified_sample: [],
+        });
+        subscriber.complete();
+      }, 300);
+    });
+  }
+
+  getGeoCatalogStats(): Observable<any> {
+    return of({
+      db_engine: 'mock',
+      supported_latam_countries: [
+        { code: 'MX', name: 'México' },
+        { code: 'CO', name: 'Colombia' },
+        { code: 'CL', name: 'Chile' },
+        { code: 'PE', name: 'Perú' },
+        { code: 'AR', name: 'Argentina' },
+        { code: 'BR', name: 'Brasil' },
+      ],
+      countries: [{ country_code: 'MX', total_geokeys: 13180, latest_release: '2026-10-21.0' }],
+      recent_syncs: [],
+    });
+  }
+
+  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any> {
+    return of({
+      country_code: payload.country.slice(0, 2).toUpperCase(),
+      country_name: payload.country,
+      overture_release: payload.release || '2026-10-21.0',
+      geokeys_synced: 0,
+      duration_seconds: 0.1,
+      db_engine: 'mock',
     });
   }
 

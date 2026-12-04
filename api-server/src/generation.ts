@@ -432,7 +432,7 @@ export class GenerationHelper {
     if (mode === 'category' && selectedValue) {
       personalizationContext = `The content MUST be specifically optimized for the YouTube category/categories: **${selectedValue}**. Tailor the production script, tone, pacing, storytelling format, and creative angles to resonate deeply with the typical audience of this category.`;
     } else if (mode === 'geokey') {
-      personalizationContext = `INSTRUCCIONES PARA MODO GEOKEY:\nEl usuario ha analizado su mercado usando inteligencia geoespacial.\n\nESTRATEGIA MACRO (Top Municipios):\n${macroJson || 'No provisto'}\n\nOPORTUNIDADES MICRO (Hexágonos Top 20):\n${microJson || 'No provisto'}\n\nTU TAREA:\n1. Analiza los Municipios y Hexágonos provistos.\n2. Identifica puntos de interés relevantes.\n3. Define perfil de audiencia.\n4. Genera ideas creativas hiper-localizadas.\n5. Integra segmentos del video y análisis ABCD.\n6. Responde usando "geoKeyInsights" del JSON. Deja "categoryIdeas" nulo.`;
+      personalizationContext = `INSTRUCCIONES PARA MODO GEOKEY (OVERTURE MAPS + ALGORITMO P75):\nEl usuario clasificó su universo de GeoKeys usando Overture Maps (Places + Uso de Suelo) y corte estadístico Percentil 75 (0 GeoKeys eliminados).\n\nRESUMEN ESTADÍSTICO P75 Y COBERTURA:\n${macroJson || 'No provisto'}\n\nOPORTUNIDADES TERRITORIALES REALES (P75 OVERTURE):\n${microJson || 'No provisto'}\n\nTU TAREA:\n1. Analiza las oportunidades territoriales reales, municipios líderes, marcas y negocios presentes en calle.\n2. Identifica los disparadores contextuales verificables sin inventar datos.\n3. Define ángulos creativos hiper-localizados alineados con cada oportunidad P75 (y recuerda que el resto corre con Video Máster).\n4. Integra segmentos del video y análisis ABCD.\n5. Responde usando "geoKeyInsights" del JSON. Deja "categoryIdeas" nulo.`;
     }
 
     const abcdBusinessObjectives = CONFIG.vertexAi.abcdBusinessObjectives as Record<string, { promptPart: string }>;
@@ -506,6 +506,15 @@ export class GenerationHelper {
       const microParsed = JSON.parse(microJson);
       if (microParsed?.top_clusters && Array.isArray(microParsed.top_clusters)) {
         microParsed.top_clusters = microParsed.top_clusters.slice(0, 10);
+        microJsonTruncated = JSON.stringify(microParsed);
+      } else if (microParsed?.oportunidades_p75_overture && Array.isArray(microParsed.oportunidades_p75_overture)) {
+        // Evita enviar miles de H3 strings al prompt de Vertex AI conservando toda la evidencia territorial real
+        microParsed.oportunidades_p75_overture = microParsed.oportunidades_p75_overture
+          .slice(0, 10)
+          .map((op: any) => {
+            const { hexagons, ...rest } = op;
+            return { ...rest, total_hexagonos_primarios: Array.isArray(hexagons) ? hexagons.length : op.total_geokeys_principal };
+          });
         microJsonTruncated = JSON.stringify(microParsed);
       }
     } catch (e) {

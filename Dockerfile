@@ -54,5 +54,10 @@ COPY --from=angular-builder /app/ui/dist/ui/browser ./public
 # Exponer el puerto que usará Cloud Run (Cloud Run lee la var PORT automáticamente)
 EXPOSE 3000
 
+# Configuración por defecto de GeoKey Intelligence en Cloud Run (BigQuery serverless)
+ENV GEO_DB_ENGINE=bigquery
+ENV BQ_GEO_DATASET=geokey_intelligence
+ENV BQ_LOCATION=US
+
 # Comando para arrancar el servidor
 CMD ["node", "dist/server.js"]

@@ -17,3 +17,7 @@ __pycache__/
 *.tfstate.*
 *.tfvars
 terraform/*.zip
+
+# Local embedded SQL catalog files
+*.duckdb
+*.duckdb.wal

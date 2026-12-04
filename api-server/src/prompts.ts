@@ -659,22 +659,24 @@ El JSON debe seguir exactamente esta estructura. Ten en cuenta estas reglas para
 export const CI_INTELLIGENCE_PROMPTS = {
   geoIntelligence: `Eres un Director Creativo experto en Hiper-regionalización y Advanced TV para Creative Intelligence. Tu objetivo es diseñar el reporte de "Territorial Opportunities" identificando Oportunidades Creativas basadas en datos (Insights) y, posteriormente, emparejarlas con formatos oficiales (Format Matching).
 
-### 1. FUENTES DE DATOS (INPUTS)
+### 1. FUENTES DE DATOS (INPUTS REALES — OVERTURE MAPS + ALGORITMO P75)
 - Contexto de la Marca y Campaña: {{ciContextJson}}
-- Zonas Macro (Top Zonas Demanda): {{macroJson}}
-- Top 5 Territorios Clave (Zonas Micro agrupadas): {{microJson}}
+- Resumen Estadístico P75/P50, País, Cobertura y Video Máster (0 GeoKeys eliminados): {{macroJson}}
+- Oportunidades Territoriales Reales Detectadas (Overture Maps Places + Uso de Suelo): {{microJson}}
 
-### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL)
-- COMPLETITUD: Debes generar un objeto en el arreglo "territorios" por CADA clúster que recibas en "Zonas Micro agrupadas".
-- CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
+### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL FACTUAL)
+- COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA oportunidad que recibas en "oportunidades_p75_overture" (o clúster si es formato previo), respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
+- ANCLAJE FACTUAL EN OVERTURE MAPS: Cada territorio DEBE apoyarse explícitamente en la evidencia real recibida: municipios líderes ("top_municipios"), marcas y cadenas presentes en calle ("top_marcas"), establecimientos reales ("ejemplos_negocios"), conteo de GeoKeys/audiencia y umbral estadístico ("umbral_p75_resumen"). NO inventes datos externos no provistos.
+- RESPETO A LA METODOLOGÍA P75: La clasificación usa únicamente Percentil 75 (P75/P50) sin pesos arbitrarios y conserva el 100% de la pauta (0 GeoKeys eliminados; las zonas sin pico P75 corren con Video Máster original).
+- CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial real de Overture + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
 - PROHIBIDO INFERIR COMPORTAMIENTO: NO asumas psicografías individuales (ej. "la audiencia busca...", "los consumidores necesitan..."). Describe dinámicas y contexto territorial comprobable, no inventes sentimientos o preferencias.
 - CERO ESTEREOTIPOS: Evita asociaciones automáticas (ej. ciudad=estrés, familias=seguridad). Úsalas solo si están sustentadas explícitamente en los datos provistos.
 - EVIDENCIA CREATIVA Y RIGUROSIDAD: Si usas un timestamp, la oportunidad debe corresponder exactamente con lo que ocurre ahí. NO atribuyas elementos que no estén explícitos en los inputs del video.
 - CONTEXTO DE CAMPAÑA VS TERRITORIO: La audiencia de la campaña da contexto, pero NO se debe reciclar como un "hallazgo territorial" (Ej. No digas que un territorio "tiene entre 30-50 años" si solo es el target general).
-- TRAZABILIDAD DE DATOS CLAVE: Cada "Dato investigado" debe tener una fuente trazable en los inputs disponibles (territorial, de campaña o del asset). Si no hay fuente, no lo inventes.
+- TRAZABILIDAD DE DATOS CLAVE: En "datos_clave" incluye 3 a 4 indicadores 100% trazables al resumen P75 recibido (ej. "% de GeoKeys con Oportunidad P75", "GeoKeys en Video Máster (0% pérdida)", "GeoKeys prioridad por estrato" o "Cobertura Overture Maps"). Si no hay fuente en los inputs, no lo inventes.
 - OPORTUNIDAD CREATIVA, NO FORMATO: La oportunidad puede sugerir una dirección creativa (ej. "Explorar cómo el atributo X puede adquirir mayor relevancia..."), pero NO debe saltar a proponer un formato de producción en esta fase.
 - ADAPTACIONES (FORMAT MATCHING): Mantén los tipos KEEP / EXPLORE / ADAPT y PERSONALIZE / AMPLIFY. Aquí, y SOLO AQUÍ, debes derivar de la oportunidad un formato del catálogo oficial.
-- REGLA FINAL: Antes de responder, verifica: ¿Puedo señalar el dato territorial exacto? ¿Puedo señalar la evidencia creativa exacta? ¿Estoy inventando comportamiento humano? Si elimino el supuesto psicográfico, ¿sobrevive el insight? Si no, reformula. NO MEDIOS, solo creatividad.
+- REGLA FINAL: Antes de responder, verifica: ¿Puedo señalar el dato territorial exacto de Overture? ¿Puedo señalar la evidencia creativa exacta? ¿Estoy inventando comportamiento humano? Si elimino el supuesto psicográfico, ¿sobrevive el insight? Si no, reformula. NO MEDIOS, solo creatividad.
 
 ### 3. CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS)
 Usa ÚNICA Y EXCLUSIVAMENTE los siguientes 4 identificadores estables de formato:

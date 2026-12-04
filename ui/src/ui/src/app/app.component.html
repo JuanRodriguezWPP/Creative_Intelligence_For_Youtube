@@ -90,13 +90,107 @@ limitations under the License.
                 tu creatividad. Creative Intelligence analiza el asset, interpreta su contexto y encuentra oportunidades
                 para personalizarlo y amplificar su impacto en Advanced TV · YouTube.</p>
 
-              <!-- CTA (Signature Lime #AEF366) -->
-              <button type="button" class="ciw-btn ciw-btn--lime ciw-btn--lg ciw-landing-cta" (click)="startWizard()">
-                <span>Iniciar análisis</span>
-                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-              </button>
+              <!-- CTA (Signature Lime #AEF366) + Añadir nuevo país Geokey -->
+              <div class="ciw-landing-cta-row">
+                <button type="button" class="ciw-btn ciw-btn--lime ciw-btn--lg ciw-landing-cta" (click)="startWizard()">
+                  <span>Iniciar análisis</span>
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </button>
+                <button type="button" class="ciw-btn ciw-btn--outline ciw-btn--lg ciw-landing-secondary-cta"
+                  (click)="openAddCountryModal()">
+                  <mat-icon aria-hidden="true">add_location_alt</mat-icon>
+                  <span>Añadir nuevo país Geokey</span>
+                </button>
+              </div>
             </div>
           </section>
+
+          @if (showAddCountryModal) {
+          <div class="ciw-geo-modal-backdrop" (click)="closeAddCountryModal()">
+            <div class="ciw-geo-modal-card" role="dialog" aria-modal="true" aria-labelledby="add-country-modal-title"
+              (click)="$event.stopPropagation()">
+              <div class="ciw-geo-modal-head">
+                <div>
+                  <h3 id="add-country-modal-title" class="ciw-geo-modal-title">Añadir nuevo país Geokey</h3>
+                  <p class="ciw-geo-modal-sub">Sincroniza las 68 columnas de Overture Maps (Places + Uso de Suelo) en la
+                    base de datos SQL por país.</p>
+                </div>
+                <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
+                  (click)="closeAddCountryModal()" aria-label="Cerrar">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </div>
+
+              <div class="ciw-geo-modal-section">
+                <div class="ciw-geo-modal-label">Países disponibles actualmente en la base de datos</div>
+                @if (loadingGeoCatalogStats) {
+                <p class="ciw-geo-modal-muted">Consultando catálogo SQL...</p>
+                } @else if (geoCatalogStats?.countries?.length) {
+                <div class="ciw-geo-country-pills">
+                  @for (c of geoCatalogStats.countries; track c.country_code) {
+                  <span class="ciw-geo-country-pill">
+                    <strong>{{ c.country_code }}</strong> · {{ c.total_geokeys.toLocaleString() }} GeoKeys
+                    <small>({{ c.latest_release || 'Overture' }})</small>
+                  </span>
+                  }
+                </div>
+                } @else {
+                <p class="ciw-geo-modal-muted">Aún no hay países cargados en el catálogo.</p>
+                }
+              </div>
+
+              <div class="ciw-geo-modal-form">
+                <div class="ciw-field">
+                  <label class="ciw-label" for="new-geo-country-select">País LATAM a añadir</label>
+                  <select id="new-geo-country-select" class="ciw-input" [(ngModel)]="newGeoCountry"
+                    [disabled]="syncingGeoCountry">
+                    @for (c of (geoCatalogStats?.supported_latam_countries || [
+                      { code: 'CO', name: 'Colombia' },
+                      { code: 'MX', name: 'México' },
+                      { code: 'CL', name: 'Chile' },
+                      { code: 'PE', name: 'Perú' },
+                      { code: 'AR', name: 'Argentina' },
+                      { code: 'BR', name: 'Brasil' },
+                      { code: 'EC', name: 'Ecuador' },
+                      { code: 'UY', name: 'Uruguay' },
+                      { code: 'CR', name: 'Costa Rica' },
+                      { code: 'PA', name: 'Panamá' },
+                      { code: 'GT', name: 'Guatemala' },
+                      { code: 'DO', name: 'República Dominicana' }
+                    ]); track c.code) {
+                    <option [value]="c.name">{{ c.name }} ({{ c.code }})</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="ciw-field">
+                  <label class="ciw-label" for="new-geo-release-input">Versión Overture Maps</label>
+                  <input id="new-geo-release-input" type="text" class="ciw-input" [(ngModel)]="newGeoRelease"
+                    placeholder="2026-10-21.0" [disabled]="syncingGeoCountry" />
+                </div>
+              </div>
+
+              @if (syncGeoCountryMessage) {
+              <div class="ciw-geo-modal-status ciw-geo-modal-status--ok">{{ syncGeoCountryMessage }}</div>
+              }
+              @if (syncGeoCountryError) {
+              <div class="ciw-geo-modal-status ciw-geo-modal-status--err">{{ syncGeoCountryError }}</div>
+              }
+
+              <div class="ciw-geo-modal-actions">
+                <button type="button" class="ciw-btn ciw-btn--ghost" [disabled]="syncingGeoCountry"
+                  (click)="closeAddCountryModal()">
+                  Cancelar
+                </button>
+                <button type="button" class="ciw-btn ciw-btn--lime" [disabled]="syncingGeoCountry || !newGeoCountry"
+                  (click)="submitAddGeoCountry()">
+                  <mat-icon aria-hidden="true">{{ syncingGeoCountry ? 'hourglass_top' : 'cloud_download' }}</mat-icon>
+                  <span>{{ syncingGeoCountry ? 'Sincronizando...' : 'Sincronizar país' }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          }
           } @else {
           <!-- ── BRANDING HEADER CENTRADO PARA STEPS 01-05 ─────────── -->
           <header class="ciw-header" aria-label="Creative Intelligence">
@@ -154,9 +248,52 @@ limitations under the License.
                       placeholder="Ej. Explorer - Lanzamiento 2026" [disabled]="loading" required />
                   </div>
                   <div class="ciw-field">
-                    <label class="ciw-label" for="country-input">Mercado / País <span class="ciw-req">*</span></label>
-                    <input class="ciw-input" id="country-input" [(ngModel)]="country"
-                      placeholder="Ingresa un mercado o país" [disabled]="loading" required />
+                    <label class="ciw-label" for="country-multiselect-trigger">Mercado / País <span
+                        class="ciw-req">*</span></label>
+                    <div class="ciw-multiselect" [class.is-open]="countryDropdownOpen" [class.is-disabled]="loading">
+                      <button type="button" id="country-multiselect-trigger" class="ciw-input ciw-multiselect-trigger"
+                        [disabled]="loading" [attr.aria-expanded]="countryDropdownOpen"
+                        (click)="countryDropdownOpen = !countryDropdownOpen">
+                        <div class="ciw-multiselect-chips">
+                          @if (selectedCountries.length === 0) {
+                          <span class="ciw-multiselect-placeholder">Selecciona uno o más países</span>
+                          } @else {
+                          @for (code of selectedCountries; track code) {
+                          <span class="ciw-country-chip">
+                            {{ getCountryNameByCode(code) }} ({{ code }})
+                            <span class="ciw-country-chip-x" role="button" tabindex="0"
+                              aria-label="Quitar país"
+                              (click)="removeSelectedCountry(code, $event)"
+                              (keydown.enter)="removeSelectedCountry(code, $event)">×</span>
+                          </span>
+                          }
+                          }
+                        </div>
+                        <mat-icon class="ciw-multiselect-chevron" aria-hidden="true">{{ countryDropdownOpen ?
+                          'expand_less' : 'expand_more' }}</mat-icon>
+                      </button>
+
+                      @if (countryDropdownOpen) {
+                      <div class="ciw-multiselect-menu" role="listbox" aria-multiselectable="true">
+                        @for (c of availableGeoCountries; track c.code) {
+                        <button type="button" class="ciw-multiselect-option"
+                          [class.is-selected]="isCountrySelected(c.code)"
+                          (click)="toggleCountrySelection(c.code)">
+                          <span class="ciw-multiselect-check">
+                            <mat-icon aria-hidden="true">{{ isCountrySelected(c.code) ? 'check_box' :
+                              'check_box_outline_blank' }}</mat-icon>
+                          </span>
+                          <span class="ciw-multiselect-name">{{ c.name }} <small>({{ c.code }})</small></span>
+                          @if (c.synced) {
+                          <span class="ciw-db-badge ciw-db-badge--ready">En DB · {{ c.totalGeokeys.toLocaleString() }}</span>
+                          } @else {
+                          <span class="ciw-db-badge">Sin datos en DB</span>
+                          }
+                        </button>
+                        }
+                      </div>
+                      }
+                    </div>
                   </div>
                   <div class="ciw-field">
                     <label class="ciw-label" for="advertiser-name-input">Responsable de la solicitud <span
@@ -1910,17 +2047,27 @@ limitations under the License.
                 </div>
 
                 <!-- Contexto territorial -->
-                <div class="v2-block-head">
+                <div class="v2-block-head" style="justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                   <div class="v2-block-head-left">
                     <div class="v2-block-icon">
                       <mat-icon>public</mat-icon>
                     </div>
                     <div>
                       <h3 class="v2-block-title">Contexto territorial</h3>
-                      <p class="v2-block-desc">Explora cómo el contexto territorial puede generar relevancia para tu
+                      <p class="v2-block-desc" *ngIf="!geoP75Result">Explora cómo el contexto territorial puede generar relevancia para tu
                         creatividad.</p>
+                      <p class="v2-block-desc" *ngIf="geoP75Result">
+                        <strong>{{ geoP75Result.summary.total_geokeys.toLocaleString() }} GeoKeys</strong> ({{ geoP75Result.country_name }}) ·
+                        <strong>{{ geoP75Result.summary.si_oportunidad.toLocaleString() }}</strong> Oportunidad P75 ({{ geoP75Result.summary.si_oportunidad_pct }}%) ·
+                        <strong>{{ geoP75Result.summary.video_master.toLocaleString() }}</strong> Video Máster ({{ geoP75Result.summary.video_master_pct }}%) ·
+                        0 eliminados
+                      </p>
                     </div>
                   </div>
+                  <button *ngIf="geoP75Result?.csv_ad_server_content" type="button"
+                    class="ciw-btn ciw-btn--outline ciw-btn--sm" (click)="downloadGeoAdServerCsv()">
+                    <mat-icon aria-hidden="true">download</mat-icon> Descargar CSV Ad Server (P75)
+                  </button>
                 </div>
 
                 <!-- Big Dark Map Wrapper -->

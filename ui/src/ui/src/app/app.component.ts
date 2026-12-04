@@ -74,6 +74,8 @@ import {
   V2Territory,
   FormatType,
   GenerateVariantsResponse,
+  GeoKeyClassifyResponse,
+  GeoKeyClassifyRowInput,
   YoutubeIdeasResponse,
   OverlayType,
   PreviousRender,
@@ -548,6 +550,37 @@ export class AppComponent {
   aiSummaryJson = '';
   activeGeoView: 'map' | 'ai' | 'micro' = 'map';
   microOpportunitiesJson = '';
+  geoCsvRawRows: GeoKeyClassifyRowInput[] = [];
+  geoP75Result: GeoKeyClassifyResponse | null = null;
+  showAddCountryModal = false;
+  geoCatalogStats: any = null;
+  loadingGeoCatalogStats = false;
+  newGeoCountry = 'Colombia';
+  newGeoRelease = '2026-10-21.0';
+  syncingGeoCountry = false;
+  syncGeoCountryMessage = '';
+  syncGeoCountryError = '';
+  selectedCountries: string[] = [];
+  countryDropdownOpen = false;
+  readonly defaultLatamCountries: Array<{ code: string; name: string }> = [
+    { code: 'MX', name: 'México' },
+    { code: 'CO', name: 'Colombia' },
+    { code: 'CL', name: 'Chile' },
+    { code: 'PE', name: 'Perú' },
+    { code: 'AR', name: 'Argentina' },
+    { code: 'BR', name: 'Brasil' },
+    { code: 'EC', name: 'Ecuador' },
+    { code: 'UY', name: 'Uruguay' },
+    { code: 'PY', name: 'Paraguay' },
+    { code: 'BO', name: 'Bolivia' },
+    { code: 'CR', name: 'Costa Rica' },
+    { code: 'PA', name: 'Panamá' },
+    { code: 'GT', name: 'Guatemala' },
+    { code: 'DO', name: 'República Dominicana' },
+    { code: 'SV', name: 'El Salvador' },
+    { code: 'HN', name: 'Honduras' },
+    { code: 'PR', name: 'Puerto Rico' },
+  ];
   mapInstance: any = null;
   deckOverlay: any = null;
   topClustersData: any[] = [];
@@ -1085,7 +1118,7 @@ export class AppComponent {
   }
 
   get hasGeoData(): boolean {
-    return this.aiSummaryJson.length > 0;
+    return this.geoCsvRawRows.length > 0;
   }
 
   get hasChannelData(): boolean {
@@ -1201,47 +1234,46 @@ export class AppComponent {
           const data = results.data;
           this.geoCsvLineCount = data.length;
 
-          // Agrupar por geokey (Para el Mapa) y por Municipio (Para la IA)
-          const h3Map = new Map<string, { adultos: number, estado: string, municipio: string }>();
-          const aiMap = new Map<string, { estado: string, municipio: string, adultos: number }>();
+          // Ingesta limpia por geokey (sin cálculos viejos de Top 30 ni clústeres de cercanía en el formulario;
+          // la clasificación territorial P75/P50 con Overture Maps corre en el backend SQL en Paso 4).
+          const h3Map = new Map<string, { adultos: number; estado: string; municipio: string; estrato: string }>();
 
           data.forEach((row: any) => {
-            const key = row['geokey'];
+            const key = String(row['geokey'] || row['Geokey'] || '').trim().toLowerCase();
             const adultos = parseInt(row['geokeys_adults'], 10) || 0;
-            const estado = row['geolookup_Estado'] || 'Desconocido';
-            const municipio = row['geolookup_Municipio'] || 'Desconocido';
+            const estado = (row['geolookup_Estado'] || 'Desconocido').trim();
+            const municipio = (row['geolookup_Municipio'] || 'Desconocido').trim();
+            const estrato = String(row['nse_nse'] || row['estrato'] || '').trim();
 
-            // Agrupación H3
-            if (key) {
+            if (key && key !== 'geokey') {
               const existing = h3Map.get(key);
               if (existing) {
                 existing.adultos += adultos;
+                if (!existing.estrato && estrato) existing.estrato = estrato;
               } else {
-                h3Map.set(key, { adultos, estado, municipio });
-              }
-            }
-
-            // Agrupación IA (Estado + Municipio)
-            if (estado !== 'Desconocido' && municipio !== 'Desconocido') {
-              const aiKey = `${estado}-${municipio}`;
-              if (aiMap.has(aiKey)) {
-                aiMap.get(aiKey)!.adultos += adultos;
-              } else {
-                aiMap.set(aiKey, { estado, municipio, adultos });
+                h3Map.set(key, { adultos, estado, municipio, estrato });
               }
             }
           });
 
-          // Obtener bordes para todas las agrupaciones
+          // Preparar filas limpias para el backend P75 y polígonos para el mapa base
           const demoResults: any[] = [];
+          const cleanRows: GeoKeyClassifyRowInput[] = [];
           for (const [key, value] of h3Map.entries()) {
             let boundaries: number[][] = [];
             try {
-              // cellToBoundary devuelve un array de [lat, lng]
               boundaries = h3.cellToBoundary(key);
             } catch (e) {
               console.warn("H3 inválido:", key);
             }
+
+            cleanRows.push({
+              geokey: key,
+              estado: value.estado,
+              municipio: value.municipio,
+              adults: value.adultos,
+              estrato: value.estrato || undefined,
+            });
 
             demoResults.push({
               h3_id: key,
@@ -1252,87 +1284,16 @@ export class AppComponent {
             });
           }
 
-          // Mostrar resultado en la pantalla (todas las agrupaciones como pediste)
+          this.geoCsvRawRows = cleanRows;
+          this.geoP75Result = null;
+          this.aiSummaryJson = '';
+          this.microOpportunitiesJson = '';
+          this.topClustersData = [];
+
           this.geoCsvSummary = JSON.stringify({
-            status: "Procesamiento completado con éxito",
+            status: "GeoKeys cargados y listos para clasificación P75 (Overture Maps SQL)",
             total_filas_leidas: data.length,
             hexagonos_h3_unicos: h3Map.size,
-            muestra_de_datos_agrupados: demoResults // Muestra todas
-          }, null, 2);
-
-          // Generar el paquete para la Inteligencia Artificial (Top 30 Zonas)
-          const aiArray = Array.from(aiMap.values());
-          aiArray.sort((a, b) => b.adultos - a.adultos); // Ordenar de mayor a menor demanda
-          const top30Zonas = aiArray.slice(0, 30); // Quedarnos con el Top 30
-
-          this.aiSummaryJson = JSON.stringify({
-            contexto_estrategico: "Ranking de concentración de audiencia objetivo",
-            top_zonas_demanda: top30Zonas
-          }, null, 2);
-
-          // Generar el paquete para Micro Oportunidades (Agrupación por cercanía)
-          // Nos quedamos con el Top 100 para evitar congelar la aplicación por la complejidad computacional
-          let h3Array = Array.from(h3Map.entries()).map(([id, val]) => ({ id, adultos: val.adultos, estado: val.estado, municipio: val.municipio }));
-          h3Array.sort((a, b) => b.adultos - a.adultos);
-          h3Array = h3Array.slice(0, 100);
-
-          const clusters: any[] = [];
-          for (const hex of h3Array) {
-            let added = false;
-            for (const cluster of clusters) {
-              let distance = Infinity;
-              try {
-                // h3-js v4: gridDistance calcula la distancia en anillos (0 = el mismo, 1 = vecinos, 2 = vecinos de vecinos)
-                distance = h3.gridDistance(hex.id, cluster.center_id);
-              } catch (e) {
-                // Si la función falla (ej. hexágonos en diferentes caras del icosaedro o muy lejanos), la distancia se queda en Infinity
-              }
-              if (distance <= 2) {
-                cluster.adultos_totales += hex.adultos;
-                cluster.hexagons.push(hex.id);
-                added = true;
-                break;
-              }
-            }
-            if (!added) {
-              clusters.push({
-                center_id: hex.id,
-                adultos_totales: hex.adultos,
-                estado: hex.estado,
-                municipio: hex.municipio,
-                hexagons: [hex.id]
-              });
-            }
-          }
-
-          // Ordenar los clusters formados de mayor a menor y extraer el Top 5
-          clusters.sort((a, b) => b.adultos_totales - a.adultos_totales);
-          const top5Clusters = clusters.slice(0, 5).map(cluster => {
-            try {
-              const boundaries = h3.cellToBoundary(cluster.center_id);
-              const [lat, lng] = h3.cellToLatLng(cluster.center_id);
-              return {
-                id_centro: cluster.center_id,
-                audiencia_concentrada: cluster.adultos_totales,
-                estado: cluster.estado,
-                municipio: cluster.municipio,
-                cantidad_poligonos_agrupados: cluster.hexagons.length,
-                coordenada_central: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-                poligono_central: boundaries
-              };
-            } catch (e) {
-              return { id_centro: cluster.center_id, audiencia_concentrada: cluster.adultos_totales, error: "H3 inválido" };
-            }
-          });
-
-          this.topClustersData = top5Clusters.map((tc, i) => ({
-            ...tc,
-            hexagons: clusters[i].hexagons
-          }));
-
-          this.microOpportunitiesJson = JSON.stringify({
-            contexto_estrategico: "Micro Oportunidades - Top 5 clústeres hiper-concentrados (Agrupados por cercanía de hasta 2 anillos)",
-            top_zonas_micro: top5Clusters
           }, null, 2);
 
           // Guardar la data completa para el mapa
@@ -1448,7 +1409,150 @@ export class AppComponent {
 
   startWizard() {
     this.restoreWizardDraft();
+    this.loadGeoCatalogStats();
     this.setWizardStep(1);
+  }
+
+  get availableGeoCountries(): Array<{ code: string; name: string; synced: boolean; totalGeokeys: number }> {
+    const baseList: Array<{ code: string; name: string }> =
+      this.geoCatalogStats?.supported_latam_countries?.length
+        ? this.geoCatalogStats.supported_latam_countries
+        : this.defaultLatamCountries;
+
+    const syncedMap = new Map<string, number>();
+    for (const c of this.geoCatalogStats?.countries || []) {
+      if (c?.country_code) {
+        syncedMap.set(String(c.country_code).toUpperCase(), Number(c.total_geokeys) || 0);
+      }
+    }
+
+    return baseList
+      .map(item => {
+        const code = String(item.code).toUpperCase();
+        const totalGeokeys = syncedMap.get(code) || 0;
+        return {
+          code,
+          name: item.name,
+          synced: syncedMap.has(code) && totalGeokeys > 0,
+          totalGeokeys,
+        };
+      })
+      .sort((a, b) => Number(b.synced) - Number(a.synced) || a.name.localeCompare(b.name));
+  }
+
+  getCountryNameByCode(code: string): string {
+    const upper = String(code || '').toUpperCase();
+    const match = this.availableGeoCountries.find(c => c.code === upper);
+    return match ? match.name : upper;
+  }
+
+  isCountrySelected(code: string): boolean {
+    return this.selectedCountries.includes(String(code).toUpperCase());
+  }
+
+  toggleCountrySelection(code: string) {
+    if (this.loading) return;
+    const upper = String(code).toUpperCase();
+    if (this.selectedCountries.includes(upper)) {
+      this.selectedCountries = this.selectedCountries.filter(c => c !== upper);
+    } else {
+      this.selectedCountries = [...this.selectedCountries, upper];
+    }
+    this.syncCountryStringFromSelection();
+  }
+
+  removeSelectedCountry(code: string, event?: Event) {
+    if (event) event.stopPropagation();
+    if (this.loading) return;
+    const upper = String(code).toUpperCase();
+    this.selectedCountries = this.selectedCountries.filter(c => c !== upper);
+    this.syncCountryStringFromSelection();
+  }
+
+  private syncCountryStringFromSelection() {
+    this.country = this.selectedCountries.map(c => this.getCountryNameByCode(c)).join(', ');
+  }
+
+  private parseCountryStringToCodes(rawCountry: string): string[] {
+    if (!rawCountry) return [];
+    const norm = (s: string) =>
+      s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const tokens = rawCountry.split(/[,;|]+/).map(norm).filter(Boolean);
+    const codes: string[] = [];
+    for (const t of tokens) {
+      const found = this.defaultLatamCountries.find(
+        c => norm(c.code) === t || norm(c.name) === t
+      );
+      if (found && !codes.includes(found.code)) {
+        codes.push(found.code);
+      }
+    }
+    return codes;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClickCloseCountryDropdown(event: MouseEvent) {
+    if (!this.countryDropdownOpen) return;
+    const target = event.target as HTMLElement | null;
+    if (target && !target.closest('.ciw-multiselect')) {
+      this.countryDropdownOpen = false;
+    }
+  }
+
+  openAddCountryModal() {
+    this.showAddCountryModal = true;
+    this.syncGeoCountryMessage = '';
+    this.syncGeoCountryError = '';
+    this.loadGeoCatalogStats();
+  }
+
+  closeAddCountryModal() {
+    if (this.syncingGeoCountry) return;
+    this.showAddCountryModal = false;
+  }
+
+  loadGeoCatalogStats() {
+    this.loadingGeoCatalogStats = true;
+    this.apiCallsService.getGeoCatalogStats().subscribe({
+      next: (stats) => {
+        this.geoCatalogStats = stats;
+        this.loadingGeoCatalogStats = false;
+        this.cdRef.detectChanges();
+      },
+      error: (err) => {
+        this.loadingGeoCatalogStats = false;
+        this.syncGeoCountryError = err?.error?.error || 'No se pudo consultar el catálogo SQL de países.';
+        this.cdRef.detectChanges();
+      },
+    });
+  }
+
+  submitAddGeoCountry() {
+    if (!this.newGeoCountry || this.syncingGeoCountry) return;
+    this.syncingGeoCountry = true;
+    this.syncGeoCountryError = '';
+    this.syncGeoCountryMessage = `Consultando Overture Maps (${this.newGeoRelease}) para ${this.newGeoCountry}... Este proceso puede tardar varios minutos la primera vez.`;
+    this.cdRef.detectChanges();
+
+    this.apiCallsService
+      .syncGeoCatalogCountry({
+        country: this.newGeoCountry,
+        release: this.newGeoRelease?.trim() || '2026-10-21.0',
+      })
+      .subscribe({
+        next: (res) => {
+          this.syncingGeoCountry = false;
+          this.syncGeoCountryMessage = `País sincronizado: ${res.country_name} (${res.country_code}) · ${Number(res.geokeys_synced || 0).toLocaleString()} GeoKeys guardados en ${res.duration_seconds}s (${res.db_engine}).`;
+          this.loadGeoCatalogStats();
+          this.cdRef.detectChanges();
+        },
+        error: (err) => {
+          this.syncingGeoCountry = false;
+          this.syncGeoCountryMessage = '';
+          this.syncGeoCountryError = err?.error?.error || err?.message || 'Error al sincronizar el país con Overture Maps.';
+          this.cdRef.detectChanges();
+        },
+      });
   }
 
   wizardNext() {
@@ -1524,6 +1628,7 @@ export class AppComponent {
   saveWizardDraft() {
     const draft = {
       brandName: this.brandName, campaignName: this.campaignName, country: this.country,
+      selectedCountries: this.selectedCountries,
       advertiserName: this.advertiserName, activationDate: this.activationDate,
       internalReference: this.internalReference, campaignObjective: this.campaignObjective,
       businessObjective: this.businessObjective, targetAudience: this.targetAudience,
@@ -1549,6 +1654,15 @@ export class AppComponent {
       this.brandName = text('brandName');
       this.campaignName = text('campaignName');
       this.country = text('country');
+      if (Array.isArray(draft['selectedCountries'])) {
+        this.selectedCountries = (draft['selectedCountries'] as unknown[])
+          .map(v => String(v).toUpperCase().trim())
+          .filter(Boolean);
+        this.syncCountryStringFromSelection();
+      } else if (this.country) {
+        this.selectedCountries = this.parseCountryStringToCodes(this.country);
+        if (this.selectedCountries.length > 0) this.syncCountryStringFromSelection();
+      }
       this.advertiserName = text('advertiserName');
       this.activationDate = text('activationDate');
       this.internalReference = text('internalReference');
@@ -3776,10 +3890,66 @@ export class AppComponent {
       this.setSelectedSegments();
       this.cdRef.detectChanges();
 
-      // ── PASO 4 (CONDICIONAL — REAL): Geo Intelligence ──────────────────────
+      // ── PASO 4 (REAL — ALGORITMO P75 OVERTURE SQL + VERTEX AI): Geo Intelligence ─
       if (this.hasGeoData) {
         this.advanceStep(4);
         try {
+          // 4.1 Clasificación determinística P75/P50 sobre DB SQL por país (68 columnas Overture, 0 eliminados)
+          const p75Result = await firstValueFrom(
+            this.apiCallsService.classifyGeokeys({
+              country: this.country || 'México',
+              countries: this.selectedCountries.length > 0 ? this.selectedCountries : undefined,
+              campaignName: this.campaignName,
+              brandName: this.brandName,
+              rows: this.geoCsvRawRows,
+            })
+          );
+          this.geoP75Result = p75Result;
+          console.log(
+            `[GeoKey P75] ${p75Result.country_code} | ${p75Result.summary.total_geokeys} GeoKeys -> ${p75Result.summary.si_oportunidad} SÍ / ${p75Result.summary.video_master} Video Máster (0 eliminados)`
+          );
+
+          // Alimentar mini-mapas de tarjetas (initCardMaps) con los hexágonos reales de cada oportunidad P75
+          this.topClustersData = p75Result.opportunities.map(op => ({
+            id_centro: op.hexagons[0] || op.territorio_id,
+            nombre: op.nombre,
+            audiencia_concentrada: op.audiencia_adultos,
+            cantidad_poligonos_agrupados: op.total_geokeys_principal,
+            coordenada_central: op.coordenada_central,
+            hexagons: op.hexagons,
+          }));
+
+          // Construir payloads factuales de Overture + P75 para Vertex AI y YouTube Ideas (modo geokey)
+          this.aiSummaryJson = JSON.stringify({
+            metodologia: 'GeoKey Intelligence — Percentil 75 (P75/P50), 0 pesos arbitrarios, 0 GeoKeys eliminados',
+            pais: p75Result.country_name,
+            country_code: p75Result.country_code,
+            overture_release: p75Result.overture_release,
+            perfil_vertical: p75Result.industry_profile,
+            resumen_clasificacion: p75Result.summary,
+            umbrales_p75_p50: p75Result.thresholds_p75_p50,
+          }, null, 2);
+
+          this.microOpportunitiesJson = JSON.stringify({
+            contexto_estrategico: 'Oportunidades Territoriales Reales validadas por Overture Maps (Places + Land Use) y corte estadístico P75',
+            oportunidades_p75_overture: p75Result.opportunities.map(op => ({
+              territorio_id: op.territorio_id,
+              opportunity_id: op.opportunity_id,
+              nombre: op.nombre,
+              descripcion: op.descripcion,
+              total_geokeys_total: op.total_geokeys_total,
+              total_geokeys_principal: op.total_geokeys_principal,
+              geokeys_prioridad_estrato: op.geokeys_prioridad_estrato,
+              audiencia_adultos: op.audiencia_adultos,
+              coordenada_central: op.coordenada_central,
+              umbral_p75_resumen: op.umbral_p75_resumen,
+              top_municipios: op.top_municipios,
+              top_marcas: op.top_marcas,
+              ejemplos_negocios: op.ejemplos_negocios,
+            })),
+          }, null, 2);
+
+          // 4.2 Enviar contexto real de Overture + P75 a Vertex AI para generar insights y Format Matching
           const contextParcial = JSON.stringify({
             meta: this.compassData!.meta,
             contexto_campania: this.compassData!.contexto_campania,
@@ -4613,12 +4783,29 @@ export class AppComponent {
     this.geoCsvLineCount = 0;
     this.geoCsvFileName = '';
     this.geoCsvBase64 = '';
+    this.geoCsvRawRows = [];
+    this.geoP75Result = null;
     this.aiSummaryJson = '';
     this.microOpportunitiesJson = '';
+    this.topClustersData = [];
     this.h3MapData = null;
     this.enableGeo = false;
     const input = document.getElementById('geo-csv-input') as HTMLInputElement;
     if (input) input.value = '';
+  }
+
+  downloadGeoAdServerCsv() {
+    const csv = this.geoP75Result?.csv_ad_server_content;
+    if (!csv) return;
+    const safeCampaign = (this.campaignName || 'campana').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    const cc = this.geoP75Result?.country_code || 'LATAM';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Clasificacion_GeoKeys_P75_${safeCampaign}_${cc}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   // ── End Geo CSV clustering ─────────────────────────────────────────────────

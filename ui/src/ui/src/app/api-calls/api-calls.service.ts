@@ -8,6 +8,8 @@ import {
   GeneratePreviewsResponse,
   GenerateVariantsResponse,
   GenerationSettings,
+  GeoKeyClassifyPayload,
+  GeoKeyClassifyResponse,
   PreviewSettings,
   PreviousRunsResponse,
   RenderedVariant,
@@ -268,6 +270,21 @@ export class ApiCallsService implements ApiCalls {
   // ─────────────────────────────────────────────────────────────────────────────
   // CREATIVE INTELLIGENCE PIPELINE METHODS
   // ─────────────────────────────────────────────────────────────────────────────
+
+  classifyGeokeys(payload: GeoKeyClassifyPayload): Observable<GeoKeyClassifyResponse> {
+    return this.httpClient.post<GeoKeyClassifyResponse>(
+      `${API_BASE_URL}/ci/geokey-classify`,
+      payload
+    );
+  }
+
+  getGeoCatalogStats(): Observable<any> {
+    return this.httpClient.get<any>(`${API_BASE_URL}/ci/geokey-catalog/stats`);
+  }
+
+  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any> {
+    return this.httpClient.post<any>(`${API_BASE_URL}/ci/geokey-catalog/sync`, payload);
+  }
 
   generateGeoIntelligence(
     ciContextJson: string,

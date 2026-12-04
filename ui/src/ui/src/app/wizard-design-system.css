@@ -218,9 +218,269 @@
   line-height: 1.62;
 }
 
-/* CTA Primario */
+/* CTA Primario + Secundario Landing */
+.ciw-landing-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 .ciw-landing-cta {
   box-shadow: 0 6px 24px rgba(174, 243, 102, 0.42);
+}
+.ciw-landing-secondary-cta {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(0, 0, 80, 0.18);
+  color: #000050;
+}
+.ciw-landing-secondary-cta:hover {
+  border-color: #5967F6;
+  background: #ffffff;
+}
+
+/* Modal Añadir nuevo país Geokey */
+.ciw-geo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 40, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.ciw-geo-modal-card {
+  width: min(560px, 100%);
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 24px 64px rgba(0, 0, 50, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+.ciw-geo-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ciw-geo-modal-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #000050;
+}
+.ciw-geo-modal-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: #4b5563;
+  line-height: 1.45;
+}
+.ciw-geo-modal-section {
+  background: #f8f9fc;
+  border: 1px solid rgba(0, 0, 80, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+}
+.ciw-geo-modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4b5563;
+  margin-bottom: 8px;
+}
+.ciw-geo-modal-muted {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+.ciw-geo-country-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ciw-geo-country-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #000050;
+  font-size: 12.5px;
+}
+.ciw-geo-country-pill small {
+  color: #6b7280;
+}
+.ciw-geo-modal-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 540px) {
+  .ciw-geo-modal-form {
+    grid-template-columns: 1fr;
+  }
+}
+.ciw-geo-modal-status {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ciw-geo-modal-status--ok {
+  background: rgba(174, 243, 102, 0.22);
+  color: #14532d;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+.ciw-geo-modal-status--err {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+.ciw-geo-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Multi-select Mercado / País alineado con DB Geo */
+.ciw-multiselect {
+  position: relative;
+  width: 100%;
+}
+.ciw-multiselect-trigger {
+  width: 100%;
+  min-height: 46px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  padding: 6px 12px;
+  background: #ffffff;
+}
+.ciw-multiselect.is-open .ciw-multiselect-trigger {
+  border-color: #5967F6;
+  box-shadow: 0 0 0 3px rgba(89, 103, 246, 0.14);
+}
+.ciw-multiselect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+.ciw-multiselect-placeholder {
+  color: #9ca3af;
+  font-size: 14px;
+}
+.ciw-country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(89, 103, 246, 0.12);
+  color: #000050;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.ciw-country-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  color: #4b5563;
+  cursor: pointer;
+}
+.ciw-country-chip-x:hover {
+  background: rgba(0, 0, 80, 0.12);
+  color: #000050;
+}
+.ciw-multiselect-chevron {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+.ciw-multiselect-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 270px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 80, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 50, 0.14);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ciw-multiselect-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #000050;
+}
+.ciw-multiselect-option:hover {
+  background: #f3f4f6;
+}
+.ciw-multiselect-option.is-selected {
+  background: rgba(89, 103, 246, 0.08);
+  font-weight: 500;
+}
+.ciw-multiselect-check {
+  display: inline-flex;
+  color: #5967F6;
+}
+.ciw-multiselect-check mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+.ciw-multiselect-name {
+  flex: 1;
+}
+.ciw-multiselect-name small {
+  color: #6b7280;
+}
+.ciw-db-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  white-space: nowrap;
+}
+.ciw-db-badge--ready {
+  background: rgba(174, 243, 102, 0.35);
+  color: #14532d;
+  font-weight: 600;
 }
 
 /* ═════════════════════════════════════════════════════════════════════════

@@ -27,6 +27,10 @@ api-server/.env
 
 # Archivos grandes e innecesarios para el build
 api-server/google-cloud-cli-darwin-arm.tar.gz
+api-server/data/
+sample_data/
+*.duckdb
+*.duckdb.wal
 
 # Carpetas del proyecto original / otros servicios (NO subir al servidor Node)
 ui/dist

@@ -559,6 +559,9 @@ export interface ApiCalls {
     microJson?: string
   ): Observable<string>;
   sendInsightsReport(payload: object): Observable<string>;
+  classifyGeokeys(payload: GeoKeyClassifyPayload): Observable<GeoKeyClassifyResponse>;
+  getGeoCatalogStats(): Observable<any>;
+  syncGeoCatalogCountry(payload: { country: string; release?: string; targetGeokeys?: string[] }): Observable<any>;
   generateGeoIntelligence(
     ciContextJson: string,
     macroJson: string,
@@ -569,4 +572,74 @@ export interface ApiCalls {
     categories: string[]
   ): Observable<string>;
   generatePrioritization(ciContextJson: string): Observable<string>;
+}
+
+export interface GeoKeyClassifyRowInput {
+  geokey: string;
+  estado?: string;
+  municipio?: string;
+  adults?: number;
+  estrato?: string;
+}
+
+export interface GeoKeyClassifyPayload {
+  country: string;
+  countries?: string[];
+  campaignName?: string;
+  brandName?: string;
+  industryProfile?: string;
+  activeAxes?: string[];
+  targetEstratos?: string[];
+  quantile?: number;
+  rows: GeoKeyClassifyRowInput[];
+}
+
+export interface GeoKeyClassifyResponse {
+  country_code: string;
+  country_name: string;
+  industry_profile: string;
+  quantile: number;
+  overture_release: string;
+  summary: {
+    total_geokeys: number;
+    geokeys_eliminados: number;
+    si_oportunidad: number;
+    si_oportunidad_pct: number;
+    video_master: number;
+    video_master_pct: number;
+    prioridad_estrato_en_oportunidad: number;
+    target_estratos: string[];
+    cobertura_db: {
+      encontrados_en_db: number;
+      faltantes_en_db: number;
+      cobertura_pct: number;
+    };
+    desglose_master: {
+      U1_SIN_COBERTURA_API: number;
+      U2_BAJA_DENSIDAD_MUESTRAL: number;
+      U3_ENTORNO_RURAL_AGRICOLA: number;
+      U4_URBANO_COMUN_SIN_PICO_P75: number;
+    };
+    conteo_por_oportunidad: Record<string, { total: number; principal: number }>;
+  };
+  thresholds_p75_p50: Record<string, { p75: number; p50: number }>;
+  opportunities: Array<{
+    territorio_id: string;
+    opportunity_id: string;
+    nombre: string;
+    descripcion: string;
+    total_geokeys_total: number;
+    total_geokeys_principal: number;
+    geokeys_prioridad_estrato: number;
+    audiencia_adultos: number;
+    coordenada_central: string;
+    top_municipios: Array<{ estado: string; municipio: string; geokeys: number; adultos: number }>;
+    top_marcas: string[];
+    ejemplos_negocios: string[];
+    hexagons: string[];
+    umbral_p75_resumen: string;
+  }>;
+  missing_geokeys_sample: string[];
+  csv_ad_server_content?: string;
+  classified_sample: any[];
 }
