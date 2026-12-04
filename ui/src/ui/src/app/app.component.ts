@@ -3247,6 +3247,56 @@ export class AppComponent {
     );
   }
 
+  /** Lista formateada de umbrales determinísticos P75 / P50 calculados por eje Overture. */
+  getP75ThresholdsList(): Array<{ axis: string; p75: number; p50: number }> {
+    const raw = this.geoP75Result?.thresholds_p75_p50;
+    if (!raw || typeof raw !== 'object') return [];
+    const labelMap = new Map<string, string>();
+    for (const ax of this.geoP75Result?.selected_axes || []) {
+      labelMap.set(ax.id, ax.displayName || ax.shortLabel || ax.id);
+    }
+    return Object.entries(raw).map(([key, val]) => ({
+      axis: labelMap.get(key) || key.replace(/_/g, ' '),
+      p75: Number(val?.p75 ?? 0),
+      p50: Number(val?.p50 ?? 0),
+    }));
+  }
+
+  /** Resumen global de Adaptación Creativa (Paso 5) para la Sección 03 (Creative Solutions). */
+  getCreativeAdaptationGlobalSummary(): {
+    total: number;
+    adaptedCount: number;
+    videoMasterCount: number;
+    formatUsage: Record<string, string[]>;
+  } {
+    const ters = this.ciData?.geo_intelligence?.territorios || [];
+    const formatUsage: Record<string, string[]> = {};
+    let adaptedCount = 0;
+    let videoMasterCount = 0;
+
+    for (const ter of ters) {
+      const ca = ter.creative_adaptation;
+      if (!ca) continue;
+      if (ca.opportunity_detected) {
+        adaptedCount++;
+        if (ca.selected_format) {
+          const fmtId = String(ca.selected_format).toLowerCase().replace(/[-\s]+/g, '_');
+          if (!formatUsage[fmtId]) formatUsage[fmtId] = [];
+          formatUsage[fmtId].push(this.getTerritoryName(ter));
+        }
+      } else {
+        videoMasterCount++;
+      }
+    }
+
+    return {
+      total: adaptedCount + videoMasterCount,
+      adaptedCount,
+      videoMasterCount,
+      formatUsage,
+    };
+  }
+
   /** Mapa rápido hexágono H3 -> nombre de oportunidad P75 (si existe). */
   private buildHexOpportunityLookup(): Map<string, string> {
     const lookup = new Map<string, string>();

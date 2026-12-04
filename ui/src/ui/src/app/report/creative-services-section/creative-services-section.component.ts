@@ -28,11 +28,19 @@ export class CreativeServicesSectionComponent {
   @Input() customTitle?: string;
   @Input() customSubtitle?: string;
   @Input() customFormats?: CreativeServiceFormat[];
+  @Input() formatUsage?: Record<string, string[]>;
+  @Input() adaptationSummary?: { total: number; adaptedCount: number; videoMasterCount: number };
   @Output() formatSelected = new EventEmitter<CreativeServiceFormat>();
   @ViewChild('formatTrack') private formatTrack?: ElementRef<HTMLElement>;
 
   selectedFormatId: string | null = null;
   failedPreviewIds = new Set<string>();
+
+  getTerritoriesForFormat(formatId: string): string[] {
+    if (!this.formatUsage) return [];
+    const key = String(formatId || '').toLowerCase().replace(/[-\s]+/g, '_');
+    return this.formatUsage[key] || [];
+  }
 
   get displayedFormats(): CreativeServiceFormat[] {
     return this.customFormats && this.customFormats.length > 0

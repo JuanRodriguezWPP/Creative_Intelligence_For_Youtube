@@ -1994,6 +1994,22 @@ limitations under the License.
                   </div>
                 </div>
 
+                <!-- Proyección de Impacto (Cuadro Verde Neón entre Creative Score y Diagnóstico) -->
+                <div *ngIf="ciData?.evaluacion_creativa?.proyeccion_impacto"
+                  style="background: linear-gradient(135deg, rgba(174, 243, 102, 0.28) 0%, rgba(174, 243, 102, 0.14) 100%); border: 1.5px solid #AEF366; box-shadow: 0 8px 28px rgba(174, 243, 102, 0.22); border-radius: 18px; padding: 20px 24px; margin: 20px 0 24px; display: flex; align-items: flex-start; gap: 16px;">
+                  <div style="width: 44px; height: 44px; border-radius: 12px; background: #AEF366; color: #000050; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(174, 243, 102, 0.45);">
+                    <mat-icon aria-hidden="true">trending_up</mat-icon>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #000050;">
+                      PROYECCIÓN DE IMPACTO
+                    </span>
+                    <p style="margin: 0; font-size: 15px; font-weight: 600; color: #000050; line-height: 1.55;">
+                      {{ ciData?.evaluacion_creativa?.proyeccion_impacto }}
+                    </p>
+                  </div>
+                </div>
+
                 <!-- Creative Interpretation Block (Diagnóstico e Insights Rediseñado) -->
                 <div class="v2-diagnostico-card"
                   *ngIf="ciData?.evaluacion_creativa?.insight_principal || ciData?.evaluacion_creativa?.descripcion || ciData?.evaluacion_creativa?.strengths?.length || ciData?.evaluacion_creativa?.weaknesses?.length">
@@ -2126,19 +2142,47 @@ limitations under the License.
                   </div>
 
                   <div *ngIf="geoP75Result.selected_axes?.length"
-                    style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(89, 103, 246, 0.12);">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(89, 103, 246, 0.12);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                       <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5967F6;">
-                        Ejes Overture seleccionados ({{ geoP75Result.selection_mode === 'ai_video_brief' ? 'IA · Video + Brief' : 'Catálogo' }}):
+                        Ejes Overture seleccionados ({{ geoP75Result.selection_mode === 'ai_video_brief' ? 'IA · Video + Brief' : 'Catálogo' }})
                       </span>
-                      <span *ngFor="let axis of geoP75Result.selected_axes"
-                        style="background: rgba(89, 103, 246, 0.1); color: #000050; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;">
-                        {{ axis.displayName || axis.shortLabel }}
+                      <span style="font-size: 11.5px; color: #64748B;">
+                        Overture Maps <strong>{{ geoP75Result.overture_release }}</strong>
+                        <ng-container *ngIf="geoP75Result.summary.cobertura_db as cob">
+                          · Cobertura DB: <strong>{{ cob.cobertura_pct }}%</strong> ({{ cob.encontrados_en_db.toLocaleString() }}/{{ geoP75Result.summary.total_geokeys.toLocaleString() }})
+                        </ng-container>
                       </span>
                     </div>
+
                     <p *ngIf="geoP75Result.selection_rationale" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.45;">
                       {{ geoP75Result.selection_rationale }}
                     </p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+                      <div *ngFor="let axis of geoP75Result.selected_axes"
+                        style="background: #fff; border: 1px solid rgba(89, 103, 246, 0.16); border-radius: 10px; padding: 10px 12px;">
+                        <div style="font-size: 12.5px; font-weight: 700; color: #000050; margin-bottom: 4px;">
+                          {{ axis.displayName || axis.shortLabel }}
+                        </div>
+                        <div *ngIf="axis.reason" style="font-size: 11.5px; color: #475569; line-height: 1.4;">
+                          {{ axis.reason }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Umbrales determinísticos P75 / P50 calculados -->
+                    <div *ngIf="getP75ThresholdsList() as thresholds"
+                      style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px;">
+                      <span *ngIf="thresholds.length > 0"
+                        style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #64748B;">
+                        Umbrales P75 / P50:
+                      </span>
+                      <span *ngFor="let th of thresholds"
+                        style="background: rgba(0, 0, 80, 0.05); border: 1px solid rgba(0, 0, 80, 0.1); color: #000050; font-size: 11.5px; padding: 3px 9px; border-radius: 999px;">
+                        <strong>{{ th.axis }}</strong>: P75 ≥ {{ th.p75 }} · P50 ≥ {{ th.p50 }}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -2301,7 +2345,9 @@ limitations under the License.
                 [activeEditFieldId]="activeEditFieldId"
                 [customTitle]="sec03Title"
                 [customSubtitle]="sec03Subtitle"
-                [customFormats]="editableCreativeFormats">
+                [customFormats]="editableCreativeFormats"
+                [formatUsage]="getCreativeAdaptationGlobalSummary().formatUsage"
+                [adaptationSummary]="getCreativeAdaptationGlobalSummary()">
               </app-creative-services-section>
 
               <!-- ── 05/05  TESTING FRAMEWORK ────────────────────────────── -->
@@ -2673,6 +2719,25 @@ limitations under the License.
               </div>
             </div>
           </ng-template>
+          <!-- Indicadores cualitativos del territorio (nivel 1–5) -->
+          <div *ngIf="activeTerritory.indicadores_cualitativos?.length"
+            style="margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(89, 103, 246, 0.2); display: flex; flex-direction: column; gap: 12px;">
+            <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">
+              Indicadores cualitativos
+            </div>
+            <div *ngFor="let ind of activeTerritory.indicadores_cualitativos"
+              style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #E2E8F0;">
+                <span>{{ ind.etiqueta }}</span>
+                <strong style="color: #AEF366;">{{ ind.nivel }} / 5</strong>
+              </div>
+              <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                <div [style.width.%]="(ind.nivel / 5) * 100"
+                  style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5967F6 0%, #AEF366 100%);">
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -2750,6 +2815,20 @@ limitations under the License.
                     </div>
                   </div>
 
+                  <!-- Audiencia en adultos y estrato prioritario del territorio -->
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div *ngIf="p75Op.audiencia_adultos > 0"
+                      style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 10px 12px;">
+                      <div style="color: #A5B4FC; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">Audiencia adultos</div>
+                      <div style="color: #fff; font-size: 18px; font-weight: 800; margin-top: 4px;">{{ p75Op.audiencia_adultos.toLocaleString() }}</div>
+                    </div>
+                    <div *ngIf="p75Op.geokeys_prioridad_estrato > 0"
+                      style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 10px 12px;">
+                      <div style="color: #A5B4FC; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">Estrato prioritario</div>
+                      <div style="color: #AEF366; font-size: 18px; font-weight: 800; margin-top: 4px;">{{ p75Op.geokeys_prioridad_estrato.toLocaleString() }}</div>
+                    </div>
+                  </div>
+
                   <div *ngIf="p75Op.umbral_p75_resumen"
                     style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
                     <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Criterio determinístico P75</div>
@@ -2774,6 +2853,15 @@ limitations under the License.
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                       <span *ngFor="let marca of p75Op.top_marcas.slice(0, 6)"
                         style="background: rgba(89, 103, 246, 0.22); color: #E2E8F0; font-size: 11px; padding: 3px 8px; border-radius: 6px;">{{ marca }}</span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="p75Op.ejemplos_negocios?.length"
+                    style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
+                    <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Ejemplos de negocios reales</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                      <span *ngFor="let neg of p75Op.ejemplos_negocios.slice(0, 6)"
+                        style="background: rgba(174, 243, 102, 0.12); border: 1px solid rgba(174, 243, 102, 0.28); color: #E2E8F0; font-size: 11px; padding: 3px 8px; border-radius: 6px;">{{ neg }}</span>
                     </div>
                   </div>
                 </div>
@@ -2989,15 +3077,41 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- Racional, Evidencia y Limitaciones -->
+                <!-- Racional estratégico, Selección de Formato y Limitaciones -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12.5px;">
-                  <div *ngIf="ca.format_rationale || ca.rationale">
-                    <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Por qué esta decisión</div>
-                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.format_rationale || ca.rationale }}</p>
+                  <div *ngIf="ca.rationale">
+                    <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Racional estratégico</div>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.rationale }}</p>
+                  </div>
+                  <div *ngIf="ca.format_rationale && ca.format_rationale !== ca.rationale">
+                    <div style="color: #AEF366; font-weight: 700; margin-bottom: 4px;">Por qué este formato</div>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.format_rationale }}</p>
                   </div>
                   <div *ngIf="ca.limitations">
                     <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Limitaciones / Guardrails</div>
                     <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.limitations }}</p>
+                  </div>
+                </div>
+
+                <!-- Evidencia utilizada (Video + Geo + Brief) -->
+                <div *ngIf="ca.evidence_used && (ca.evidence_used.video_signals?.length || ca.evidence_used.geo_signals?.length || ca.evidence_used.brief_signals?.length)"
+                  style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px;">
+                  <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Evidencia utilizada
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <span *ngFor="let sig of ca.evidence_used.video_signals"
+                      style="background: rgba(174, 243, 102, 0.14); border: 1px solid rgba(174, 243, 102, 0.3); color: #AEF366; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
+                      Video · {{ sig }}
+                    </span>
+                    <span *ngFor="let sig of ca.evidence_used.geo_signals"
+                      style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); color: #C7D2FE; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
+                      Geo · {{ sig }}
+                    </span>
+                    <span *ngFor="let sig of ca.evidence_used.brief_signals"
+                      style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #E2E8F0; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
+                      Brief · {{ sig }}
+                    </span>
                   </div>
                 </div>
               </div>
