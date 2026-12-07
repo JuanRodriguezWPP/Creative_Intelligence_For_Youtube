@@ -836,21 +836,6 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
     "campaign_objective_fit": "Cómo este formato potencia el objetivo de campaña.",
     "abcd_alignment": "Cómo capitaliza fortalezas o resuelve oportunidades de mejora detectadas en la calificación ABCD."
   },
-  "campaign_proposals": [
-    {
-      "proposal_number": 1,
-      "titulo": "Título ejecutivo corto de la propuesta 1",
-      "dimension": "contextualizacion_ocasion_uso",
-      "tipo": "ADAPT",
-      "intervencion": "personalize",
-      "momento_sugerido": "Apertura (0-5s) | Durante el video | Cierre (últimos 5s)",
-      "creative_copy": "Copy sugerido protagonista respetando claims reales del vídeo y brief.",
-      "cta": "Llamado a la acción coherente con el objetivo.",
-      "justificacion": "1 frase clara conectando vídeo + territorios.",
-      "categorias_abarcadas": ["Categoría Overture / P75 1", "Categoría Overture / P75 2"],
-      "territorios_seleccionados": ["T01", "T02"]
-    }
-  ],
   "adaptations": [
     {
       "territorio_id": "T01",
@@ -898,13 +883,12 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
   ]
 }
 
-REGLA DE 5 PROPUESTAS EN "campaign_proposals" Y PROPUESTAS POR TERRITORIO:
-- En el arreglo raíz "campaign_proposals", genera EXACTAMENTE 5 (CINCO) propuestas distintas de adaptación creativa para la campaña (numeradas del 1 al 5), todas ejecutadas bajo el MISMO formato único recomendado ("recommended_format.format_id"), variando el ángulo estratégico (Ocasión de uso, Beneficios del producto, Personalización geográfica, Llamado a la acción, Conexión con el entorno).
-- En cada propuesta de "campaign_proposals" incluye SIEMPRE:
-  - "categorias_abarcadas": lista de las categorías territoriales / ejes de Overture que abarca esa propuesta.
-  - "territorios_seleccionados": lista de los "territorio_id" (ej. ["T01", "T02", ...]) de los territorios seleccionados donde aplica esa propuesta.
-  - "creative_copy" y "cta" claros, concretos y listos para presentar al cliente.
-- Adicionalmente, en "adaptations" (por territorio), cuando opportunity_detected sea true genera de 2 a 3 propuestas en "adaptation_proposals" (o [] si opportunity_detected es false).
+REGLA DE ADAPTACIONES POR CATEGORÍA EN "adaptations":
+- Genera EXACTAMENTE una entrada en "adaptations" por cada categoría/territorio seleccionado en Geo Intelligence (hasta 5 categorías), respetando su mismo "territorio_id" y "territorio_nombre".
+- Cuando opportunity_detected sea true en una categoría:
+  - Usa SIEMPRE el mismo formato único recomendado ("recommended_format.format_id").
+  - Entrega el "creative_copy" y "cta" principal de esa categoría, y genera de 2 a 3 posibles adaptaciones específicas para ESA categoría dentro de "adaptation_proposals".
+- Cuando opportunity_detected sea false: devuelve selected_format: null, creative_copy: null, cta: null y "adaptation_proposals": [].
 
 REGLAS FINALES:
 - Responde estrictamente con el JSON, sin markdown ni texto adicional.

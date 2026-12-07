@@ -1271,89 +1271,36 @@ export class AppComponent {
     return buildTerritoryModalViewModel(this.activeTerritory).adaptations;
   }
 
-  /** Propuestas estructuradas de Adaptación Creativa para el territorio activo en el Modal (Capa 1). */
-  getActiveTerritoryModalProposals(): Array<{
-    titulo: string;
-    dimensionLabel: string;
-    tipo: string;
-    intervencion: string;
+  /** Datos encapsulados de Adaptación Creativa para la categoría activa dentro del Modal (Capa 1). */
+  getActiveCategoryAdaptationCard(): {
+    territoryIndex: number;
+    numberLabel: string;
+    categoryTitle: string;
+    opportunityDetected: boolean;
+    opportunitySummary: string;
     copy: string;
     cta: string;
-    momento: string;
-    justificacion: string;
-    formatName: string;
-    previewUrl: string | null;
-    idealFor: string[];
-  }> {
-    const ter = this.activeTerritory;
-    if (!ter) return [];
-    const ca = ter.creative_adaptation;
-    if (ca && ca.opportunity_detected === false) return [];
+    rationale: string;
+    possibleAdaptations: Array<{
+      numberLabel: string;
+      titulo: string;
+      dimensionLabel: string;
+      tipo: string;
+      copy: string;
+      cta: string;
+      momento: string;
+      justificacion: string;
+    }>;
+    selectedZones: Array<{ label: string; geokeys: number }>;
+    totalGeoKeys: number;
+  } | null {
+    const cards = this.getCategoryAdaptationCards();
+    return cards[this.selectedTerritoryIndex] || null;
+  }
 
-    const fmtId = (
-      ca?.selected_format ||
-      this.getRecommendedCampaignFormat()?.formatId ||
-      ter.adaptaciones?.[0]?.formato ||
-      'canvas'
-    )
-      .toLowerCase()
-      .replace(/[-\s]+/g, '_') as CreativeFormatId;
-    const cat = CREATIVE_FORMATS_CATALOG[fmtId];
-    const formatName = cat?.name || this.getTerritoryFormatLabel(ter) || 'Formato Recomendado';
-    const previewUrl = cat?.defaultPreviewUrl || null;
-    const defaultIdealFor = (Array.isArray(ca?.ideal_para) && ca!.ideal_para!.length > 0)
-      ? ca!.ideal_para!
-      : (cat?.idealFor || []);
-
-    if (ca?.adaptation_proposals && ca.adaptation_proposals.length > 0) {
-      return ca.adaptation_proposals.map((p, idx) => ({
-        titulo: p.titulo || `Propuesta ${idx + 1}`,
-        dimensionLabel: this.formatDimensionLabel(p.dimension),
-        tipo: p.tipo || ca.tipo || 'ADAPT',
-        intervencion: p.intervencion || ca.intervencion || 'personalize',
-        copy: p.creative_copy || ca.creative_copy || '',
-        cta: p.cta || ca.cta || '',
-        momento: p.momento_sugerido || '',
-        justificacion: p.justificacion || ca.rationale || '',
-        formatName,
-        previewUrl,
-        idealFor: defaultIdealFor,
-      }));
-    }
-
-    if (ca && ca.opportunity_detected) {
-      return [
-        {
-          titulo: ca.opportunity_summary || `Adaptación para ${this.getTerritoryName(ter)}`,
-          dimensionLabel: Array.isArray(ca.adaptation_dimensions) && ca.adaptation_dimensions[0]
-            ? this.formatDimensionLabel(ca.adaptation_dimensions[0])
-            : 'Adaptación Territorial',
-          tipo: ca.tipo || 'ADAPT',
-          intervencion: ca.intervencion || 'personalize',
-          copy: ca.creative_copy || '',
-          cta: ca.cta || '',
-          momento: '',
-          justificacion: ca.rationale || ca.format_rationale || '',
-          formatName,
-          previewUrl,
-          idealFor: defaultIdealFor,
-        },
-      ];
-    }
-
-    return this.territoryAdaptations.map(card => ({
-      titulo: card.title,
-      dimensionLabel: card.sourceOpportunityLabel,
-      tipo: card.classification,
-      intervencion: card.intervention || 'personalize',
-      copy: '',
-      cta: '',
-      momento: '',
-      justificacion: card.description,
-      formatName: card.suggestedFormat,
-      previewUrl: card.previewUrl,
-      idealFor: card.idealFor,
-    }));
+  /** Contador de posibles adaptaciones de la categoría activa (para el badge de la pestaña del Modal). */
+  getActiveTerritoryModalProposals(): Array<any> {
+    return this.getActiveCategoryAdaptationCard()?.possibleAdaptations || [];
   }
 
   get filteredTerritoryAdaptations(): TerritoryAdaptationCardViewModel[] {
@@ -2487,6 +2434,86 @@ export class AppComponent {
               { icono: "devices", valor: "72%", titulo: "Consumo multipantalla", subtitulo: "CTV + Móvil simultáneo" }
             ],
             territorios: JSON.parse(JSON.stringify(DEFAULT_MOCK_TERRITORIOS)),
+          },
+          creative_adaptation: {
+            framework_version: "ci-adtv-creative-adaptation-v2",
+            summary: "Se recomienda Canvas como formato único para alinear consideración, relevancia territorial y la oportunidad de atención/branding detectada en ABCD.",
+            recommended_format: {
+              format_id: "canvas",
+              format_name: "Canvas",
+              alignment_rationale: "Canvas enmarca el video máster con señales territoriales claras sin interrumpir la narrativa, alineando el objetivo de negocio, el objetivo de campaña y la mejora de Attention & Direction en ABCD.",
+              business_objective_fit: "Aumenta la consideración de marca conectando el producto con el entorno cotidiano de cada zona.",
+              campaign_objective_fit: "Potencia el alcance efectivo en YouTube y CTV manteniendo el video máster intacto.",
+              abcd_alignment: "Refuerza la retención inicial (Attention) y agrega un llamado a la acción persistente (Direction)."
+            },
+            campaign_proposals: [
+              {
+                proposal_number: 1,
+                titulo: "Conexión con rutina de movilidad diaria",
+                dimension: "contextualizacion_ocasion_uso",
+                tipo: "ADAPT",
+                intervencion: "personalize",
+                momento_sugerido: "Apertura (0-5s)",
+                creative_copy: "Tu día no se detiene: lleva el rendimiento y la frescura a cada recorrido por la ciudad.",
+                cta: "Descúbrelo hoy",
+                justificacion: "Conecta los momentos de tránsito urbano con el beneficio principal visible en el video máster.",
+                categorias_abarcadas: ["Comercio y Tiendas", "Transporte y Movilidad", "Oficinas y Servicios"],
+                territorios_seleccionados: ["T01", "T02"]
+              },
+              {
+                proposal_number: 2,
+                titulo: "Énfasis en conveniencia y rapidez de uso",
+                dimension: "enfasis_en_beneficios",
+                tipo: "ADAPT",
+                intervencion: "personalize",
+                momento_sugerido: "Durante el video",
+                creative_copy: "Práctico, rápido y listo para acompañarte entre reuniones, compras y planes.",
+                cta: "Conoce más",
+                justificacion: "Destaca atributos ya presentes en el brief para zonas de alta densidad laboral y comercial.",
+                categorias_abarcadas: ["Oficinas y Servicios", "Restaurantes y Bebidas"],
+                territorios_seleccionados: ["T01", "T03"]
+              },
+              {
+                proposal_number: 3,
+                titulo: "Presencia local en zonas de alto consumo",
+                dimension: "personalizacion_geografica",
+                tipo: "EXPLORE",
+                intervencion: "amplify",
+                momento_sugerido: "Apertura (0-5s)",
+                creative_copy: "Cerca de tus lugares favoritos en la ciudad: la opción pensada para tu ritmo diario.",
+                cta: "Encuentra tu punto cercano",
+                justificacion: "Aprovecha la alta concentración de comercios y restaurantes en los territorios prioritarios.",
+                categorias_abarcadas: ["Comercio y Tiendas", "Restaurantes y Bebidas", "Deporte y Recreación"],
+                territorios_seleccionados: ["T01", "T02", "T03"]
+              },
+              {
+                proposal_number: 4,
+                titulo: "Cierre con llamado a la acción contundente",
+                dimension: "adaptacion_cta",
+                tipo: "ADAPT",
+                intervencion: "amplify",
+                momento_sugerido: "Cierre (últimos 5s)",
+                creative_copy: "Da el siguiente paso hoy y comprueba la diferencia en tu rutina.",
+                cta: "Explora ahora",
+                justificacion: "Resuelve la oportunidad de mejora en Direction (ABCD) con un cierre accionable.",
+                categorias_abarcadas: ["Comercio y Tiendas", "Transporte y Movilidad"],
+                territorios_seleccionados: ["T01", "T02", "T03"]
+              },
+              {
+                proposal_number: 5,
+                titulo: "Conexión con estilo de vida activo y bienestar",
+                dimension: "contextualizacion_ocasion_uso",
+                tipo: "EXPLORE",
+                intervencion: "personalize",
+                momento_sugerido: "Intermedio",
+                creative_copy: "Para quienes disfrutan moverse, entrenar y aprovechar cada momento del día.",
+                cta: "Súmate hoy",
+                justificacion: "Alinea la narrativa emocional del video con zonas de parques, gimnasios y recreación.",
+                categorias_abarcadas: ["Deporte y Recreación", "Salud y Bienestar"],
+                territorios_seleccionados: ["T02", "T03"]
+              }
+            ],
+            adaptations: []
           },
           testing_framework: {
             testing_framework: [
@@ -3757,116 +3784,144 @@ export class AppComponent {
     return cards;
   }
 
-  /** Retorna las 5 propuestas de Adaptación Creativa para el reporte principal (div izq tarjeta + div der categorías, copy y territorios). */
-  getCampaignFiveProposals(): Array<{
+  /** Tarjetas encapsuladas por cada CATEGORÍA seleccionada (hasta 5): título = categoría, adentro = copy, posibles adaptaciones y territorios/geos seleccionados. */
+  getCategoryAdaptationCards(): Array<{
+    territoryIndex: number;
     numberLabel: string;
-    titulo: string;
-    dimensionLabel: string;
-    tipo: string;
-    momento: string;
-    formatName: string;
-    previewUrl: string | null;
+    categoryTitle: string;
+    opportunityDetected: boolean;
+    opportunitySummary: string;
     copy: string;
     cta: string;
-    justificacion: string;
-    categorias: string[];
-    territorios: Array<{ index: number; id: string; name: string; geokeys: number }>;
-  }> {
-    const ters = this.ciData?.geo_intelligence?.territorios || [];
-    const recFmt = this.getRecommendedCampaignFormat();
-    const fmtId = (recFmt?.formatId || 'canvas').toLowerCase().replace(/[-\s]+/g, '_') as CreativeFormatId;
-    const catEntry = CREATIVE_FORMATS_CATALOG[fmtId];
-    const formatName = recFmt?.formatName || catEntry?.name || 'Formato Recomendado';
-    const previewUrl = catEntry?.defaultPreviewUrl || null;
-
-    // Todos los territorios seleccionados con su cobertura P75
-    const allTerritories = ters.map((ter, idx) => ({
-      index: idx,
-      id: String(ter.territorio_id || `T0${idx + 1}`).toUpperCase(),
-      name: this.getTerritoryName(ter),
-      geokeys: this.getP75OpportunityForTerritory(idx)?.total_geokeys_principal || 0,
-    }));
-
-    // Todas las categorías Overture evaluadas para los territorios seleccionados
-    const allCategories: string[] = (this.geoP75Result?.selected_axes || [])
-      .map(ax => ax.displayName || ax.shortLabel)
-      .filter(Boolean);
-    const fallbackCategories = allCategories.length > 0
-      ? allCategories
-      : allTerritories.map(t => t.name);
-
-    const resolveTerritories = (rawIds: any): Array<{ index: number; id: string; name: string; geokeys: number }> => {
-      if (!Array.isArray(rawIds) || rawIds.length === 0) return allTerritories;
-      const matched: Array<{ index: number; id: string; name: string; geokeys: number }> = [];
-      for (const raw of rawIds) {
-        const needle = String(raw || '').trim().toLowerCase();
-        const found = allTerritories.find(
-          t => t.id.toLowerCase() === needle || t.name.toLowerCase().includes(needle)
-        );
-        if (found && !matched.some(m => m.index === found.index)) {
-          matched.push(found);
-        }
-      }
-      return matched.length > 0 ? matched : allTerritories;
-    };
-
-    const caRoot: any = (this.ciData as any)?.creative_adaptation;
-    const rawProposals: any[] = Array.isArray(caRoot?.campaign_proposals) ? caRoot.campaign_proposals : [];
-
-    if (rawProposals.length > 0) {
-      return rawProposals.slice(0, 5).map((p, idx) => ({
-        numberLabel: String(idx + 1).padStart(2, '0'),
-        titulo: p.titulo || `Propuesta creativa 0${idx + 1}`,
-        dimensionLabel: this.formatDimensionLabel(p.dimension),
-        tipo: p.tipo || 'ADAPT',
-        momento: p.momento_sugerido || '',
-        formatName,
-        previewUrl,
-        copy: p.creative_copy || '',
-        cta: p.cta || '',
-        justificacion: p.justificacion || '',
-        categorias: Array.isArray(p.categorias_abarcadas) && p.categorias_abarcadas.length > 0
-          ? p.categorias_abarcadas
-          : fallbackCategories,
-        territorios: resolveTerritories(p.territorios_seleccionados),
-      }));
-    }
-
-    // Fallback elegante para reportes generados sin campaign_proposals: construir hasta 5 propuestas desde adaptations[]
-    const fallbackList: Array<{
+    rationale: string;
+    possibleAdaptations: Array<{
       numberLabel: string;
       titulo: string;
       dimensionLabel: string;
       tipo: string;
-      momento: string;
-      formatName: string;
-      previewUrl: string | null;
       copy: string;
       cta: string;
+      momento: string;
       justificacion: string;
-      categorias: string[];
-      territorios: Array<{ index: number; id: string; name: string; geokeys: number }>;
-    }> = [];
+    }>;
+    selectedZones: Array<{ label: string; geokeys: number }>;
+    totalGeoKeys: number;
+  }> {
+    const ters = this.ciData?.geo_intelligence?.territorios || [];
+    return ters.slice(0, 5).map((ter, idx) => {
+      const p75Op = this.getP75OpportunityForTerritory(idx);
+      const ca = ter.creative_adaptation;
+      const opportunityDetected = ca ? ca.opportunity_detected !== false : true;
 
-    const cards = this.getReportAdaptationShowcaseCards().filter(c => c.opportunityDetected);
-    cards.slice(0, 5).forEach((card, idx) => {
-      fallbackList.push({
+      // Zonas / territorios (municipios + estados) seleccionados para ESTA categoría
+      let selectedZones: Array<{ label: string; geokeys: number }> = [];
+      if (p75Op?.top_municipios?.length) {
+        selectedZones = p75Op.top_municipios.map(m => ({
+          label: m.estado ? `${m.municipio}, ${m.estado}` : m.municipio,
+          geokeys: m.geokeys,
+        }));
+      } else if (ter.temas_mapa?.length) {
+        selectedZones = ter.temas_mapa.map(z => ({ label: z, geokeys: 0 }));
+      } else {
+        selectedZones = [{ label: this.getTerritoryName(ter), geokeys: 0 }];
+      }
+
+      // Posibles adaptaciones encapsuladas exclusivamente para ESTA categoría
+      let possibleAdaptations: Array<{
+        numberLabel: string;
+        titulo: string;
+        dimensionLabel: string;
+        tipo: string;
+        copy: string;
+        cta: string;
+        momento: string;
+        justificacion: string;
+      }> = [];
+
+      if (opportunityDetected) {
+        if (ca?.adaptation_proposals && ca.adaptation_proposals.length > 0) {
+          possibleAdaptations = ca.adaptation_proposals.map((p, pIdx) => ({
+            numberLabel: String(pIdx + 1).padStart(2, '0'),
+            titulo: p.titulo || `Adaptación 0${pIdx + 1}`,
+            dimensionLabel: this.formatDimensionLabel(p.dimension),
+            tipo: p.tipo || ca.tipo || 'ADAPT',
+            copy: p.creative_copy || '',
+            cta: p.cta || ca.cta || '',
+            momento: p.momento_sugerido || '',
+            justificacion: p.justificacion || '',
+          }));
+        } else if (ter.adaptaciones && ter.adaptaciones.length > 0) {
+          possibleAdaptations = ter.adaptaciones.map((ad, pIdx) => ({
+            numberLabel: String(pIdx + 1).padStart(2, '0'),
+            titulo: ad.titulo || `Adaptación 0${pIdx + 1}`,
+            dimensionLabel: 'Adaptación Territorial',
+            tipo: ad.tipo || 'ADAPT',
+            copy: ad.descripcion || '',
+            cta: ca?.cta || '',
+            momento: '',
+            justificacion: '',
+          }));
+        } else if (ca?.creative_copy) {
+          possibleAdaptations = [
+            {
+              numberLabel: '01',
+              titulo: ca.opportunity_summary || `Adaptación para ${this.getTerritoryName(ter)}`,
+              dimensionLabel: Array.isArray(ca.adaptation_dimensions) && ca.adaptation_dimensions[0]
+                ? this.formatDimensionLabel(ca.adaptation_dimensions[0])
+                : 'Adaptación Territorial',
+              tipo: ca.tipo || 'ADAPT',
+              copy: ca.creative_copy,
+              cta: ca.cta || '',
+              momento: '',
+              justificacion: ca.rationale || '',
+            },
+          ];
+        }
+      }
+
+      const mainCopy =
+        ca?.creative_copy ||
+        possibleAdaptations[0]?.copy ||
+        ter.resumen ||
+        '';
+      const mainCta = ca?.cta || possibleAdaptations[0]?.cta || '';
+
+      return {
+        territoryIndex: idx,
         numberLabel: String(idx + 1).padStart(2, '0'),
-        titulo: card.titulo,
-        dimensionLabel: card.dimensionLabel,
-        tipo: card.tipo || 'ADAPT',
-        momento: card.momento,
-        formatName: card.formatName || formatName,
-        previewUrl,
-        copy: card.copy,
-        cta: card.cta,
-        justificacion: card.justificacion,
-        categorias: fallbackCategories,
-        territorios: allTerritories,
-      });
+        categoryTitle: this.getTerritoryName(ter),
+        opportunityDetected,
+        opportunitySummary: ca?.opportunity_summary || ter.resumen || '',
+        copy: mainCopy,
+        cta: mainCta,
+        rationale: ca?.rationale || '',
+        possibleAdaptations,
+        selectedZones,
+        totalGeoKeys: p75Op?.total_geokeys_principal || 0,
+      };
     });
+  }
 
-    return fallbackList;
+  /** Retorna el objeto completo del formato único recomendado (nombre, descripción, GIF preview e idealFor). */
+  getRecommendedFormatDetails(): {
+    id: string;
+    name: string;
+    description: string;
+    previewUrl: string;
+    idealFor: string[];
+  } {
+    const rec = this.getRecommendedCampaignFormat();
+    const rawId = (rec?.formatId || this.activeTerritory?.creative_adaptation?.selected_format || 'canvas')
+      .toLowerCase()
+      .replace(/[-\s]+/g, '_') as CreativeFormatId;
+    const cat = CREATIVE_FORMATS_CATALOG[rawId] || CREATIVE_FORMATS_CATALOG.canvas;
+    return {
+      id: cat.id,
+      name: rec?.formatName || cat.name,
+      description: cat.description,
+      previewUrl: cat.defaultPreviewUrl,
+      idealFor: cat.idealFor,
+    };
   }
 
   /** Retorna el ÚNICO formato oficial recomendado para toda la campaña (Negocio + Campaña + ABCD). */

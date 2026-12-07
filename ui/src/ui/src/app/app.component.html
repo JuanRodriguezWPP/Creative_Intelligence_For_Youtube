@@ -2349,114 +2349,147 @@ limitations under the License.
                 [recommendedFormat]="getRecommendedCampaignFormat()">
               </app-creative-services-section>
 
-              <!-- ── BLOQUE PROTAGONISTA: 5 PROPUESTAS DE ADAPTACIÓN CREATIVA ── -->
-              <section *ngIf="getCampaignFiveProposals() as fiveProposals"
+              <!-- ── BLOQUE PROTAGONISTA: ADAPTACIÓN CREATIVA POR CATEGORÍA SELECCIONADA ── -->
+              <section *ngIf="getCategoryAdaptationCards() as categoryCards"
                 style="margin-top: 28px; margin-bottom: 44px;">
-                <ng-container *ngIf="fiveProposals.length > 0">
+                <ng-container *ngIf="categoryCards.length > 0">
                   <div style="margin-bottom: 22px;">
                     <div style="color: #5967F6; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">
-                      DIFERENCIAL CREATIVE INTELLIGENCE · {{ fiveProposals.length }} PROPUESTAS ACCIONABLES
+                      DIFERENCIAL CREATIVE INTELLIGENCE · {{ categoryCards.length }} CATEGORÍAS SELECCIONADAS
                     </div>
                     <h3 style="margin: 0; font-size: 26px; font-weight: 800; color: #000050;">
-                      Propuestas de Adaptación Creativa
+                      Adaptaciones Creativas por Categoría
                     </h3>
                     <p style="margin: 6px 0 0; font-size: 14px; color: #475569;">
-                      Cada propuesta combina el formato único recomendado a la izquierda con las categorías abarcadas, el copy sugerido y todos los territorios seleccionados a la derecha.
+                      Cada tarjeta corresponde a una categoría seleccionada según el contexto y encapsula su copy sugerido, posibles adaptaciones y todos los territorios asignados.
                     </p>
                   </div>
 
-                  <div style="display: flex; flex-direction: column; gap: 20px;">
-                    <article *ngFor="let prop of fiveProposals"
-                      style="display: flex; flex-wrap: wrap; gap: 20px; background: #05052F; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 20px; padding: 20px; color: #fff; box-shadow: 0 10px 28px rgba(0, 0, 80, 0.14);">
+                  <!-- 1 DIV IZQUIERDO (Formato Único abarcando todo el alto) + DIV DERECHO (Tarjetas por Categoría) -->
+                  <div *ngIf="getRecommendedFormatDetails() as recFmt"
+                    style="display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: stretch;">
 
-                      <!-- DIV IZQUIERDO: Mismo tamaño que las tarjetas actuales (320px) -->
-                      <div
-                        style="width: 320px; flex-shrink: 0; background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;">
-                        <div *ngIf="prop.previewUrl"
-                          style="position: relative; height: 155px; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06);">
-                          <img [src]="prop.previewUrl" [alt]="'Preview ' + prop.formatName"
-                            style="width: 100%; height: 100%; object-fit: cover; opacity: 0.92;">
-                          <span style="position: absolute; top: 10px; left: 10px; background: #AEF366; color: #000050; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                            Propuesta {{ prop.numberLabel }}
-                          </span>
-                          <span style="position: absolute; bottom: 10px; right: 10px; background: rgba(5, 5, 47, 0.88); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.45); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;">
-                            {{ prop.formatName }}
-                          </span>
-                        </div>
-                        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1;">
-                          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                            <span class="v2-tm-taxonomy" [attr.data-type]="prop.tipo">{{ prop.tipo }}</span>
-                            <span style="background: rgba(89, 103, 246, 0.25); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;">
-                              {{ prop.dimensionLabel }}
-                            </span>
-                          </div>
-                          <h4 style="margin: 0; font-size: 16.5px; font-weight: 800; color: #fff; line-height: 1.35;">
-                            {{ prop.titulo }}
-                          </h4>
-                          <div *ngIf="prop.momento" style="margin-top: auto; font-size: 11.5px; color: #A5B4FC; display: inline-flex; align-items: center; gap: 5px;">
-                            <mat-icon style="font-size: 14px; width: 14px; height: 14px; color: #AEF366;">schedule</mat-icon>
-                            <span>{{ prop.momento }}</span>
-                          </div>
-                        </div>
+                    <!-- DIV IZQUIERDO: Cuadrado único del Formato Recomendado ocupando todo el alto -->
+                    <aside
+                      style="background: #05052F; border: 1.5px solid rgba(174, 243, 102, 0.45); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0, 0, 80, 0.18);">
+                      <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                        <img [src]="recFmt.previewUrl" [alt]="'Formato ' + recFmt.name"
+                          style="width: 100%; height: 100%; object-fit: cover;">
+                        <span style="position: absolute; top: 14px; left: 14px; background: #AEF366; color: #000050; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase;">
+                          Formato único recomendado
+                        </span>
                       </div>
-
-                      <!-- DIV DERECHO: Categorías abarcadas + Copy & CTA + Todos los territorios seleccionados -->
-                      <div style="flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 16px; justify-content: space-between; padding: 4px 6px;">
-
-                        <!-- 1. Lista de categorías que abarcan los territorios seleccionados -->
+                      <div style="padding: 22px; display: flex; flex-direction: column; gap: 14px; flex: 1; color: #fff;">
                         <div>
-                          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #A5B4FC; margin-bottom: 8px;">
-                            Categorías abarcadas
+                          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366; margin-bottom: 4px;">
+                            Aplicado a las categorías adaptadas
                           </div>
-                          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                            <span *ngFor="let cat of prop.categorias"
-                              style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); color: #E2E8F0; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px;">
-                              {{ cat }}
+                          <h4 style="margin: 0; font-size: 24px; font-weight: 800; color: #fff;">{{ recFmt.name }}</h4>
+                        </div>
+                        <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.55;">
+                          {{ recFmt.description }}
+                        </p>
+                        <div style="margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);">
+                          <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 8px;">
+                            Ideal para
+                          </div>
+                          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span *ngFor="let tag of recFmt.idealFor"
+                              style="background: rgba(89, 103, 246, 0.24); border: 1px solid rgba(129, 140, 248, 0.35); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;">
+                              {{ tag }}
                             </span>
                           </div>
                         </div>
-
-                        <!-- 2. Copy sugerido + CTA + Justificación -->
-                        <div style="background: rgba(174, 243, 102, 0.08); border-left: 3.5px solid #AEF366; border-radius: 0 12px 12px 0; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;">
-                          <div>
-                            <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
-                              Copy sugerido
-                            </div>
-                            <div style="font-size: 16px; font-weight: 700; color: #fff; line-height: 1.45;">
-                              “{{ prop.copy }}”
-                            </div>
-                          </div>
-                          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                            <div *ngIf="prop.cta" style="display: inline-flex; align-items: center; gap: 8px;">
-                              <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
-                              <span style="background: #AEF366; color: #000050; font-size: 12.5px; font-weight: 800; padding: 4px 14px; border-radius: 999px;">
-                                {{ prop.cta }}
-                              </span>
-                            </div>
-                            <span *ngIf="prop.justificacion" style="font-size: 12.5px; color: #CBD5E1; line-height: 1.45;">
-                              {{ prop.justificacion }}
-                            </span>
-                          </div>
-                        </div>
-
-                        <!-- 3. Todos los territorios seleccionados -->
-                        <div style="padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);">
-                          <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366; margin-bottom: 8px;">
-                            Territorios seleccionados ({{ prop.territorios.length }})
-                          </div>
-                          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                            <button type="button" *ngFor="let ter of prop.territorios"
-                              (click)="openTerritoryModal(ter.index, 'context')"
-                              style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.3); color: #fff; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                              <span style="color: #AEF366; font-weight: 800;">0{{ ter.index + 1 }}</span>
-                              <span>{{ ter.name }}</span>
-                              <span *ngIf="ter.geokeys > 0" style="color: #A5B4FC; font-size: 11px;">· {{ ter.geokeys.toLocaleString() }} GeoKeys</span>
-                            </button>
-                          </div>
-                        </div>
-
                       </div>
-                    </article>
+                    </aside>
+
+                    <!-- DIV DERECHO: 1 Tarjeta por cada Categoría seleccionada -->
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                      <article *ngFor="let catCard of categoryCards"
+                        [style.border-color]="catCard.opportunityDetected ? 'rgba(174, 243, 102, 0.35)' : 'rgba(129, 140, 248, 0.35)'"
+                        style="background: #05052F; border: 1px solid; border-radius: 18px; padding: 20px 24px; color: #fff; display: flex; flex-direction: column; gap: 14px;">
+
+                        <!-- Título de la tarjeta = Categoría seleccionada -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <span style="background: #AEF366; color: #000050; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
+                              {{ catCard.numberLabel }}
+                            </span>
+                            <h4 style="margin: 0; font-size: 18px; font-weight: 800; color: #fff;">{{ catCard.categoryTitle }}</h4>
+                            <span *ngIf="catCard.totalGeoKeys > 0" style="color: #A5B4FC; font-size: 12px; font-weight: 600;">
+                              · {{ catCard.totalGeoKeys.toLocaleString() }} GeoKeys
+                            </span>
+                          </div>
+                          <button type="button" (click)="openTerritoryModal(catCard.territoryIndex, 'adaptations')"
+                            style="background: rgba(174, 243, 102, 0.14); border: 1px solid rgba(174, 243, 102, 0.38); color: #AEF366; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                            <span>Ver detalle</span>
+                            <mat-icon style="font-size: 14px; width: 14px; height: 14px;">arrow_forward</mat-icon>
+                          </button>
+                        </div>
+
+                        <!-- Caso Video Máster -->
+                        <div *ngIf="!catCard.opportunityDetected"
+                          style="background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.35); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #E2E8F0;">
+                          <strong style="color: #C7D2FE;">Mantener Video Máster:</strong> {{ catCard.rationale || catCard.opportunitySummary }}
+                        </div>
+
+                        <!-- Copy sugerido + CTA para ESTA categoría -->
+                        <div *ngIf="catCard.opportunityDetected && catCard.copy"
+                          style="background: rgba(174, 243, 102, 0.08); border-left: 3.5px solid #AEF366; border-radius: 0 10px 10px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+                          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366;">
+                            Copy sugerido
+                          </div>
+                          <div style="font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.45;">
+                            “{{ catCard.copy }}”
+                          </div>
+                          <div *ngIf="catCard.cta" style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #AEF366; color: #000050; font-size: 11.5px; font-weight: 800; padding: 3px 12px; border-radius: 999px;">
+                              CTA: {{ catCard.cta }}
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Posibles adaptaciones encapsuladas para ESTA categoría -->
+                        <div *ngIf="catCard.opportunityDetected && catCard.possibleAdaptations.length > 0">
+                          <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 8px;">
+                            Posibles adaptaciones ({{ catCard.possibleAdaptations.length }})
+                          </div>
+                          <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div *ngFor="let ad of catCard.possibleAdaptations"
+                              style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.22); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
+                              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong style="font-size: 13px; color: #fff;">{{ ad.numberLabel }} · {{ ad.titulo }}</strong>
+                                <span style="background: rgba(89, 103, 246, 0.24); color: #C7D2FE; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;">
+                                  {{ ad.dimensionLabel }}
+                                </span>
+                              </div>
+                              <div *ngIf="ad.copy && ad.copy !== catCard.copy" style="font-size: 12.5px; color: #CBD5E1;">
+                                “{{ ad.copy }}”
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Territorios / Geos seleccionados para ESTA categoría -->
+                        <div style="padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366;">
+                              Territorios seleccionados:
+                            </span>
+                            <span *ngFor="let zone of catCard.selectedZones.slice(0, 6)"
+                              style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); color: #E2E8F0; border-radius: 8px; padding: 3px 9px; font-size: 11.5px; font-weight: 600;">
+                              {{ zone.label }}<span *ngIf="zone.geokeys > 0" style="color: #AEF366;"> ({{ zone.geokeys }})</span>
+                            </span>
+                          </div>
+                          <button type="button" (click)="openTerritoryModal(catCard.territoryIndex, 'context')"
+                            style="background: transparent; border: none; color: #AEF366; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0;">
+                            <span>Ver mapa y GeoKeys</span>
+                            <mat-icon style="font-size: 14px; width: 14px; height: 14px;">map</mat-icon>
+                          </button>
+                        </div>
+
+                      </article>
+                    </div>
                   </div>
                 </ng-container>
               </section>
@@ -2924,62 +2957,120 @@ limitations under the License.
               </div>
             </div>
 
-            <!-- Grid amplio de 2 a 3 Propuestas Concretas (Copy + CTA + Preview del Formato) -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
-              <article *ngFor="let prop of getActiveTerritoryModalProposals(); let pIdx = index"
-                style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
-                <!-- Preview visual compacto del formato -->
-                <div *ngIf="prop.previewUrl"
-                  style="position: relative; height: 150px; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06);">
-                  <img [src]="prop.previewUrl" [alt]="'Preview ' + prop.formatName"
-                    style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9;">
-                  <span style="position: absolute; top: 12px; left: 12px; background: rgba(5, 5, 47, 0.88); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.45); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
-                    Propuesta 0{{ pIdx + 1 }} · {{ prop.formatName }}
-                  </span>
-                  <span *ngIf="prop.momento"
-                    style="position: absolute; bottom: 10px; right: 12px; background: rgba(5, 5, 47, 0.88); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;">
-                    {{ prop.momento }}
+            <!-- 1 DIV IZQUIERDO (Cuadrado del Formato Único abarcando todo el alto) + DIV DERECHO (Encapsulado solo para ESTA categoría) -->
+            <div *ngIf="getRecommendedFormatDetails() as recFmt"
+              style="display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: stretch;">
+
+              <!-- DIV IZQUIERDO: 1 solo cuadro del Formato Recomendado ocupando todo el alto -->
+              <aside
+                style="background: #0B0D3D; border: 1.5px solid rgba(174, 243, 102, 0.45); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+                <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                  <img [src]="recFmt.previewUrl" [alt]="'Formato ' + recFmt.name"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+                  <span style="position: absolute; top: 12px; left: 12px; background: #AEF366; color: #000050; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">
+                    Formato recomendado
                   </span>
                 </div>
-
-                <!-- Cuerpo limpio de la propuesta -->
-                <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; flex: 1;">
-                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <span class="v2-tm-taxonomy" [attr.data-type]="prop.tipo">{{ prop.tipo }}</span>
-                    <span style="background: rgba(89, 103, 246, 0.22); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
-                      {{ prop.dimensionLabel }}
-                    </span>
-                  </div>
-
-                  <h4 style="margin: 0; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35;">
-                    {{ prop.titulo }}
-                  </h4>
-
-                  <!-- Copy Protagonista -->
-                  <div *ngIf="prop.copy"
-                    style="background: rgba(174, 243, 102, 0.08); border-left: 3px solid #AEF366; border-radius: 0 10px 10px 0; padding: 12px 14px;">
-                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
-                      Copy sugerido
+                <div style="padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
+                      Para {{ getTerritoryName(activeTerritory) }}
                     </div>
-                    <div style="font-size: 15px; font-weight: 600; color: #fff; line-height: 1.45;">
-                      “{{ prop.copy }}”
-                    </div>
+                    <h4 style="margin: 0; font-size: 22px; font-weight: 800; color: #fff;">{{ recFmt.name }}</h4>
                   </div>
-
-                  <!-- CTA Destacado -->
-                  <div *ngIf="prop.cta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
-                    <span style="background: #AEF366; color: #000050; font-size: 12.5px; font-weight: 800; padding: 5px 14px; border-radius: 999px;">
-                      {{ prop.cta }}
-                    </span>
-                  </div>
-
-                  <!-- Justificación -->
-                  <p *ngIf="prop.justificacion" style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.55;">
-                    {{ prop.justificacion }}
+                  <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.55;">
+                    {{ recFmt.description }}
                   </p>
+                  <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
+                    <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 8px;">
+                      Ideal para
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                      <span *ngFor="let tag of recFmt.idealFor"
+                        style="background: rgba(89, 103, 246, 0.24); border: 1px solid rgba(129, 140, 248, 0.35); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;">
+                        {{ tag }}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </article>
+              </aside>
+
+              <!-- DIV DERECHO: Copy + Posibles Adaptaciones + Territorios/Geos seleccionados SOLO para ESTA categoría -->
+              <div *ngIf="getActiveCategoryAdaptationCard() as catCard"
+                style="display: flex; flex-direction: column; gap: 16px;">
+
+                <!-- 1. Copy principal sugerido + CTA -->
+                <div *ngIf="catCard.copy"
+                  style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.35); border-left: 4px solid #AEF366; border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px;">
+                  <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
+                    Copy sugerido para {{ catCard.categoryTitle }}
+                  </div>
+                  <div style="font-size: 17px; font-weight: 700; color: #fff; line-height: 1.5;">
+                    “{{ catCard.copy }}”
+                  </div>
+                  <div *ngIf="catCard.cta" style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
+                    <span style="background: #AEF366; color: #000050; font-size: 12.5px; font-weight: 800; padding: 4px 14px; border-radius: 999px;">
+                      {{ catCard.cta }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 2. Posibles adaptaciones para ESTA categoría -->
+                <div style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
+                  <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #A5B4FC;">
+                    Posibles adaptaciones para esta categoría ({{ catCard.possibleAdaptations.length }})
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div *ngFor="let ad of catCard.possibleAdaptations"
+                      style="background: #070838; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <span style="background: rgba(174, 243, 102, 0.16); color: #AEF366; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
+                            {{ ad.numberLabel }}
+                          </span>
+                          <strong style="font-size: 14.5px; color: #fff;">{{ ad.titulo }}</strong>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                          <span style="background: rgba(89, 103, 246, 0.24); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">
+                            {{ ad.dimensionLabel }}
+                          </span>
+                          <span *ngIf="ad.momento" style="background: rgba(255,255,255,0.08); color: #CBD5E1; font-size: 11px; padding: 2px 9px; border-radius: 999px;">
+                            {{ ad.momento }}
+                          </span>
+                        </div>
+                      </div>
+                      <div *ngIf="ad.copy" style="font-size: 13.5px; color: #E2E8F0; line-height: 1.5;">
+                        “{{ ad.copy }}”
+                      </div>
+                      <div *ngIf="ad.justificacion" style="font-size: 12px; color: #A5B4FC; line-height: 1.45;">
+                        {{ ad.justificacion }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Todos los territorios / zonas seleccionadas para ESTA categoría -->
+                <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
+                      Territorios y zonas seleccionadas ({{ catCard.totalGeoKeys > 0 ? catCard.totalGeoKeys.toLocaleString() + ' GeoKeys' : catCard.selectedZones.length }})
+                    </div>
+                    <button type="button" (click)="setActiveTerritoryTab('context')"
+                      style="background: rgba(174, 243, 102, 0.16); border: 1px solid rgba(174, 243, 102, 0.4); color: #AEF366; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                      <mat-icon style="font-size: 14px; width: 14px; height: 14px;">map</mat-icon>
+                      <span>Ver en mapa y listado de GeoKeys</span>
+                    </button>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <span *ngFor="let zone of catCard.selectedZones"
+                      style="background: #070838; border: 1px solid rgba(89, 103, 246, 0.35); color: #fff; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 600;">
+                      {{ zone.label }}<span *ngIf="zone.geokeys > 0" style="color: #AEF366; font-weight: 700;"> · {{ zone.geokeys.toLocaleString() }} GeoKeys</span>
+                    </span>
+                  </div>
+                </div>
+
+              </div>
             </div>
 
             <p class="v2-tm-empty" *ngIf="!getActiveTerritoryModalProposals().length">
