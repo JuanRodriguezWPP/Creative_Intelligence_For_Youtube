@@ -3757,6 +3757,118 @@ export class AppComponent {
     return cards;
   }
 
+  /** Retorna las 5 propuestas de Adaptación Creativa para el reporte principal (div izq tarjeta + div der categorías, copy y territorios). */
+  getCampaignFiveProposals(): Array<{
+    numberLabel: string;
+    titulo: string;
+    dimensionLabel: string;
+    tipo: string;
+    momento: string;
+    formatName: string;
+    previewUrl: string | null;
+    copy: string;
+    cta: string;
+    justificacion: string;
+    categorias: string[];
+    territorios: Array<{ index: number; id: string; name: string; geokeys: number }>;
+  }> {
+    const ters = this.ciData?.geo_intelligence?.territorios || [];
+    const recFmt = this.getRecommendedCampaignFormat();
+    const fmtId = (recFmt?.formatId || 'canvas').toLowerCase().replace(/[-\s]+/g, '_') as CreativeFormatId;
+    const catEntry = CREATIVE_FORMATS_CATALOG[fmtId];
+    const formatName = recFmt?.formatName || catEntry?.name || 'Formato Recomendado';
+    const previewUrl = catEntry?.defaultPreviewUrl || null;
+
+    // Todos los territorios seleccionados con su cobertura P75
+    const allTerritories = ters.map((ter, idx) => ({
+      index: idx,
+      id: String(ter.territorio_id || `T0${idx + 1}`).toUpperCase(),
+      name: this.getTerritoryName(ter),
+      geokeys: this.getP75OpportunityForTerritory(idx)?.total_geokeys_principal || 0,
+    }));
+
+    // Todas las categorías Overture evaluadas para los territorios seleccionados
+    const allCategories: string[] = (this.geoP75Result?.selected_axes || [])
+      .map(ax => ax.displayName || ax.shortLabel)
+      .filter(Boolean);
+    const fallbackCategories = allCategories.length > 0
+      ? allCategories
+      : allTerritories.map(t => t.name);
+
+    const resolveTerritories = (rawIds: any): Array<{ index: number; id: string; name: string; geokeys: number }> => {
+      if (!Array.isArray(rawIds) || rawIds.length === 0) return allTerritories;
+      const matched: Array<{ index: number; id: string; name: string; geokeys: number }> = [];
+      for (const raw of rawIds) {
+        const needle = String(raw || '').trim().toLowerCase();
+        const found = allTerritories.find(
+          t => t.id.toLowerCase() === needle || t.name.toLowerCase().includes(needle)
+        );
+        if (found && !matched.some(m => m.index === found.index)) {
+          matched.push(found);
+        }
+      }
+      return matched.length > 0 ? matched : allTerritories;
+    };
+
+    const caRoot: any = (this.ciData as any)?.creative_adaptation;
+    const rawProposals: any[] = Array.isArray(caRoot?.campaign_proposals) ? caRoot.campaign_proposals : [];
+
+    if (rawProposals.length > 0) {
+      return rawProposals.slice(0, 5).map((p, idx) => ({
+        numberLabel: String(idx + 1).padStart(2, '0'),
+        titulo: p.titulo || `Propuesta creativa 0${idx + 1}`,
+        dimensionLabel: this.formatDimensionLabel(p.dimension),
+        tipo: p.tipo || 'ADAPT',
+        momento: p.momento_sugerido || '',
+        formatName,
+        previewUrl,
+        copy: p.creative_copy || '',
+        cta: p.cta || '',
+        justificacion: p.justificacion || '',
+        categorias: Array.isArray(p.categorias_abarcadas) && p.categorias_abarcadas.length > 0
+          ? p.categorias_abarcadas
+          : fallbackCategories,
+        territorios: resolveTerritories(p.territorios_seleccionados),
+      }));
+    }
+
+    // Fallback elegante para reportes generados sin campaign_proposals: construir hasta 5 propuestas desde adaptations[]
+    const fallbackList: Array<{
+      numberLabel: string;
+      titulo: string;
+      dimensionLabel: string;
+      tipo: string;
+      momento: string;
+      formatName: string;
+      previewUrl: string | null;
+      copy: string;
+      cta: string;
+      justificacion: string;
+      categorias: string[];
+      territorios: Array<{ index: number; id: string; name: string; geokeys: number }>;
+    }> = [];
+
+    const cards = this.getReportAdaptationShowcaseCards().filter(c => c.opportunityDetected);
+    cards.slice(0, 5).forEach((card, idx) => {
+      fallbackList.push({
+        numberLabel: String(idx + 1).padStart(2, '0'),
+        titulo: card.titulo,
+        dimensionLabel: card.dimensionLabel,
+        tipo: card.tipo || 'ADAPT',
+        momento: card.momento,
+        formatName: card.formatName || formatName,
+        previewUrl,
+        copy: card.copy,
+        cta: card.cta,
+        justificacion: card.justificacion,
+        categorias: fallbackCategories,
+        territorios: allTerritories,
+      });
+    });
+
+    return fallbackList;
+  }
+
   /** Retorna el ÚNICO formato oficial recomendado para toda la campaña (Negocio + Campaña + ABCD). */
   getRecommendedCampaignFormat(): {
     formatId: string;
