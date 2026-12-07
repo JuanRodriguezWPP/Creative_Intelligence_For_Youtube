@@ -673,7 +673,6 @@ export class AppComponent {
   private readonly reportSectionIds = [
     'report-creative-overview',
     'report-territorial-context',
-    'report-creative-services',
     'report-testing-framework',
   ];
 
@@ -1077,10 +1076,11 @@ export class AppComponent {
       ciData: this.ciData,
       geoP75Result: this.geoP75Result,
       h3MapData: this.h3MapData || [],
-      avSegments: (this.avSegments || []).slice(0, 12).map(s => ({
+      avSegments: (this.avSegments || []).slice(0, 20).map((s: any) => ({
         av_segment_id: s.av_segment_id,
         start_s: s.start_s,
         end_s: s.end_s,
+        description: s.description || '',
         segment_screenshot_uri: s.segment_screenshot_uri,
       })),
       metaFields: {
@@ -3566,16 +3566,36 @@ export class AppComponent {
     return top[idx] || null;
   }
 
-  /** Subtítulo de la tarjeta: cobertura P75 real o clasificación histórica. */
+  /** Subtítulo de la tarjeta: cobertura real de GeoKeys asignadas. */
   getTerritorySubtitle(territory: V2Territory, idx?: number): string {
     if (idx !== undefined) {
       const p75Op = this.getP75OpportunityForTerritory(idx);
       if (p75Op) {
         const topCity = p75Op.top_municipios?.[0]?.municipio;
-        return `${p75Op.total_geokeys_principal.toLocaleString()} GeoKeys P75${topCity ? ' · ' + topCity : ''}`;
+        return `${p75Op.total_geokeys_principal.toLocaleString()} GeoKeys asignadas${topCity ? ' · ' + topCity : ''}`;
       }
     }
     return territory.demografia?.clasificacion || '';
+  }
+
+  /** Desglose exacto de zonas que siempre cuadra al 100% con el total de GeoKeys asignadas (Top 5 + Otros municipios = Total). */
+  getTerritoryZonesBreakdown(idx: number): {
+    topZones: Array<{ label: string; municipio: string; estado: string; geokeys: number }>;
+    remainingGeoKeys: number;
+    totalGeoKeys: number;
+  } {
+    const p75Op = this.getP75OpportunityForTerritory(idx);
+    if (!p75Op) return { topZones: [], remainingGeoKeys: 0, totalGeoKeys: 0 };
+    const totalGeoKeys = Number(p75Op.total_geokeys_principal || 0);
+    const topZones = (p75Op.top_municipios || []).slice(0, 5).map(m => ({
+      label: m.estado ? `${m.municipio}, ${m.estado}` : m.municipio,
+      municipio: m.municipio,
+      estado: m.estado || '',
+      geokeys: Number(m.geokeys || 0),
+    }));
+    const topSum = topZones.reduce((acc, z) => acc + z.geokeys, 0);
+    const remainingGeoKeys = Math.max(0, totalGeoKeys - topSum);
+    return { topZones, remainingGeoKeys, totalGeoKeys };
   }
 
   /** Etiqueta de formato oficial (Paso 5: Adaptación Creativa) o "Video Máster". */
@@ -4189,7 +4209,7 @@ export class AppComponent {
               const oppName = hexOppLookup.get(info.object.h3_id);
               const badgeHtml = hasP75
                 ? (oppName
-                    ? `<div style="margin-bottom: 4px; font-weight: 600; color: #AEF366;">Oportunidad P75 · ${oppName}</div>`
+                    ? `<div style="margin-bottom: 4px; font-weight: 600; color: #AEF366;">Zona con Adaptación · ${oppName}</div>`
                     : `<div style="margin-bottom: 4px; font-weight: 600; color: #A5B4FC;">Video Máster (Control)</div>`)
                 : `<div style="margin-bottom: 4px; font-weight: 500; color: #aef366;">Detalle de Zona</div>`;
               tooltip.style.display = 'block';
@@ -5041,11 +5061,21 @@ export class AppComponent {
           }
           this.geoP75PayloadJson = JSON.stringify(geoP75SummaryPayload, null, 2);
 
-          // 4.2 Enviar contexto real de Overture + P75 a Vertex AI para generar insights y Format Matching
+          // 4.2 Enviar contexto real + descripciones exactas de cada escena del video a Vertex AI
+          const escenasDelVideo = (this.avSegments || []).map((seg: any) => ({
+            segment_id: String(seg.av_segment_id ?? ''),
+            start_s: Number(seg.start_s ?? 0),
+            end_s: Number(seg.end_s ?? 0),
+            descripcion_visual: String(seg.description || '').trim(),
+            dialogo: Array.isArray(seg.transcript)
+              ? seg.transcript.join(' ').trim()
+              : String(seg.transcript || '').trim(),
+          }));
           const contextParcial = JSON.stringify({
             meta: this.compassData!.meta,
             contexto_campania: this.compassData!.contexto_campania,
             evaluacion_creativa: this.compassData!.evaluacion_creativa,
+            escenas_del_video: escenasDelVideo,
           });
           let geoData: any = null;
           let attempts = 0;
@@ -5193,21 +5223,21 @@ export class AppComponent {
               .map((op, i) => ({
                 territorio_id: `T0${i + 1}`,
                 nombre: op.nombre,
-                resumen: `${op.descripcion} (${op.total_geokeys_principal.toLocaleString()} GeoKeys principales · ${op.umbral_p75_resumen}).`,
+                resumen: `${op.descripcion} (${op.total_geokeys_principal.toLocaleString()} GeoKeys asignadas en zonas de alta afinidad comercial).`,
                 caracteristicas_clave: [
-                  { icono: 'location_city', titulo: 'Cobertura P75', descripcion: `${op.total_geokeys_total.toLocaleString()} GeoKeys totales (${op.total_geokeys_principal.toLocaleString()} principales)` },
-                  { icono: 'storefront', titulo: 'Marcas en calle', descripcion: op.top_marcas.slice(0, 4).join(', ') || 'Evidencia Overture Maps' },
+                  { icono: 'location_city', titulo: 'Cobertura territorial', descripcion: `${op.total_geokeys_principal.toLocaleString()} GeoKeys asignadas a esta categoría` },
+                  { icono: 'storefront', titulo: 'Marcas en calle', descripcion: op.top_marcas.slice(0, 4).join(', ') || 'Presencia comercial verificada' },
                 ],
-                indicadores_cualitativos: [{ etiqueta: 'Concentración territorial P75', nivel: 4 }],
+                indicadores_cualitativos: [{ etiqueta: 'Afinidad territorial', nivel: 4 }],
                 temas_mapa: op.top_municipios.slice(0, 3).map(m => m.municipio),
                 oportunidades: [],
                 adaptaciones: [],
               }));
             this.compassData.geo_intelligence = {
-              resumen_ejecutivo: `Clasificación territorial P75 completada sobre ${p75.summary.total_geokeys.toLocaleString()} GeoKeys en ${p75.country_name} (${p75.summary.si_oportunidad.toLocaleString()} con oportunidad contextual y ${p75.summary.video_master.toLocaleString()} en Video Máster, 0 eliminados).`,
+              resumen_ejecutivo: `Clasificación territorial completada sobre ${p75.summary.total_geokeys.toLocaleString()} GeoKeys en ${p75.country_name} (${p75.summary.si_oportunidad.toLocaleString()} con adaptación contextual y ${p75.summary.video_master.toLocaleString()} en Video Máster, sin excluir audiencias).`,
               datos_clave: [
-                { icono: 'public', valor: `${p75.summary.si_oportunidad_pct}%`, titulo: 'Oportunidad P75', subtitulo: `${p75.summary.si_oportunidad.toLocaleString()} GeoKeys` },
-                { icono: 'movie', valor: `${p75.summary.video_master_pct}%`, titulo: 'Video Máster', subtitulo: `${p75.summary.video_master.toLocaleString()} GeoKeys (0 eliminados)` },
+                { icono: 'public', valor: `${p75.summary.si_oportunidad_pct}%`, titulo: 'Zonas con Adaptación', subtitulo: `${p75.summary.si_oportunidad.toLocaleString()} GeoKeys` },
+                { icono: 'movie', valor: `${p75.summary.video_master_pct}%`, titulo: 'Video Máster', subtitulo: `${p75.summary.video_master.toLocaleString()} GeoKeys (grupo control)` },
               ],
               territorios: fallbackTerrs,
             };
@@ -5505,19 +5535,74 @@ export class AppComponent {
     return String(insightData || 'N/A');
   }
 
-  getScreenshotForTimestamp(timestamp_s: number): string {
+  getScreenshotForTimestamp(timestamp_s: number, evidenceObj?: any): string {
     if (!this.avSegments || this.avSegments.length === 0) {
       return 'assets/formats/original_creative.png';
     }
-    
+
+    // 1. Coincidencia exacta por segment_id elegido por la IA según descripción visual
+    const segId = evidenceObj?.segment_id ?? evidenceObj?.av_segment_id;
+    if (segId !== undefined && segId !== null && String(segId).trim() !== '') {
+      const byId = this.avSegments.find(
+        seg => String(seg.av_segment_id).replace(/\.0$/, '') === String(segId).replace(/\.0$/, '')
+      );
+      if (byId?.segment_screenshot_uri) {
+        return byId.segment_screenshot_uri;
+      }
+    }
+
+    // 2. Coincidencia por rango exacto de timestamp [start_s, end_s]
     let targetSegment = this.avSegments.find(seg => timestamp_s >= seg.start_s && timestamp_s <= seg.end_s);
-    
+
+    // 3. Validación semántica por descripción visual (si la descripción de la evidencia coincide mucho mejor con otra escena)
+    const evText = [
+      evidenceObj?.descripcion || '',
+      ...(Array.isArray(evidenceObj?.tags) ? evidenceObj.tags : []),
+    ]
+      .join(' ')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    if (evText.trim().length > 6) {
+      const stopWords = new Set(['para', 'como', 'este', 'esta', 'con', 'del', 'las', 'los', 'una', 'unos', 'unas', 'que', 'por', 'video', 'escena', 'muestra', 'segundo']);
+      const tokens = evText
+        .split(/[^a-z0-9]+/)
+        .filter(w => w.length >= 4 && !stopWords.has(w));
+
+      if (tokens.length > 0) {
+        const scoreSeg = (seg: any) => {
+          const desc = `${seg.description || ''} ${Array.isArray(seg.transcript) ? seg.transcript.join(' ') : (seg.transcript || '')}`
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+          if (!desc.trim()) return 0;
+          return tokens.reduce((acc, tk) => acc + (desc.includes(tk) ? 1 : 0), 0);
+        };
+
+        const currentScore = targetSegment ? scoreSeg(targetSegment) : 0;
+        let bestSeg = targetSegment;
+        let bestScore = currentScore;
+        for (const seg of this.avSegments) {
+          const sc = scoreSeg(seg);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestSeg = seg;
+          }
+        }
+        // Solo cambiar si el segmento por timestamp tuvo 0 coincidencias y otro tuvo >= 2 coincidencias claras
+        if (bestSeg && currentScore === 0 && bestScore >= 2) {
+          targetSegment = bestSeg;
+        }
+      }
+    }
+
     if (!targetSegment) {
       targetSegment = this.avSegments.reduce((prev, curr) => {
-        return (Math.abs(curr.start_s - timestamp_s) < Math.abs(prev.start_s - timestamp_s)) ? curr : prev;
+        return Math.abs(curr.start_s - timestamp_s) < Math.abs(prev.start_s - timestamp_s) ? curr : prev;
       });
     }
-    
+
     return targetSegment.segment_screenshot_uri || 'assets/formats/original_creative.png';
   }
 

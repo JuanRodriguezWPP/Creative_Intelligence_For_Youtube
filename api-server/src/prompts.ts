@@ -694,14 +694,15 @@ Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
 
 ### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL FACTUAL)
 - COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA entrada que recibas en "opportunities" dentro de la clasificación P75, respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
-- ANCLAJE FACTUAL EN OVERTURE MAPS: Cada territorio DEBE apoyarse explícitamente en la evidencia real recibida: municipios líderes ("top_municipios"), marcas y cadenas presentes en calle ("top_marcas"), establecimientos reales ("ejemplos_negocios"), conteo de GeoKeys/audiencia y umbral estadístico ("umbral_p75_resumen"). NO inventes datos externos no provistos.
-- RESPETO A LA METODOLOGÍA P75: La clasificación usa únicamente Percentil 75 (P75/P50) sin pesos arbitrarios y conserva el 100% de la pauta (0 GeoKeys eliminados; las zonas sin pico P75 corren con Video Máster original).
+- ANCLAJE FACTUAL EN EVIDENCIA REAL DE CALLE: Cada territorio DEBE apoyarse explícitamente en la evidencia real recibida: municipios líderes ("top_municipios"), marcas y cadenas presentes en calle ("top_marcas"), establecimientos reales ("ejemplos_negocios") y cobertura de GeoKeys/audiencia. NO inventes datos externos no provistos.
+- PROHIBICIÓN ABSOLUTA DE JERGA ESTADÍSTICA O TÉCNICA EN EL TEXTO FINAL: NUNCA escribas en "resumen_ejecutivo", "resumen", "datos_clave", "caracteristicas_clave", "indicadores_cualitativos" ni "oportunidades" términos internos como "P75", "P50", "percentil", "share del X%", "densidad de X/km²", "umbral", "U1–U4", "Overture Maps" ni "BigQuery". Todo el texto debe redactarse en lenguaje ejecutivo de negocio enfocado al **POR QUÉ estratégico de esta selección** (qué entorno comercial/urbano real caracteriza estas zonas y por qué conecta naturalmente con el producto, el video máster y el objetivo de campaña).
+- COBERTURA COMPLETA: El 100% de la pauta se mantiene activa (0 GeoKeys eliminados; las zonas sin oportunidad contextual corren con el Video Máster original).
 - CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial real de Overture + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
 - PROHIBIDO INFERIR COMPORTAMIENTO: NO asumas psicografías individuales (ej. "la audiencia busca...", "los consumidores necesitan..."). Describe dinámicas y contexto territorial comprobable, no inventes sentimientos o preferencias.
 - CERO ESTEREOTIPOS: Evita asociaciones automáticas (ej. ciudad=estrés, familias=seguridad). Úsalas solo si están sustentadas explícitamente en los datos provistos.
-- EVIDENCIA CREATIVA Y RIGUROSIDAD: Si usas un timestamp, la oportunidad debe corresponder exactamente con lo que ocurre ahí. NO atribuyas elementos que no estén explícitos en los inputs del video.
+- SELECCIÓN EXACTA DE ESCENA Y MINIATURA ("evidencia.segment_id" y "evidencia.timestamp_s"): En "escenas_del_video" recibes las descripciones visuales reales de cada segmento del video con su "segment_id", "start_s", "end_s" y "descripcion_visual". Para cada oportunidad de cada categoría, LEE cuidadosamente todas las "descripcion_visual" y elige EXACTAMENTE el segmento cuya imagen visual represente mejor esa categoría u oportunidad (no uses segundos inventados ni repitas el mismo segundo en todas las categorías si hay escenas más representativas). Devuelve obligatoriamente el "segment_id" exacto de esa escena y un "timestamp_s" real dentro de su rango [start_s, end_s], y asegúrate de que "evidencia.descripcion" coincida con lo que realmente ocurre en esa escena.
 - CONTEXTO DE CAMPAÑA VS TERRITORIO: La audiencia de la campaña da contexto, pero NO se debe reciclar como un "hallazgo territorial" (Ej. No digas que un territorio "tiene entre 30-50 años" si solo es el target general).
-- TRAZABILIDAD DE DATOS CLAVE: En "datos_clave" incluye 3 a 4 indicadores 100% trazables al resumen P75 recibido (ej. "% de GeoKeys con Oportunidad P75", "GeoKeys en Video Máster (0% pérdida)", "GeoKeys prioridad por estrato" o "Cobertura Overture Maps"). Si no hay fuente en los inputs, no lo inventes.
+- TRAZABILIDAD DE DATOS CLAVE: En "datos_clave" incluye 3 a 4 indicadores 100% trazables a los datos recibidos (ej. "% de zonas con adaptación creativa", "Zonas en Video Máster (0% pérdida)", "Cobertura total activa"), redactados en lenguaje ejecutivo sin mencionar "P75", "P50" ni nombres de bases de datos. Si no hay fuente en los inputs, no lo inventes.
 - NO SELECCIONES FORMATO NI REDACTES COPY AQUÍ: Esta etapa únicamente caracteriza territorios y detecta señales/oportunidades territoriales. Deja "adaptaciones" como arreglo vacío [] (se completará en la etapa siguiente: Creative Adaptation).
 - REGLA FINAL: Antes de responder, verifica: ¿Puedo señalar el dato territorial exacto de Overture? ¿Puedo señalar la evidencia creativa exacta? ¿Estoy inventando comportamiento humano? Si elimino el supuesto psicográfico, ¿sobrevive el insight? Si no, reformula. NO MEDIOS, solo contexto territorial y creatividad.
 
@@ -709,30 +710,30 @@ Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
 Debes generar un reporte completo que incluya las secciones de Datos Clave y Territorios. Retorna ÚNICAMENTE el siguiente JSON exacto:
 
 {
-  "resumen_ejecutivo": "[Lectura General: Síntesis de cómo la narrativa del video conecta con el contexto territorial real detectado por Overture Maps y P75...]",
+  "resumen_ejecutivo": "[Lectura General ejecutiva: Por qué estas zonas fueron seleccionadas y cómo la narrativa del video conecta con la realidad comercial y cotidiana de cada territorio, sin jerga estadística ni mencionar P75...]",
   "datos_clave": [
     {
       "icono": "public",
       "valor": "69.4%",
-      "titulo": "GeoKeys con Oportunidad P75",
-      "subtitulo": "Zonas con concentración territorial sobresaliente"
+      "titulo": "Zonas con Adaptación Creativa",
+      "subtitulo": "Territorios con alta afinidad contextual para el mensaje"
     }
   ],
   "territorios": [
     {
       "territorio_id": "T01",
       "nombre": "Nombre del territorio/vocación (Ej. Distritos Corporativos y Servicios Profesionales)",
-      "resumen": "Resumen descriptivo del territorio anclado en municipios top, marcas reales y uso de suelo...",
+      "resumen": "Explicación ejecutiva del POR QUÉ se seleccionó esta categoría: qué entorno real se vive en sus municipios líderes, qué marcas/negocios representativos confirman esa vocación y por qué conecta estratégicamente con la campaña y el video máster (NUNCA incluir P75, P50, porcentajes de share ni densidad/km²).",
       "caracteristicas_clave": [
         {
           "icono": "location_city",
           "titulo": "Alta concentración comercial",
-          "descripcion": "Descripción breve basada en Overture Maps"
+          "descripcion": "Descripción breve basada en la actividad comercial real de la zona"
         }
       ],
       "indicadores_cualitativos": [
         {
-          "etiqueta": "Densidad comercial P75",
+          "etiqueta": "Afinidad con la categoría",
           "nivel": 4
         }
       ],
@@ -745,8 +746,9 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave y Ter
           "relevancia": "Alta",
           "hallazgo": "¿Qué observamos en el video?",
           "evidencia": {
-            "descripcion": "Descripción de la escena + dato real de Overture Maps",
-            "timestamp_s": 8,
+            "segment_id": "2",
+            "descripcion": "Descripción fiel a la escena elegida de escenas_del_video que mejor representa esta categoría",
+            "timestamp_s": 5,
             "tags": ["Tag1", "Tag2"]
           },
           "insight": "¿Qué significa esto en ESTE territorio específico?",
@@ -820,6 +822,7 @@ REGLAS Y SALVAGUARDAS ESTRICTAS
 - No inventes lugares, datos, beneficios, promociones, disponibilidad, direcciones, URLs ni acciones que no estén en los inputs.
 - Respeta el tono, claims, restricciones y lineamientos de marca incluidos en el brief.
 - NUNCA inventes nombres de formato fuera de: "branded_bar", "video_card", "canvas", "qr_code".
+- NUNCA menciones términos estadísticos o técnicos internos ("P75", "P50", "percentil", "share", "densidad/km²", "Overture", "BigQuery") en los textos orientados al cliente ("summary", "opportunity_summary", "rationale", "creative_copy", "cta", "justificacion"); enfócate siempre en el POR QUÉ estratégico y creativo de la selección.
 - Si falta información necesaria, indícalo explícitamente en "limitations" y evita completar vacíos con suposiciones.
 
 FORMATO DE RESPUESTA (JSON ESTRICTO)
