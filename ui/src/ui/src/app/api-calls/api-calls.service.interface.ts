@@ -256,6 +256,16 @@ export interface V2CreativeAdaptationDetail {
   ideal_para?: string[];
   creative_copy: string | null;
   cta: string | null;
+  adaptation_proposals?: Array<{
+    titulo: string;
+    dimension?: string;
+    tipo?: 'KEEP' | 'EXPLORE' | 'ADAPT';
+    intervencion?: 'personalize' | 'amplify';
+    creative_copy: string;
+    cta?: string | null;
+    momento_sugerido?: string;
+    justificacion?: string;
+  }>;
   rationale: string;
   limitations: string | string[];
   evidence_used: {

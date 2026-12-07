@@ -2151,77 +2151,36 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- Resumen Estratégico GeoKey P75 + Ejes Overture (IA) -->
+                <!-- Resumen Ejecutivo de Cobertura Territorial (Limpio, sin jerga técnica interna) -->
                 <div *ngIf="geoP75Result"
-                  style="background: #F8F9FE; border: 1px solid rgba(89, 103, 246, 0.18); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 16px;">
-                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+                  style="background: #F8F9FE; border: 1px solid rgba(89, 103, 246, 0.16); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px;">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                     <div style="background: #fff; border: 1px solid rgba(0,0,80,0.08); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Cobertura Total ({{ geoP75Result.country_name }})</div>
-                      <div style="font-size: 24px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.total_geokeys.toLocaleString() }}</div>
-                      <div style="font-size: 12px; color: #16A34A; font-weight: 600; margin-top: 2px;">100% activos · 0 eliminados</div>
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Zonas Analizadas ({{ geoP75Result.country_name }})</div>
+                      <div style="font-size: 26px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.total_geokeys.toLocaleString() }}</div>
+                      <div style="font-size: 12px; color: #16A34A; font-weight: 600; margin-top: 2px;">100% cobertura activa · sin audiencias excluidas</div>
+                    </div>
+                    <div style="background: #fff; border: 1px solid rgba(174, 243, 102, 0.65); border-radius: 12px; padding: 14px 16px;">
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5967F6;">Zonas con Adaptación Creativa</div>
+                      <div style="font-size: 26px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.si_oportunidad.toLocaleString() }} <span style="font-size: 14px; color: #5967F6;">({{ geoP75Result.summary.si_oportunidad_pct }}%)</span></div>
+                      <div style="font-size: 12px; color: #475569; margin-top: 2px;">Alta afinidad territorial para mensaje adaptado</div>
                     </div>
                     <div style="background: #fff; border: 1px solid rgba(0,0,80,0.08); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Oportunidad Contextual (P75)</div>
-                      <div style="font-size: 24px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.si_oportunidad.toLocaleString() }} <span style="font-size: 14px; color: #5967F6;">({{ geoP75Result.summary.si_oportunidad_pct }}%)</span></div>
-                      <div style="font-size: 12px; color: #475569; margin-top: 2px;">GeoKeys con adaptación territorial</div>
-                    </div>
-                    <div style="background: #fff; border: 1px solid rgba(0,0,80,0.08); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Video Máster (Control)</div>
-                      <div style="font-size: 24px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.video_master.toLocaleString() }} <span style="font-size: 14px; color: #64748B;">({{ geoP75Result.summary.video_master_pct }}%)</span></div>
-                      <div style="font-size: 11px; color: #64748B; margin-top: 2px;" *ngIf="geoP75Result.summary.desglose_master as u">
-                        U1: {{ u.U1_SIN_COBERTURA_API }} · U2: {{ u.U2_BAJA_DENSIDAD_MUESTRAL }} · U3: {{ u.U3_ENTORNO_RURAL_AGRICOLA }} · U4: {{ u.U4_URBANO_COMUN_SIN_PICO_P75 }}
-                      </div>
-                    </div>
-                    <div *ngIf="geoP75Result.summary.prioridad_estrato_en_oportunidad > 0"
-                      style="background: #fff; border: 1px solid rgba(0,0,80,0.08); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Estrato Prioritario</div>
-                      <div style="font-size: 24px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.prioridad_estrato_en_oportunidad.toLocaleString() }}</div>
-                      <div style="font-size: 12px; color: #475569; margin-top: 2px;">GeoKeys en estrato alto (AB / C+)</div>
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B;">Zonas en Video Máster</div>
+                      <div style="font-size: 26px; font-weight: 800; color: #000050; margin-top: 4px;">{{ geoP75Result.summary.video_master.toLocaleString() }} <span style="font-size: 14px; color: #64748B;">({{ geoP75Result.summary.video_master_pct }}%)</span></div>
+                      <div style="font-size: 12px; color: #475569; margin-top: 2px;">Reciben la pieza original (grupo control)</div>
                     </div>
                   </div>
 
                   <div *ngIf="geoP75Result.selected_axes?.length"
-                    style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(89, 103, 246, 0.12);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5967F6;">
-                        Ejes Overture seleccionados ({{ geoP75Result.selection_mode === 'ai_video_brief' ? 'IA · Video + Brief' : 'Catálogo' }})
-                      </span>
-                      <span style="font-size: 11.5px; color: #64748B;">
-                        Overture Maps <strong>{{ geoP75Result.overture_release }}</strong>
-                        <ng-container *ngIf="geoP75Result.summary.cobertura_db as cob">
-                          · Cobertura DB: <strong>{{ cob.cobertura_pct }}%</strong> ({{ cob.encontrados_en_db.toLocaleString() }}/{{ geoP75Result.summary.total_geokeys.toLocaleString() }})
-                        </ng-container>
-                      </span>
-                    </div>
-
-                    <p *ngIf="geoP75Result.selection_rationale" style="margin: 0; font-size: 12.5px; color: #475569; line-height: 1.45;">
-                      {{ geoP75Result.selection_rationale }}
-                    </p>
-
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
-                      <div *ngFor="let axis of geoP75Result.selected_axes"
-                        style="background: #fff; border: 1px solid rgba(89, 103, 246, 0.16); border-radius: 10px; padding: 10px 12px;">
-                        <div style="font-size: 12.5px; font-weight: 700; color: #000050; margin-bottom: 4px;">
-                          {{ axis.displayName || axis.shortLabel }}
-                        </div>
-                        <div *ngIf="axis.reason" style="font-size: 11.5px; color: #475569; line-height: 1.4;">
-                          {{ axis.reason }}
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Umbrales determinísticos P75 / P50 calculados -->
-                    <div *ngIf="getP75ThresholdsList() as thresholds"
-                      style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px;">
-                      <span *ngIf="thresholds.length > 0"
-                        style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #64748B;">
-                        Umbrales P75 / P50:
-                      </span>
-                      <span *ngFor="let th of thresholds"
-                        style="background: rgba(0, 0, 80, 0.05); border: 1px solid rgba(0, 0, 80, 0.1); color: #000050; font-size: 11.5px; padding: 3px 9px; border-radius: 999px;">
-                        <strong>{{ th.axis }}</strong>: P75 ≥ {{ th.p75 }} · P50 ≥ {{ th.p50 }}
-                      </span>
-                    </div>
+                    style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid rgba(89, 103, 246, 0.12);">
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5967F6;">
+                      Categorías territoriales evaluadas:
+                    </span>
+                    <span *ngFor="let axis of geoP75Result.selected_axes"
+                      style="background: #fff; border: 1px solid rgba(89, 103, 246, 0.22); color: #000050; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px;">
+                      {{ axis.displayName || axis.shortLabel }}
+                    </span>
                   </div>
                 </div>
 
@@ -2377,7 +2336,7 @@ limitations under the License.
                 }
               </section>
 
-              <!-- ── 03/04  CREATIVE SOLUTIONS ────────────────────────────── -->
+              <!-- ── 03/04  CREATIVE SOLUTIONS & ADAPTACIONES PROTAGONISTAS ─────────────── -->
               <app-creative-services-section id="report-creative-services"
                 [section]="creativeServicesSection"
                 [isEditMode]="isReportEditMode"
@@ -2389,6 +2348,105 @@ limitations under the License.
                 [adaptationSummary]="getCreativeAdaptationGlobalSummary()"
                 [recommendedFormat]="getRecommendedCampaignFormat()">
               </app-creative-services-section>
+
+              <!-- ── BLOQUE PROTAGONISTA: PROPUESTAS DE ADAPTACIÓN CREATIVA POR TERRITORIO ── -->
+              <section *ngIf="getReportAdaptationShowcaseCards().length > 0"
+                style="margin-top: 28px; margin-bottom: 44px; background: #05052F; border: 1px solid rgba(174, 243, 102, 0.3); border-radius: 22px; padding: 28px 32px; color: #fff;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 22px;">
+                  <div>
+                    <div style="color: #AEF366; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">
+                      DIFERENCIAL CREATIVE INTELLIGENCE · ADAPTACIONES ACCIONABLES
+                    </div>
+                    <h3 style="margin: 0; font-size: 24px; font-weight: 800; color: #fff;">
+                      Propuestas de Adaptación Creativa por Territorio
+                    </h3>
+                    <p style="margin: 6px 0 0; font-size: 13.5px; color: #CBD5E1;">
+                      Versiones concretas de copy y CTA diseñadas sobre el formato único recomendado para maximizar relevancia local.
+                    </p>
+                  </div>
+
+                  <!-- Filtros por territorio -->
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" (click)="activeAdaptationShowcaseFilter = 'all'"
+                      [style.background]="activeAdaptationShowcaseFilter === 'all' ? '#AEF366' : 'rgba(255,255,255,0.06)'"
+                      [style.color]="activeAdaptationShowcaseFilter === 'all' ? '#000050' : '#E2E8F0'"
+                      style="border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                      Todos ({{ ciData?.geo_intelligence?.territorios?.length || 0 }})
+                    </button>
+                    <button type="button"
+                      *ngFor="let ter of ciData?.geo_intelligence?.territorios; let tIdx = index"
+                      (click)="activeAdaptationShowcaseFilter = tIdx"
+                      [style.background]="activeAdaptationShowcaseFilter === tIdx ? '#AEF366' : 'rgba(255,255,255,0.06)'"
+                      [style.color]="activeAdaptationShowcaseFilter === tIdx ? '#000050' : '#E2E8F0'"
+                      style="border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                      0{{ tIdx + 1 }} · {{ getTerritoryName(ter) }}
+                    </button>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px;">
+                  <article *ngFor="let card of getReportAdaptationShowcaseCards()"
+                    [style.border-color]="card.opportunityDetected ? 'rgba(174, 243, 102, 0.35)' : 'rgba(129, 140, 248, 0.35)'"
+                    style="background: #0B0D3D; border: 1px solid; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="font-size: 11px; font-weight: 800; color: #AEF366; letter-spacing: 0.4px; text-transform: uppercase;">
+                        0{{ card.territoryIndex + 1 }} · {{ card.territoryName }}
+                      </span>
+                      <span
+                        [style.background]="card.opportunityDetected ? 'rgba(174, 243, 102, 0.18)' : 'rgba(99, 102, 241, 0.25)'"
+                        [style.color]="card.opportunityDetected ? '#AEF366' : '#C7D2FE'"
+                        style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                        {{ card.formatName }}
+                      </span>
+                    </div>
+
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                      <span style="background: rgba(89, 103, 246, 0.24); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;">
+                        {{ card.dimensionLabel }}
+                      </span>
+                      <span *ngIf="card.momento" style="background: rgba(255,255,255,0.08); color: #CBD5E1; font-size: 11px; padding: 3px 9px; border-radius: 6px;">
+                        {{ card.momento }}
+                      </span>
+                    </div>
+
+                    <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff; line-height: 1.35;">
+                      {{ card.titulo }}
+                    </h4>
+
+                    <div *ngIf="card.copy"
+                      style="background: rgba(174, 243, 102, 0.08); border-left: 3px solid #AEF366; border-radius: 0 10px 10px 0; padding: 12px 14px;">
+                      <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
+                        Copy sugerido
+                      </div>
+                      <div style="font-size: 14.5px; font-weight: 600; color: #fff; line-height: 1.45;">
+                        “{{ card.copy }}”
+                      </div>
+                    </div>
+
+                    <div *ngIf="card.cta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
+                      <span style="background: #AEF366; color: #000050; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;">
+                        {{ card.cta }}
+                      </span>
+                    </div>
+
+                    <p *ngIf="card.justificacion" style="margin: 0; font-size: 12.5px; color: #CBD5E1; line-height: 1.5;">
+                      {{ card.justificacion }}
+                    </p>
+
+                    <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                      <span *ngIf="card.territoryGeoKeys > 0" style="font-size: 11.5px; color: #A5B4FC;">
+                        {{ card.territoryGeoKeys.toLocaleString() }} GeoKeys asignadas
+                      </span>
+                      <button type="button" (click)="openTerritoryModal(card.territoryIndex, 'context')"
+                        style="background: transparent; border: none; color: #AEF366; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0;">
+                        <span>Ver mapa y GeoKeys</span>
+                        <mat-icon style="font-size: 15px; width: 15px; height: 15px;">arrow_forward</mat-icon>
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              </section>
 
               <!-- ── 05/05  TESTING FRAMEWORK ────────────────────────────── -->
               <app-testing-framework-section id="report-testing-framework"
@@ -2689,618 +2747,516 @@ limitations under the License.
   </div>
 </div>
 
-<!-- ── TERRITORY MODAL ────────────────────────────────────────────────────────── -->
+<!-- ── TERRITORY MODAL (PIRÁMIDE INVERTIDA: ADAPTACIONES -> OPORTUNIDADES -> MAPA Y GEOKEYS) ── -->
 <div class="v2-territory-modal-overlay" *ngIf="isTerritoryModalOpen">
 
   <div class="v2-territory-modal-content"
-    style="display: flex; flex-direction: column; overflow: hidden; height: 100vh;">
+    style="display: flex; flex-direction: column; overflow: hidden; height: 100vh; background: #05052F;">
 
-    <!-- Top Tabs Row (Horizontal) -->
+    <!-- FILA 1: Navegación superior de territorios + Acciones rápidas -->
     <div class="v2-tm-header"
-      style="border-bottom: 1px solid rgba(255,255,255,0.05); padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;">
-      <div class="v2-tm-header-left" style="display: flex; gap: 24px; align-items: center; overflow: hidden; flex: 1;">
-        <button class="v2-tm-back-btn" (click)="closeTerritoryModal()"
-          style="flex-shrink: 0; background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; color: #fff; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;"><mat-icon>arrow_back</mat-icon></button>
-        <div class="v2-tm-tabs-scroll" style="display: flex; gap: 12px; overflow-x: auto; padding-right: 20px;">
+      style="border-bottom: 1px solid rgba(255,255,255,0.06); padding: 12px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #040426;">
+      <div class="v2-tm-header-left" style="display: flex; gap: 16px; align-items: center; overflow: hidden; flex: 1;">
+        <button type="button" class="v2-tm-back-btn" (click)="closeTerritoryModal()" aria-label="Volver al reporte"
+          style="flex-shrink: 0; background: transparent; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; color: #fff; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <mat-icon style="font-size: 20px; width: 20px; height: 20px;">arrow_back</mat-icon>
+        </button>
+        <div class="v2-tm-tabs-scroll" style="display: flex; gap: 10px; overflow-x: auto; padding-right: 12px;">
           <button type="button" class="v2-tm-tab"
             *ngFor="let ter of ciData?.geo_intelligence?.territorios; let idx = index"
             [class.active]="selectedTerritoryIndex === idx" [attr.aria-pressed]="selectedTerritoryIndex === idx"
             (click)="selectTerritory(idx)">
             <span class="v2-tm-tab-num">{{ (idx + 1) < 10 ? '0' + (idx + 1) : (idx + 1) }}</span>
-                <span class="v2-tm-tab-name">{{ getTerritoryName(ter) }}</span>
+            <span class="v2-tm-tab-name">{{ getTerritoryName(ter) }}</span>
           </button>
         </div>
       </div>
-      <div style="display: flex; gap: 8px; flex-shrink: 0;">
+
+      <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
         <button type="button" aria-label="Territorio anterior" [disabled]="selectedTerritoryIndex === 0"
           (click)="selectTerritory(selectedTerritoryIndex - 1)"
-          style="background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;"><mat-icon
-            style="font-size: 20px; width: 20px; height: 20px;">chevron_left</mat-icon></button>
+          style="background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px;">chevron_left</mat-icon>
+        </button>
         <button type="button" aria-label="Territorio siguiente"
           [disabled]="selectedTerritoryIndex >= (ciData?.geo_intelligence?.territorios?.length ?? 0) - 1"
           (click)="selectTerritory(selectedTerritoryIndex + 1)"
-          style="background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;"><mat-icon
-            style="font-size: 20px; width: 20px; height: 20px;">chevron_right</mat-icon></button>
+          style="background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px;">chevron_right</mat-icon>
+        </button>
+        <button type="button" class="v2-tm-download-btn"
+          (click)="getActiveTerritoryGeoKeys().total > 0 ? downloadActiveTerritoryGeoKeysCsv() : (geoP75Result?.csv_ad_server_content ? downloadGeoAdServerCsv() : downloadReport())"
+          style="background: rgba(174, 243, 102, 0.12); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.35); padding: 8px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+          <mat-icon style="font-size: 17px; width: 17px; height: 17px;">download</mat-icon>
+          <span>{{ getActiveTerritoryGeoKeys().total > 0 ? 'CSV GeoKeys' : 'Descargar' }}</span>
+        </button>
+        <button type="button" class="v2-tm-close-btn" (click)="closeTerritoryModal()" aria-label="Cerrar modal"
+          style="background: rgba(11, 13, 61, 0.9); color: #fff; border: 1px solid rgba(89, 103, 246, 0.35); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <mat-icon style="font-size: 20px; width: 20px; height: 20px;">close</mat-icon>
+        </button>
       </div>
     </div>
 
-    <!-- Main Body (Split Left/Right) -->
-    <div class="v2-tm-body" style="display: flex; flex: 1; overflow: hidden;"
+    <!-- CONTENIDO PRINCIPAL (100% ANCHO, SIN COLUMNA FIJA DE 560px) -->
+    <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden;"
       *ngIf="ciData?.geo_intelligence?.territorios?.[selectedTerritoryIndex] as activeTerritory">
 
-      <!-- LEFT COLUMN -->
-      <div class="v2-tm-left"
-        style="width: 560px; flex-shrink: 0; padding: 32px; border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto; display: flex; flex-direction: column;">
-
-        <div style="color: #AEF366; font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-bottom: 24px;">
-          TERRITORIO 0{{ selectedTerritoryIndex + 1 }}</div>
-
-        <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 24px;">
-          <div class="v2-tm-identity-icon"
-            style="width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #AEF366 0%, #5967F6 50%, #7D72E8 100%); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 4px 16px rgba(89, 103, 246, 0.3);">
-            <mat-icon style="font-size: 32px; width: 32px; height: 32px; color: #000050;">auto_awesome</mat-icon>
+      <!-- FILA 2: Cabecera compacta de identidad + 3 Pestañas (Pirámide Invertida) -->
+      <div
+        style="padding: 16px 32px; border-bottom: 1px solid rgba(89, 103, 246, 0.18); background: #070838; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <!-- Identidad + KPIs en una sola línea -->
+        <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+          <div
+            style="width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #AEF366 0%, #5967F6 55%, #7D72E8 100%); display: grid; place-items: center; flex-shrink: 0;">
+            <mat-icon style="font-size: 24px; width: 24px; height: 24px; color: #000050;">auto_awesome</mat-icon>
           </div>
-          <h2 style="font-size: 36px; font-weight: 800; line-height: 1.1; margin: 0; color: #fff;"
-            [innerHTML]="(activeTerritory.nombre || activeTerritory.demografia?.nombre || 'Territorio ' + (selectedTerritoryIndex + 1)).replace(' + ', '<br>+ ')">
-          </h2>
-        </div>
-
-        <div class="v2-tm-territory-chips">
-          <span *ngFor="let chip of territoryChips">{{ chip }}</span>
-        </div>
-
-        <div class="v2-tm-left-panel" *ngIf="activeTerritoryTab === 'opportunities'">
-          <h3>{{ territoryOpportunities.length }} oportunidades identificadas</h3>
-          <p>Basadas en señales de tu video, contexto territorial y GeoKeys relevantes.</p>
-          <nav class="v2-tm-opportunity-list" aria-label="Oportunidades del territorio">
-            <button type="button" *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex"
-              [class.active]="selectedOpportunityIndex === opportunity.index"
-              (click)="selectOpportunity(opportunity.index)">
-              <span>{{ opportunity.numberLabel }}</span>
-              <strong>{{ opportunity.title }}</strong>
-              <mat-icon>chevron_right</mat-icon>
-            </button>
-          </nav>
-        </div>
-
-        <div class="v2-tm-left-panel" *ngIf="activeTerritoryTab === 'adaptations'">
-          <h3>{{ territoryAdaptations.length }} rutas de adaptación recomendadas</h3>
-          <p>Soluciones creativas y formatos sugeridos a partir de las oportunidades del territorio.</p>
-        </div>
-
-        <div *ngIf="activeTerritoryTab === 'context'"
-          style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.2); border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column;">
-          <h3 style="color: #fff; font-size: 18px; margin: 0 0 16px 0; font-weight: 700;">Resumen del territorio</h3>
-          <p style="color: #A7AAA5; font-size: 14px; line-height: 1.6; margin: 0 0 40px 0;">
-            {{ activeTerritory.resumen || activeTerritory.cultura_local?.perfil_consumidor || 'Territorio con dinámicas
-            activas de consumo y movilidad conectadas al bienestar.' }}
-          </p>
-
-          <!-- Dynamic Characteristics (V3) -->
-          <div *ngIf="activeTerritory.caracteristicas_clave?.length; else oldContext"
-            style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px;">
-            <div *ngFor="let caracteristica of activeTerritory.caracteristicas_clave"
-              style="display: flex;  gap: 12px;">
-              <div
-                style="width: 48px; height: 48px; border-radius: 50%; background: #11104A; border: 1px solid rgba(89, 103, 246, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <mat-icon style="color: #AEF366; font-size: 24px; width: 24px; height: 24px;">{{ caracteristica.icono ||
-                  'info' }}</mat-icon>
-              </div>
-              <div>
-                <div style="color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px;">{{
-                  caracteristica.titulo }}</div>
-                <div style="color: #A7AAA5; font-size: 13px; line-height: 1.4;">{{ caracteristica.descripcion }}</div>
-              </div>
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="color: #AEF366; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;">
+                TERRITORIO 0{{ selectedTerritoryIndex + 1 }}
+              </span>
+              <span *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Head"
+                style="color: #CBD5E1; font-size: 12px; font-weight: 600;">
+                · {{ p75Head.total_geokeys_principal.toLocaleString() }} GeoKeys asignadas
+                <ng-container *ngIf="p75Head.audiencia_adultos > 0">
+                  · {{ p75Head.audiencia_adultos.toLocaleString() }} adultos
+                </ng-container>
+              </span>
+              <span *ngIf="getTerritoryFormatLabel(activeTerritory) as headFmt"
+                [style.background]="headFmt === 'Video Máster' ? 'rgba(99, 102, 241, 0.28)' : 'rgba(174, 243, 102, 0.18)'"
+                [style.color]="headFmt === 'Video Máster' ? '#C7D2FE' : '#AEF366'"
+                style="font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px;">
+                {{ headFmt }}
+              </span>
             </div>
-          </div>
-
-          <!-- Fallback Characteristics (V2) -->
-          <ng-template #oldContext>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px;">
-              <div style="display: flex;  gap: 12px;">
-                <div
-                  style="width: 48px; height: 48px; border-radius: 50%; background: #11104A; border: 1px solid rgba(89, 103, 246, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <mat-icon style="color: #AEF366; font-size: 24px; width: 24px; height: 24px;">location_city</mat-icon>
-                </div>
-                <div>
-                  <div style="color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px;">Alta densidad urbana
-                  </div>
-                  <div style="color: #A7AAA5; font-size: 13px; line-height: 1.4;">Una de las zonas metropolitanas más
-                    grandes de LATAM.</div>
-                </div>
-              </div>
-              <div style="display: flex;  gap: 12px;">
-                <div
-                  style="width: 48px; height: 48px; border-radius: 50%; background: #11104A; border: 1px solid rgba(89, 103, 246, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <mat-icon
-                    style="color: #AEF366; font-size: 24px; width: 24px; height: 24px;">directions_run</mat-icon>
-                </div>
-                <div>
-                  <div style="color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px;">Estilo de vida activo
-                  </div>
-                  <div style="color: #A7AAA5; font-size: 13px; line-height: 1.4;">Movimiento constante y rutinas
-                    dinámicas.</div>
-                </div>
-              </div>
-            </div>
-          </ng-template>
-          <!-- Indicadores cualitativos del territorio (nivel 1–5) -->
-          <div *ngIf="activeTerritory.indicadores_cualitativos?.length"
-            style="margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(89, 103, 246, 0.2); display: flex; flex-direction: column; gap: 12px;">
-            <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">
-              Indicadores cualitativos
-            </div>
-            <div *ngFor="let ind of activeTerritory.indicadores_cualitativos"
-              style="display: flex; flex-direction: column; gap: 6px;">
-              <div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #E2E8F0;">
-                <span>{{ ind.etiqueta }}</span>
-                <strong style="color: #AEF366;">{{ ind.nivel }} / 5</strong>
-              </div>
-              <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
-                <div [style.width.%]="(ind.nivel / 5) * 100"
-                  style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5967F6 0%, #AEF366 100%);">
-                </div>
-              </div>
-            </div>
+            <h2 style="font-size: 24px; font-weight: 800; line-height: 1.2; margin: 2px 0 0; color: #fff;">
+              {{ getTerritoryName(activeTerritory) }}
+            </h2>
           </div>
         </div>
 
+        <!-- 3 Pestañas ordenadas por prioridad ejecutiva -->
+        <div
+          style="display: flex; gap: 6px; background: rgba(5, 5, 47, 0.9); padding: 4px; border-radius: 999px; border: 1px solid rgba(89, 103, 246, 0.28);">
+          <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'adaptations'"
+            (click)="setActiveTerritoryTab('adaptations')"
+            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'adaptations' ? '#AEF366' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'adaptations' ? '#000050' : '#CBD5E1'">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">auto_fix_high</mat-icon>
+            <span>Adaptaciones ({{ getActiveTerritoryModalProposals().length }})</span>
+          </button>
+          <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'opportunities'"
+            (click)="setActiveTerritoryTab('opportunities')"
+            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'opportunities' ? '#AEF366' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'opportunities' ? '#000050' : '#CBD5E1'">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">lightbulb</mat-icon>
+            <span>Oportunidades ({{ territoryOpportunities.length }})</span>
+          </button>
+          <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'context'"
+            (click)="setActiveTerritoryTab('context')"
+            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'context' ? '#AEF366' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'context' ? '#000050' : '#CBD5E1'">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">map</mat-icon>
+            <span>Mapa y GeoKeys</span>
+          </button>
+        </div>
       </div>
 
-      <!-- RIGHT COLUMN -->
-      <div class="v2-tm-right"
-        style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #05052F;">
+      <!-- ÁREA DE CONTENIDO DE LA PESTAÑA ACTIVA -->
+      <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
 
-        <!-- Right Column Header (Tabs & Action Buttons) -->
-        <div
-          style="display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; border-bottom: 1px solid rgba(89, 103, 246, 0.15);">
-          <!-- Tabs -->
-          <div
-            style="display: flex; gap: 12px; background: rgba(11, 13, 61, 0.8); padding: 4px; border-radius: 100px; border: 1px solid rgba(89, 103, 246, 0.25);">
-            <button class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'context'"
-              (click)="setActiveTerritoryTab('context')"
-              style="padding: 10px 32px; font-size: 15px; border-radius: 99px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;"
-              [style.background]="activeTerritoryTab === 'context' ? '#AEF366' : 'transparent'"
-              [style.color]="activeTerritoryTab === 'context' ? '#000050' : '#A7AAA5'">Contexto</button>
-            <button class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'opportunities'"
-              (click)="setActiveTerritoryTab('opportunities')"
-              style="padding: 10px 32px; font-size: 15px; border-radius: 99px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;"
-              [style.background]="activeTerritoryTab === 'opportunities' ? '#AEF366' : 'transparent'"
-              [style.color]="activeTerritoryTab === 'opportunities' ? '#000050' : '#A7AAA5'">Oportunidades</button>
-            <button class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'adaptations'"
-              (click)="setActiveTerritoryTab('adaptations')"
-              style="padding: 10px 32px; font-size: 15px; border-radius: 99px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;"
-              [style.background]="activeTerritoryTab === 'adaptations' ? '#AEF366' : 'transparent'"
-              [style.color]="activeTerritoryTab === 'adaptations' ? '#000050' : '#A7AAA5'">Adaptaciones</button>
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- PESTAÑA 1 (DEFAULT): ADAPTACIONES CREATIVAS (CAPA 1: DECISIÓN)    -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section *ngIf="activeTerritoryTab === 'adaptations'"
+          style="flex: 1; overflow-y: auto; padding: 28px 36px; display: flex; flex-direction: column; gap: 22px;">
+
+          <!-- Caso A: Mantener Video Máster (sin adaptación forzada) -->
+          <div *ngIf="activeTerritory.creative_adaptation && !activeTerritory.creative_adaptation.opportunity_detected"
+            style="max-width: 780px; margin: 24px auto; background: rgba(89, 103, 246, 0.14); border: 1.5px solid rgba(129, 140, 248, 0.45); border-radius: 18px; padding: 28px 32px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+              <mat-icon style="color: #A5B4FC; font-size: 28px; width: 28px; height: 28px;">movie</mat-icon>
+              <strong style="color: #fff; font-size: 20px;">Decisión recomendada: Mantener Video Máster</strong>
+            </div>
+            <p style="color: #E2E8F0; font-size: 15px; line-height: 1.6; margin: 0 0 12px;">
+              {{ activeTerritory.creative_adaptation.rationale || activeTerritory.creative_adaptation.opportunity_summary }}
+            </p>
+            <p *ngIf="getCreativeAdaptationLimitations(activeTerritory) as limText"
+              style="color: #A5B4FC; font-size: 13px; line-height: 1.5; margin: 0;">
+              <strong>Consideraciones:</strong> {{ limText }}
+            </p>
           </div>
-          <!-- Action Buttons -->
-          <div style="display: flex; align-items: center; gap: 16px;">
-            <button type="button" class="v2-tm-download-btn"
-              (click)="geoP75Result?.csv_ad_server_content ? downloadGeoAdServerCsv() : downloadReport()"
-              style="background: transparent; color: #F5F5F2; border: 1px solid rgba(89, 103, 246, 0.3); padding: 10px 20px; border-radius: 99px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer;"><mat-icon
-                style="font-size: 20px; width: 20px; height: 20px;">download</mat-icon> {{ geoP75Result?.csv_ad_server_content ? 'Descargar CSV P75' : 'Descargar reporte' }}</button>
-            <button class="v2-tm-close-btn" (click)="closeTerritoryModal()"
-              style="background: rgba(11, 13, 61, 0.8); color: #fff; border: 1px solid rgba(89, 103, 246, 0.3); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;"><mat-icon
-                style="font-size: 24px;">close</mat-icon></button>
-          </div>
-        </div>
 
-        <!-- Right Column Content Area -->
-        <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-
-          <!-- Contexto Tab Content: edge-to-edge, map fills full height -->
-          <div *ngIf="activeTerritoryTab === 'context'"
-            style="flex: 1; display: grid; grid-template-columns: 1fr 340px; overflow: hidden;">
-            <!-- Map: fills full cell, no border-radius on edges touching the column -->
-            <div style="position: relative; overflow: hidden; background: #05052F;">
-              <div id="modal-map-container" class="ca-deckgl-container"
-                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-                <div id="modal-deck-tooltip" class="ca-deck-tooltip"></div>
+          <!-- Caso B: Propuestas de Adaptación Creativa (Protagonistas en <5s) -->
+          <ng-container *ngIf="!activeTerritory.creative_adaptation || activeTerritory.creative_adaptation.opportunity_detected">
+            <!-- Franja superior compacta (sin duplicar tarjetas) -->
+            <div *ngIf="activeTerritory.creative_adaptation as ca"
+              style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.25); border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+              <div style="flex: 1; min-width: 260px;">
+                <div style="color: #AEF366; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px;">
+                  Enfoque creativo para {{ getTerritoryName(activeTerritory) }}
+                </div>
+                <div style="color: #fff; font-size: 15.5px; font-weight: 600; line-height: 1.45;">
+                  {{ ca.opportunity_summary }}
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <span *ngFor="let dim of getCreativeAdaptationDimensions(activeTerritory)"
+                  style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.35); color: #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;">
+                  {{ dim.label }}
+                </span>
               </div>
             </div>
 
-            <!-- Key Data -->
-            <div
-              style="display: flex; flex-direction: column; gap: 20px; padding: 24px 28px; overflow-y: auto; border-left: 1px solid rgba(89, 103, 246, 0.15);">
-              <h3 style="margin: 0; color: #fff; font-size: 20px; font-weight: 700; line-height: 1.3;">Datos clave
-                del<br>territorio</h3>
-
-              <!-- Territory-specific P75 Data (Real BigQuery + Overture) -->
-              <ng-container *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Op">
-                <div style="display: flex; flex-direction: column; gap: 16px;">
-                  <div style="display: flex; align-items: center; gap: 14px;">
-                    <div
-                      style="width: 52px; height: 52px; border-radius: 50%; background: #11104A; border: 1px solid rgba(174, 243, 102, 0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                      <mat-icon style="color: #AEF366; font-size: 24px; width: 24px; height: 24px;">hexagon</mat-icon>
-                    </div>
-                    <div>
-                      <div style="color: #AEF366; font-size: 26px; font-weight: 800; line-height: 1.1;">{{ p75Op.total_geokeys_principal.toLocaleString() }}</div>
-                      <div style="color: #E2E8F0; font-size: 14px; font-weight: 600; margin-top: 2px;">GeoKeys principales P75</div>
-                      <div style="color: #A5B4FC; font-size: 12px; margin-top: 2px;">{{ p75Op.total_geokeys_total.toLocaleString() }} totales en este eje</div>
-                    </div>
-                  </div>
-
-                  <!-- Audiencia en adultos y estrato prioritario del territorio -->
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <div *ngIf="p75Op.audiencia_adultos > 0"
-                      style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 10px 12px;">
-                      <div style="color: #A5B4FC; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">Audiencia adultos</div>
-                      <div style="color: #fff; font-size: 18px; font-weight: 800; margin-top: 4px;">{{ p75Op.audiencia_adultos.toLocaleString() }}</div>
-                    </div>
-                    <div *ngIf="p75Op.geokeys_prioridad_estrato > 0"
-                      style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 10px 12px;">
-                      <div style="color: #A5B4FC; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">Estrato prioritario</div>
-                      <div style="color: #AEF366; font-size: 18px; font-weight: 800; margin-top: 4px;">{{ p75Op.geokeys_prioridad_estrato.toLocaleString() }}</div>
-                    </div>
-                  </div>
-
-                  <div *ngIf="p75Op.umbral_p75_resumen"
-                    style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
-                    <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Criterio determinístico P75</div>
-                    <div style="color: #E2E8F0; font-size: 12.5px; line-height: 1.45;">{{ p75Op.umbral_p75_resumen }}</div>
-                  </div>
-
-                  <div *ngIf="p75Op.top_municipios?.length"
-                    style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
-                    <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Top zonas concentradas</div>
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                      <div *ngFor="let mun of p75Op.top_municipios.slice(0, 4)"
-                        style="display: flex; justify-content: space-between; font-size: 12.5px; color: #E2E8F0;">
-                        <span>{{ mun.municipio }}</span>
-                        <strong style="color: #AEF366;">{{ mun.geokeys.toLocaleString() }}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div *ngIf="p75Op.top_marcas?.length"
-                    style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
-                    <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Evidencia Overture (Marcas en calle)</div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <span *ngFor="let marca of p75Op.top_marcas.slice(0, 6)"
-                        style="background: rgba(89, 103, 246, 0.22); color: #E2E8F0; font-size: 11px; padding: 3px 8px; border-radius: 6px;">{{ marca }}</span>
-                    </div>
-                  </div>
-
-                  <div *ngIf="p75Op.ejemplos_negocios?.length"
-                    style="background: rgba(17, 16, 74, 0.75); border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 12px; padding: 12px 14px;">
-                    <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Ejemplos de negocios reales</div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <span *ngFor="let neg of p75Op.ejemplos_negocios.slice(0, 6)"
-                        style="background: rgba(174, 243, 102, 0.12); border: 1px solid rgba(174, 243, 102, 0.28); color: #E2E8F0; font-size: 11px; padding: 3px 8px; border-radius: 6px;">{{ neg }}</span>
-                    </div>
-                  </div>
-
-                  <!-- Lista completa de GeoKeys H3 L7 que abarcan esta categoría -->
-                  <div *ngIf="getActiveTerritoryGeoKeys() as gkList"
-                    style="background: rgba(17, 16, 74, 0.85); border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                      <div style="color: #AEF366; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-                        GeoKeys de esta categoría ({{ gkList.total.toLocaleString() }})
-                      </div>
-                      <button type="button" *ngIf="gkList.total > 0"
-                        (click)="downloadActiveTerritoryGeoKeysCsv()"
-                        style="background: rgba(174, 243, 102, 0.16); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.4); border-radius: 999px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                        <mat-icon style="font-size: 13px; width: 13px; height: 13px;">download</mat-icon> CSV
-                      </button>
-                    </div>
-                    <input type="text" [(ngModel)]="territoryGeoKeySearch"
-                      placeholder="Buscar por GeoKey, municipio o estado..."
-                      style="width: 100%; box-sizing: border-box; background: rgba(5, 5, 47, 0.9); border: 1px solid rgba(89, 103, 246, 0.35); border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 12px; outline: none;" />
-                    <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;">
-                      <div *ngFor="let gk of gkList.items.slice(0, 200)"
-                        style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 11.5px;">
-                        <div style="min-width: 0;">
-                          <div style="color: #AEF366; font-family: monospace; font-size: 11.5px; font-weight: 600;">{{ gk.geokey }}</div>
-                          <div style="color: #CBD5E1; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ gk.municipio }}, {{ gk.estado }}</div>
-                        </div>
-                        <span *ngIf="gk.adults > 0" style="color: #A5B4FC; font-size: 11px; font-weight: 600; white-space: nowrap;">
-                          {{ gk.adults.toLocaleString() }}
-                        </span>
-                      </div>
-                      <div *ngIf="gkList.items.length > 200" style="text-align: center; color: #A5B4FC; font-size: 11px; padding: 4px 0;">
-                        Mostrando 200 de {{ gkList.items.length.toLocaleString() }} GeoKeys · Usa el buscador o descarga el CSV completo.
-                      </div>
-                      <div *ngIf="gkList.items.length === 0" style="text-align: center; color: #94A3B8; font-size: 11.5px; padding: 8px 0;">
-                        Sin coincidencias para "{{ territoryGeoKeySearch }}".
-                      </div>
-                    </div>
-                  </div>
+            <!-- Grid amplio de 2 a 3 Propuestas Concretas (Copy + CTA + Preview del Formato) -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+              <article *ngFor="let prop of getActiveTerritoryModalProposals(); let pIdx = index"
+                style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
+                <!-- Preview visual compacto del formato -->
+                <div *ngIf="prop.previewUrl"
+                  style="position: relative; height: 150px; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06);">
+                  <img [src]="prop.previewUrl" [alt]="'Preview ' + prop.formatName"
+                    style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9;">
+                  <span style="position: absolute; top: 12px; left: 12px; background: rgba(5, 5, 47, 0.88); color: #AEF366; border: 1px solid rgba(174, 243, 102, 0.45); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;">
+                    Propuesta 0{{ pIdx + 1 }} · {{ prop.formatName }}
+                  </span>
+                  <span *ngIf="prop.momento"
+                    style="position: absolute; bottom: 10px; right: 12px; background: rgba(5, 5, 47, 0.88); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;">
+                    {{ prop.momento }}
+                  </span>
                 </div>
-              </ng-container>
 
-              <!-- Global Datos Clave Fallback (cuando no hay P75 específico) -->
-              <ng-container *ngIf="!getP75OpportunityForTerritory(selectedTerritoryIndex) && ciData?.geo_intelligence?.datos_clave?.length">
-                <div *ngFor="let dato of ciData?.geo_intelligence?.datos_clave"
-                  style="display: flex; align-items: center; gap: 16px;">
-                  <div
-                    style="width: 64px; height: 64px; border-radius: 50%; background: #11104A; border: 1px solid rgba(89, 103, 246, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    <mat-icon style="color: #AEF366; font-size: 28px; width: 28px; height: 28px;">{{ dato.icono ||
-                      'bar_chart' }}</mat-icon>
+                <!-- Cuerpo limpio de la propuesta -->
+                <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; flex: 1;">
+                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <span class="v2-tm-taxonomy" [attr.data-type]="prop.tipo">{{ prop.tipo }}</span>
+                    <span style="background: rgba(89, 103, 246, 0.22); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                      {{ prop.dimensionLabel }}
+                    </span>
                   </div>
-                  <div>
-                    <div style="color: #7D72E8; font-size: 32px; font-weight: 700; line-height: 1.2;">{{ dato.valor }}
+
+                  <h4 style="margin: 0; font-size: 17px; font-weight: 700; color: #fff; line-height: 1.35;">
+                    {{ prop.titulo }}
+                  </h4>
+
+                  <!-- Copy Protagonista -->
+                  <div *ngIf="prop.copy"
+                    style="background: rgba(174, 243, 102, 0.08); border-left: 3px solid #AEF366; border-radius: 0 10px 10px 0; padding: 12px 14px;">
+                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
+                      Copy sugerido
                     </div>
-                    <div style="color: #E2E8F0; font-size: 16px; margin-top: 6px;">{{ dato.titulo }}</div>
-                    <div style="color: #A5B4FC; font-size: 14px; margin-top: 2px;">{{ dato.subtitulo }}</div>
+                    <div style="font-size: 15px; font-weight: 600; color: #fff; line-height: 1.45;">
+                      “{{ prop.copy }}”
+                    </div>
                   </div>
+
+                  <!-- CTA Destacado -->
+                  <div *ngIf="prop.cta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
+                    <span style="background: #AEF366; color: #000050; font-size: 12.5px; font-weight: 800; padding: 5px 14px; border-radius: 999px;">
+                      {{ prop.cta }}
+                    </span>
+                  </div>
+
+                  <!-- Justificación -->
+                  <p *ngIf="prop.justificacion" style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.55;">
+                    {{ prop.justificacion }}
+                  </p>
                 </div>
-              </ng-container>
+              </article>
             </div>
-          </div>
 
-          <!-- Oportunidades Tab Content -->
-          <section *ngIf="activeTerritoryTab === 'opportunities'" class="v2-tm-opportunities">
-            <article *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex" class="v2-tm-accordion"
-              [class.active]="selectedOpportunityIndex === opportunity.index">
-              <button type="button" class="v2-tm-accordion-header"
-                [attr.aria-expanded]="selectedOpportunityIndex === opportunity.index"
-                (click)="selectOpportunity(opportunity.index)">
-                <span class="v2-tm-accordion-number">{{ opportunity.numberLabel }}</span>
-                <strong>{{ opportunity.title }}</strong>
-                <div
-                  style="background: rgba(174, 243, 102, 0.15); color: #AEF366; padding: 4px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap;">
-                  {{ opportunity.adaptationCount }} ruta(s) de adaptación
-                </div>
-                <span class="v2-tm-relevance"
-                  [class.v2-tm-relevance-high]="opportunity.relevanceLabel === 'Alta relevancia'"
-                  [class.v2-tm-relevance-med]="opportunity.relevanceLabel === 'Media relevancia'">{{
-                  opportunity.relevanceLabel }}</span>
-                <mat-icon>{{ selectedOpportunityIndex === opportunity.index ? 'expand_less' : 'expand_more'
-                  }}</mat-icon>
+            <p class="v2-tm-empty" *ngIf="!getActiveTerritoryModalProposals().length">
+              No hay adaptaciones disponibles para este territorio.
+            </p>
+
+            <!-- Divulgación Progresiva (Colapsado por defecto): Respaldo de evidencia, racional y guardrails -->
+            <div *ngIf="activeTerritory.creative_adaptation as ca"
+              style="border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 14px; background: rgba(11, 13, 61, 0.65); overflow: hidden;">
+              <button type="button" (click)="showAdaptationEvidenceDrawer = !showAdaptationEvidenceDrawer"
+                style="width: 100%; background: transparent; border: none; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; color: #CBD5E1; font-size: 13px; font-weight: 700; cursor: pointer;">
+                <span style="display: inline-flex; align-items: center; gap: 8px;">
+                  <mat-icon style="color: #AEF366; font-size: 18px; width: 18px; height: 18px;">verified_user</mat-icon>
+                  Ver respaldo de evidencia, racional estratégico y consideraciones
+                </span>
+                <mat-icon>{{ showAdaptationEvidenceDrawer ? 'expand_less' : 'expand_more' }}</mat-icon>
               </button>
-              <div class="v2-tm-opportunity-detail" *ngIf="selectedOpportunityIndex === opportunity.index"
-                style="padding: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;">
-                <!-- Hallazgo -->
-                <div>
-                  <h5
-                    style="color: #fff; font-size: 13px; margin: 0 0 8px 0; display: flex; align-items: center; gap: 4px;">
-                    <mat-icon style="font-size: 16px; width: 16px; height: 16px; color: #AEF366;">search</mat-icon>
-                    Hallazgo
-                  </h5>
-                  <p style="color: #A7AAA5; font-size: 13px;">{{ opportunity.finding }}</p>
-                </div>
-                <!-- Evidencia Visual (Screenshot + Tags) -->
-                <div>
-                  <h5
-                    style="color: #fff; font-size: 13px; margin: 0 0 8px 0; display: flex; align-items: center; gap: 4px;">
-                    <mat-icon style="font-size: 16px; width: 16px; height: 16px; color: #AEF366;">image</mat-icon>
-                    Evidencia Visual
-                  </h5>
-                  <div *ngIf="opportunity.evidenceObj; else txtEvidence"
-                    style="background: #171B19; border: 1px solid #2A302D; border-radius: 8px; overflow: hidden; margin-bottom: 8px;">
-                    <!-- Video Screenshot with timestamp overlay -->
-                    <div
-                      style="position: relative; width: 100%; height: 100px; background: #0A0D0B; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                      <img [src]="getScreenshotForTimestamp(opportunity.evidenceObj.timestamp_s)"
-                        style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;">
-                      <div
-                        style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px;">
-                        00:{{ (opportunity.evidenceObj.timestamp_s < 10 ? '0' : '' ) +
-                          opportunity.evidenceObj.timestamp_s }} </div>
-                      </div>
-                      <div style="padding: 12px;">
-                        <p style="color: #A7AAA5; font-size: 12px; margin: 0 0 8px 0;">{{
-                          opportunity.evidenceObj.descripcion }}</p>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                          <span *ngFor="let tag of opportunity.evidenceObj.tags"
-                            style="background: #2A302D; color: #E2E8F0; font-size: 10px; padding: 2px 6px; border-radius: 4px;">{{
-                            tag }}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <ng-template #txtEvidence>
-                      <p style="color: #A7AAA5; font-size: 13px;">{{ opportunity.evidence }}</p>
-                    </ng-template>
-                  </div>
-                  <!-- Insight -->
-                  <div>
-                    <h5
-                      style="color: #fff; font-size: 13px; margin: 0 0 8px 0; display: flex; align-items: center; gap: 4px;">
-                      <mat-icon style="font-size: 16px; width: 16px; height: 16px; color: #AEF366;">lightbulb</mat-icon>
-                      Insight
-                    </h5>
-                    <p style="color: #A7AAA5; font-size: 13px;">{{ opportunity.insight }}</p>
-                  </div>
-                  <!-- Oportunidad -->
-                  <div>
-                    <h5
-                      style="color: #fff; font-size: 13px; margin: 0 0 8px 0; display: flex; align-items: center; gap: 4px;">
-                      <mat-icon
-                        style="font-size: 16px; width: 16px; height: 16px; color: #AEF366;">track_changes</mat-icon>
-                      Oportunidad Creativa
-                    </h5>
-                    <p style="color: #A7AAA5; font-size: 13px; margin-bottom: 12px;">{{ opportunity.opportunity }}</p>
-                    <div *ngIf="opportunity.suggestedFormat && opportunity.suggestedFormat !== 'Dato no disponible'"
-                      style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 12px; font-size: 12px;">
-                      <div
-                        style="color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">
-                        Ruta de activación</div>
-                      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-weight: 600;">
-                        <span style="color: #AEF366; text-transform: uppercase;">{{ opportunity.intervention ===
-                          'personalize' ? 'Personalize' : 'Amplify' }}</span>
-                        <mat-icon
-                          style="font-size: 14px; width: 14px; height: 14px; color: #666;">arrow_forward</mat-icon>
-                        <span>{{ opportunity.suggestedFormat }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-            </article>
-            <p class="v2-tm-empty" *ngIf="!territoryOpportunities.length">No hay oportunidades disponibles.</p>
-          </section>
 
-          <!-- Adaptaciones Tab Content -->
-          <section *ngIf="activeTerritoryTab === 'adaptations'" class="v2-tm-adaptations">
-            <header class="v2-tm-filter-header"
-              style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
-              <div style="display: flex; justify-content: space-between; align-items: flex-end;">
-                <div>
-                  <h3 style="margin: 0; color: #fff; font-size: 20px; font-weight: 600;">{{ territoryAdaptations.length
-                    }} rutas de adaptación recomendadas</h3>
-                  <p style="margin: 4px 0 0; color: #A7AAA5; font-size: 14px;">Soluciones creativas y formatos sugeridos
-                    a partir de las oportunidades identificadas en este territorio.</p>
-                </div>
-                <div class="v2-tm-filters" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
-                  <button type="button"
-                    style="padding: 6px 16px; border-radius: 999px; background: transparent; border: 1px solid #2A302D; color: #fff; cursor: pointer; font-size: 12px;"
-                    [class.active]="adaptationsOpportunityFilter === 'all'"
-                    (click)="setAdaptationsOpportunityFilter('all')">Todas</button>
-                  <button type="button"
-                    style="padding: 6px 16px; border-radius: 999px; background: transparent; border: 1px solid #2A302D; color: #fff; cursor: pointer; font-size: 12px;"
-                    *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex"
-                    [class.active]="adaptationsOpportunityFilter === opportunity.index"
-                    (click)="setAdaptationsOpportunityFilter(opportunity.index)">Oportunidad {{ opportunity.numberLabel
-                    }}</button>
-                </div>
-              </div>
-            </header>
-            <!-- Framework de Adaptación Creativa (Paso 5: 4 Dimensiones + Copy/CTA + Evidencia) -->
-            <ng-container *ngIf="activeTerritory.creative_adaptation as ca">
-              <!-- Caso A: Mantener Video Máster (opportunity_detected = false) -->
-              <div *ngIf="!ca.opportunity_detected"
-                style="background: rgba(89, 103, 246, 0.14); border: 1px solid rgba(129, 140, 248, 0.4); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                  <mat-icon style="color: #A5B4FC;">movie</mat-icon>
-                  <strong style="color: #fff; font-size: 16px;">Decisión recomendada: Mantener Video Máster</strong>
-                </div>
-                <p style="color: #E2E8F0; font-size: 14px; line-height: 1.55; margin: 0 0 10px;">{{ ca.rationale || ca.opportunity_summary }}</p>
-                <p *ngIf="ca.limitations" style="color: #A5B4FC; font-size: 12.5px; line-height: 1.45; margin: 0;">
-                  <strong>Consideraciones:</strong> {{ ca.limitations }}
-                </p>
-              </div>
-
-              <!-- Caso B: Oportunidad de Adaptación Detectada (4 Dimensiones + Copy/CTA) -->
-              <div *ngIf="ca.opportunity_detected"
-                style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 16px;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
-                  <div>
-                    <div style="color: #AEF366; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px;">
-                      Adaptación Creativa · Framework de 4 Dimensiones
-                    </div>
-                    <div style="color: #fff; font-size: 16px; font-weight: 700; line-height: 1.35;">{{ ca.opportunity_summary }}</div>
-                  </div>
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <span *ngIf="ca.tipo" class="v2-tm-taxonomy" [attr.data-type]="ca.tipo">{{ ca.tipo }}</span>
-                    <span *ngIf="ca.intervencion"
-                      style="background: rgba(174, 243, 102, 0.14); color: #AEF366; font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 700; text-transform: uppercase;">
-                      {{ ca.intervencion === 'personalize' ? 'Personalize' : 'Amplify' }}
-                    </span>
-                    <span *ngIf="getTerritoryFormatLabel(activeTerritory) as fmt"
-                      style="background: rgba(89, 103, 246, 0.25); color: #E2E8F0; border: 1px solid rgba(129, 140, 248, 0.45); font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 700;">
-                      Formato: {{ fmt }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Copy & CTA sugeridos -->
-                <div *ngIf="ca.creative_copy || ca.cta"
-                  style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: rgba(174, 243, 102, 0.06); border: 1px solid rgba(174, 243, 102, 0.2); border-radius: 12px; padding: 14px 16px;">
-                  <div *ngIf="ca.creative_copy">
-                    <div style="color: #AEF366; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Copy sugerido</div>
-                    <div style="color: #fff; font-size: 14px; font-weight: 600; line-height: 1.4;">“{{ ca.creative_copy }}”</div>
-                  </div>
-                  <div *ngIf="ca.cta">
-                    <div style="color: #AEF366; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Llamado a la acción (CTA)</div>
-                    <div style="color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4;">{{ ca.cta }}</div>
-                  </div>
-                </div>
-
-                <!-- Dimensiones activas -->
-                <div *ngIf="getCreativeAdaptationDimensions(activeTerritory) as activeDims"
-                  style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
-                  <div *ngFor="let dim of activeDims"
-                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 14px;">
-                    <div style="display: flex; align-items: center; gap: 6px; color: #AEF366; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
-                      <mat-icon style="font-size: 16px; width: 16px; height: 16px;">{{ dim.icon }}</mat-icon>
-                      <span>{{ dim.label }}</span>
-                    </div>
-                    <p style="color: #CBD5E1; font-size: 12.5px; line-height: 1.45; margin: 0;">{{ dim.text }}</p>
-                  </div>
-                </div>
-
-                <!-- Racional estratégico, Selección de Formato y Limitaciones -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12.5px;">
+              <div *ngIf="showAdaptationEvidenceDrawer"
+                style="padding: 18px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; font-size: 13px;">
                   <div *ngIf="ca.rationale">
                     <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Racional estratégico</div>
-                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.rationale }}</p>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.5;">{{ ca.rationale }}</p>
                   </div>
                   <div *ngIf="ca.format_rationale && ca.format_rationale !== ca.rationale">
-                    <div style="color: #AEF366; font-weight: 700; margin-bottom: 4px;">Por qué este formato</div>
-                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ ca.format_rationale }}</p>
+                    <div style="color: #AEF366; font-weight: 700; margin-bottom: 4px;">Aplicación del formato</div>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.5;">{{ ca.format_rationale }}</p>
                   </div>
                   <div *ngIf="getCreativeAdaptationLimitations(activeTerritory) as limText">
-                    <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Limitaciones / Guardrails</div>
-                    <p style="color: #CBD5E1; margin: 0; line-height: 1.45;">{{ limText }}</p>
+                    <div style="color: #A5B4FC; font-weight: 700; margin-bottom: 4px;">Consideraciones / Guardrails</div>
+                    <p style="color: #CBD5E1; margin: 0; line-height: 1.5;">{{ limText }}</p>
                   </div>
                 </div>
 
-                <!-- Evidencia utilizada (Video + Geo + Brief) -->
-                <div *ngIf="ca.evidence_used && (ca.evidence_used.video_signals?.length || getCreativeAdaptationGeoSignals(activeTerritory).length || ca.evidence_used.brief_signals?.length)"
-                  style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px;">
-                  <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Evidencia utilizada
+                <div *ngIf="ca.evidence_used && (ca.evidence_used.video_signals?.length || getCreativeAdaptationGeoSignals(activeTerritory).length || ca.evidence_used.brief_signals?.length)">
+                  <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    Señales de evidencia utilizadas
                   </div>
                   <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                     <span *ngFor="let sig of ca.evidence_used.video_signals"
-                      style="background: rgba(174, 243, 102, 0.14); border: 1px solid rgba(174, 243, 102, 0.3); color: #AEF366; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
+                      style="background: rgba(174, 243, 102, 0.14); border: 1px solid rgba(174, 243, 102, 0.3); color: #AEF366; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;">
                       Video · {{ sig }}
                     </span>
                     <span *ngFor="let sig of getCreativeAdaptationGeoSignals(activeTerritory)"
-                      style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); color: #C7D2FE; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
-                      Geo · {{ sig }}
+                      style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); color: #C7D2FE; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;">
+                      Territorio · {{ sig }}
                     </span>
                     <span *ngFor="let sig of ca.evidence_used.brief_signals"
-                      style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #E2E8F0; font-size: 11px; padding: 3px 9px; border-radius: 999px;">
+                      style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #E2E8F0; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;">
                       Brief · {{ sig }}
                     </span>
                   </div>
                 </div>
               </div>
-            </ng-container>
+            </div>
+          </ng-container>
+        </section>
 
-            <div class="v2-tm-adaptation-grid">
-              <article class="v2-tm-adaptation-card" *ngFor="let card of filteredTerritoryAdaptations">
-                <div class="v2-tm-card-preview">
-                  <img *ngIf="card.timestamp_s !== undefined" [src]="getScreenshotForTimestamp(card.timestamp_s)"
-                    [alt]="'Preview de ' + card.title">
-                  <img *ngIf="card.timestamp_s === undefined && card.previewUrl" [src]="card.previewUrl"
-                    [alt]="'Preview de ' + card.title">
-                  <span class="v2-tm-preview-pill" [attr.data-opp]="card.sourceOpportunityIndex">{{
-                    card.sourceOpportunityLabel }}</span>
-                </div>
-                <div class="v2-tm-card-body">
-                  <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
-                    <span class="v2-tm-taxonomy" [attr.data-type]="card.classification">{{ card.classification }}</span>
-                    <span *ngIf="card.intervention"
-                      style="background: rgba(174, 243, 102, 0.12); color: #AEF366; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase;">
-                      {{ card.intervention === 'personalize' ? 'Personalize' : 'Amplify' }}
-                    </span>
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- PESTAÑA 2: OPORTUNIDADES E INSIGHTS (CAPA 2: 2 COLUMNAS CLARAS)   -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section *ngIf="activeTerritoryTab === 'opportunities'"
+          style="flex: 1; overflow-y: auto; padding: 28px 36px; display: flex; flex-direction: column; gap: 18px;">
+          <article *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex"
+            style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 16px; overflow: hidden;">
+            <!-- Header de la oportunidad -->
+            <div style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="width: 30px; height: 30px; border-radius: 8px; background: rgba(174, 243, 102, 0.16); color: #AEF366; font-size: 12.5px; font-weight: 800; display: grid; place-items: center;">
+                  {{ opportunity.numberLabel }}
+                </span>
+                <strong style="color: #fff; font-size: 16px;">{{ opportunity.title }}</strong>
+              </div>
+              <span class="v2-tm-relevance"
+                [class.v2-tm-relevance-high]="opportunity.relevanceLabel === 'Alta relevancia'"
+                [class.v2-tm-relevance-med]="opportunity.relevanceLabel === 'Media relevancia'">
+                {{ opportunity.relevanceLabel }}
+              </span>
+            </div>
+
+            <!-- Cuerpo en 2 COLUMNAS LIMPIAS: Izquierda = Evidencia del Video | Derecha = Insight + Oportunidad -->
+            <div style="padding: 22px 24px; display: grid; grid-template-columns: minmax(260px, 38%) 1fr; gap: 28px; align-items: start;">
+              <!-- Izquierda: Evidencia visual del video + Hallazgo -->
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div *ngIf="opportunity.evidenceObj"
+                  style="background: #05052F; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden;">
+                  <div style="position: relative; width: 100%; height: 150px; background: #000; overflow: hidden;">
+                    <img [src]="getScreenshotForTimestamp(opportunity.evidenceObj.timestamp_s)"
+                      style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9;">
+                    <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.82); color: #AEF366; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                      00:{{ (opportunity.evidenceObj.timestamp_s < 10 ? '0' : '') + opportunity.evidenceObj.timestamp_s }}
+                    </div>
                   </div>
-                  <h4>{{ card.title }}</h4>
-                  <p>{{ card.description }}</p>
-                  <div class="v2-tm-format"><small>Formato recomendado</small><strong>{{ card.suggestedFormat
-                      }}</strong></div>
-                  <div *ngIf="card.idealFor?.length" style="margin-top: 12px; margin-bottom: 24px;">
-                    <small style="color: #A7AAA5; font-size: 11px; display: block; margin-bottom: 6px;">Ideal
-                      para</small>
-                    <div class="v2-tm-card-tags" style="gap: 4px;">
-                      <span *ngFor="let ideal of card.idealFor">{{ ideal }}</span>
+                  <div style="padding: 12px 14px;">
+                    <p style="color: #CBD5E1; font-size: 12.5px; margin: 0 0 8px; line-height: 1.45;">
+                      {{ opportunity.evidenceObj.descripcion }}
+                    </p>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <span *ngFor="let tag of opportunity.evidenceObj.tags"
+                        style="background: rgba(89, 103, 246, 0.22); color: #E2E8F0; font-size: 10.5px; padding: 2px 8px; border-radius: 999px;">
+                        {{ tag }}
+                      </span>
                     </div>
                   </div>
                 </div>
-              </article>
+
+                <div>
+                  <h5 style="color: #AEF366; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; display: flex; align-items: center; gap: 5px;">
+                    <mat-icon style="font-size: 15px; width: 15px; height: 15px;">search</mat-icon>
+                    Hallazgo en el video
+                  </h5>
+                  <p style="color: #CBD5E1; font-size: 13.5px; line-height: 1.55; margin: 0;">{{ opportunity.finding }}</p>
+                </div>
+              </div>
+
+              <!-- Derecha: Insight Territorial + Oportunidad Creativa -->
+              <div style="display: flex; flex-direction: column; gap: 18px;">
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px;">
+                  <h5 style="color: #A5B4FC; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; display: flex; align-items: center; gap: 5px;">
+                    <mat-icon style="font-size: 15px; width: 15px; height: 15px;">lightbulb</mat-icon>
+                    Insight territorial
+                  </h5>
+                  <p style="color: #E2E8F0; font-size: 14px; line-height: 1.6; margin: 0;">{{ opportunity.insight }}</p>
+                </div>
+
+                <div style="background: rgba(174, 243, 102, 0.06); border: 1px solid rgba(174, 243, 102, 0.25); border-radius: 12px; padding: 16px 18px;">
+                  <h5 style="color: #AEF366; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; display: flex; align-items: center; gap: 5px;">
+                    <mat-icon style="font-size: 15px; width: 15px; height: 15px;">track_changes</mat-icon>
+                    Oportunidad creativa
+                  </h5>
+                  <p style="color: #fff; font-size: 14.5px; font-weight: 500; line-height: 1.6; margin: 0;">{{ opportunity.opportunity }}</p>
+                </div>
+              </div>
             </div>
-            <p class="v2-tm-empty" *ngIf="!filteredTerritoryAdaptations.length && activeTerritory.creative_adaptation?.opportunity_detected !== false">No hay adaptaciones disponibles para
-              este filtro.</p>
-          </section>
+          </article>
+          <p class="v2-tm-empty" *ngIf="!territoryOpportunities.length">No hay oportunidades disponibles.</p>
+        </section>
 
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- PESTAÑA 3: MAPA Y GEOKEYS (CAPA 3: 65% MAPA + 35% CON 2 SUB-TABS) -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <div *ngIf="activeTerritoryTab === 'context'"
+          style="flex: 1; display: grid; grid-template-columns: 1fr 410px; overflow: hidden;">
+          <!-- Mapa interactivo amplio (65%+) -->
+          <div style="position: relative; overflow: hidden; background: #05052F;">
+            <div id="modal-map-container" class="ca-deckgl-container"
+              style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
+              <div id="modal-deck-tooltip" class="ca-deck-tooltip"></div>
+            </div>
+            <!-- Leyenda limpia flotante -->
+            <div style="position: absolute; bottom: 20px; left: 20px; z-index: 2; background: rgba(5, 5, 47, 0.88); border: 1px solid rgba(89, 103, 246, 0.35); border-radius: 12px; padding: 10px 14px; display: flex; gap: 16px; font-size: 12px; color: #E2E8F0;">
+              <span style="display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: #AEF366; display: inline-block;"></span>
+                GeoKeys de esta categoría
+              </span>
+              <span style="display: inline-flex; align-items: center; gap: 6px;">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: #5967F6; display: inline-block;"></span>
+                Resto de campaña
+              </span>
+            </div>
+          </div>
 
+          <!-- Panel derecho limpio con 2 sub-pestañas: Perfil | GeoKeys (N) -->
+          <div style="display: flex; flex-direction: column; overflow: hidden; border-left: 1px solid rgba(89, 103, 246, 0.18); background: #070838;">
+            <!-- Selector de sub-pestaña -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <button type="button" (click)="activeModalContextSubTab = 'profile'"
+                [style.background]="activeModalContextSubTab === 'profile' ? '#5967F6' : 'rgba(255,255,255,0.05)'"
+                [style.color]="activeModalContextSubTab === 'profile' ? '#fff' : '#CBD5E1'"
+                style="border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                Perfil del territorio
+              </button>
+              <button type="button" (click)="activeModalContextSubTab = 'geokeys'"
+                [style.background]="activeModalContextSubTab === 'geokeys' ? '#5967F6' : 'rgba(255,255,255,0.05)'"
+                [style.color]="activeModalContextSubTab === 'geokeys' ? '#fff' : '#CBD5E1'"
+                style="border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                GeoKeys ({{ getActiveTerritoryGeoKeys().total.toLocaleString() }})
+              </button>
+            </div>
 
+            <!-- SUB-TAB A: PERFIL DEL TERRITORIO (Máx 4 bloques respirables) -->
+            <div *ngIf="activeModalContextSubTab === 'profile'"
+              style="flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 18px;">
+
+              <!-- Bloque 1: KPIs limpios (1 cifra sin contradicción) -->
+              <div *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Op"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.3); border-radius: 12px; padding: 14px;">
+                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">GeoKeys asignadas</div>
+                  <div style="color: #AEF366; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ p75Op.total_geokeys_principal.toLocaleString() }}</div>
+                </div>
+                <div style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 12px; padding: 14px;">
+                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Audiencia adultos</div>
+                  <div style="color: #fff; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ (p75Op.audiencia_adultos || 0).toLocaleString() }}</div>
+                </div>
+              </div>
+
+              <!-- Bloque 2: Resumen del territorio -->
+              <div style="background: #0B0D3D; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px;">
+                <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                  Resumen territorial
+                </div>
+                <p style="color: #E2E8F0; font-size: 13px; line-height: 1.55; margin: 0;">
+                  {{ activeTerritory.resumen || activeTerritory.cultura_local?.perfil_consumidor || 'Territorio con alta afinidad contextual para esta campaña.' }}
+                </p>
+              </div>
+
+              <!-- Bloque 3: Top zonas concentradas -->
+              <div *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex)?.top_municipios?.length"
+                style="background: #0B0D3D; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px;">
+                <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                  Principales zonas concentradas
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  <div *ngFor="let mun of getP75OpportunityForTerritory(selectedTerritoryIndex)!.top_municipios.slice(0, 5)"
+                    style="display: flex; justify-content: space-between; font-size: 13px; color: #E2E8F0;">
+                    <span>{{ mun.municipio }}</span>
+                    <strong style="color: #AEF366;">{{ mun.geokeys.toLocaleString() }}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bloque 4: Presencia en calle (Marcas y negocios reales) -->
+              <div *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Brands"
+                style="background: #0B0D3D; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px;">
+                <div *ngIf="p75Brands.top_marcas?.length || p75Brands.ejemplos_negocios?.length">
+                  <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    Marcas y lugares representativos en calle
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <span *ngFor="let marca of p75Brands.top_marcas.slice(0, 6)"
+                      style="background: rgba(89, 103, 246, 0.24); color: #E2E8F0; font-size: 11.5px; padding: 3px 9px; border-radius: 6px;">
+                      {{ marca }}
+                    </span>
+                    <span *ngFor="let neg of p75Brands.ejemplos_negocios.slice(0, 4)"
+                      style="background: rgba(174, 243, 102, 0.12); border: 1px solid rgba(174, 243, 102, 0.28); color: #E2E8F0; font-size: 11.5px; padding: 3px 9px; border-radius: 6px;">
+                      {{ neg }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB B: LISTADO COMPLETO DE GEOKEYS + DESCARGA CSV -->
+            <div *ngIf="activeModalContextSubTab === 'geokeys'"
+              style="flex: 1; overflow: hidden; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;">
+              <div *ngIf="getActiveTerritoryGeoKeys() as gkList"
+                style="flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <span style="color: #E2E8F0; font-size: 12.5px; font-weight: 700;">
+                    {{ gkList.items.length.toLocaleString() }} de {{ gkList.total.toLocaleString() }} GeoKeys
+                  </span>
+                  <button type="button" *ngIf="gkList.total > 0" (click)="downloadActiveTerritoryGeoKeysCsv()"
+                    style="background: #AEF366; color: #000050; border: none; border-radius: 999px; font-size: 11.5px; font-weight: 800; padding: 5px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                    <mat-icon style="font-size: 14px; width: 14px; height: 14px;">download</mat-icon>
+                    Descargar CSV
+                  </button>
+                </div>
+
+                <input type="text" [(ngModel)]="territoryGeoKeySearch"
+                  placeholder="Buscar por ID GeoKey, municipio o estado..."
+                  style="width: 100%; box-sizing: border-box; background: #05052F; border: 1px solid rgba(89, 103, 246, 0.4); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 12.5px; outline: none;" />
+
+                <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px;">
+                  <div *ngFor="let gk of gkList.items.slice(0, 250)"
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; background: #0B0D3D; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;">
+                    <div style="min-width: 0;">
+                      <div style="color: #AEF366; font-family: monospace; font-size: 12px; font-weight: 600;">{{ gk.geokey }}</div>
+                      <div style="color: #CBD5E1; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ gk.municipio }}, {{ gk.estado }}</div>
+                    </div>
+                    <span *ngIf="gk.adults > 0" style="color: #A5B4FC; font-size: 11.5px; font-weight: 600; white-space: nowrap;">
+                      {{ gk.adults.toLocaleString() }}
+                    </span>
+                  </div>
+                  <div *ngIf="gkList.items.length > 250" style="text-align: center; color: #A5B4FC; font-size: 11.5px; padding: 8px 0;">
+                    Mostrando 250 de {{ gkList.items.length.toLocaleString() }} GeoKeys · Usa el buscador o descarga el CSV completo.
+                  </div>
+                  <div *ngIf="gkList.items.length === 0" style="text-align: center; color: #94A3B8; font-size: 12.5px; padding: 16px 0;">
+                    Sin coincidencias para "{{ territoryGeoKeySearch }}".
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
       </div>
     </div>
   </div>
-
 </div>
 
 <!-- ── CREATIVE EVALUATION (ABCD) MODAL ────────────────────────────────────── -->

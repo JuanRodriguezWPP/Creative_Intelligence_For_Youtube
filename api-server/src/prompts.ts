@@ -842,15 +842,37 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
       "territorio_nombre": "Nombre exacto del territorio recibido",
       "opportunity_detected": true,
       "opportunity_summary": "Descripción breve de la oportunidad y las señales concretas que la sustentan.",
-      "adaptation_dimensions": ["contextualizacion_ocasion_uso", "enfasis_en_beneficios"],
+      "adaptation_dimensions": ["contextualizacion_ocasion_uso", "enfasis_en_beneficios", "adaptacion_cta"],
       "selected_format": "canvas",
       "format_rationale": "Cómo se aplica el formato único recomendado en este territorio específico (o null si opportunity_detected es false).",
       "tipo": "ADAPT",
       "intervencion": "personalize",
       "ideal_para": ["Contexto Territorial", "Relevancia Local"],
       "rationale": "Explicación breve de por qué la adaptación es pertinente (o por qué se recomienda mantener el vídeo master si opportunity_detected es false).",
-      "creative_copy": "Propuesta de copy respetando claims del vídeo/brief (o null si opportunity_detected es false).",
-      "cta": "Propuesta de CTA coherente con el objetivo (o null si opportunity_detected es false).",
+      "creative_copy": "Copy principal sugerido respetando claims del vídeo/brief (o null si opportunity_detected es false).",
+      "cta": "CTA principal coherente con el objetivo (o null si opportunity_detected es false).",
+      "adaptation_proposals": [
+        {
+          "titulo": "Título ejecutivo corto de la propuesta 1 (ej. Conexión con rutina de movilidad urbana)",
+          "dimension": "contextualizacion_ocasion_uso",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "creative_copy": "Propuesta de copy 1 respetando claims del vídeo y brief.",
+          "cta": "Propuesta de CTA 1 coherente con el objetivo.",
+          "momento_sugerido": "Apertura (0-5s) | Durante el video | Cierre (últimos 5s)",
+          "justificacion": "1 frase clara conectando señal del vídeo + contexto del territorio."
+        },
+        {
+          "titulo": "Título ejecutivo corto de la propuesta 2 (ej. Énfasis en atributo clave del producto)",
+          "dimension": "enfasis_en_beneficios",
+          "tipo": "EXPLORE",
+          "intervencion": "amplify",
+          "creative_copy": "Propuesta de copy 2 con ángulo creativo distinto.",
+          "cta": "Propuesta de CTA 2.",
+          "momento_sugerido": "Intermedio | Cierre",
+          "justificacion": "1 frase clara explicando el ángulo diferencial de esta propuesta."
+        }
+      ],
       "evidence_used": {
         "video_signals": ["Señal concreta del análisis del vídeo"],
         "territorial_signals": ["Señal concreta de Overture / P75"],
@@ -860,6 +882,10 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
     }
   ]
 }
+
+REGLA DE PROPUESTAS MÚLTIPLES EN "adaptation_proposals":
+- Cuando opportunity_detected sea true, genera SIEMPRE entre 2 y 3 propuestas distintas en "adaptation_proposals", todas ejecutadas bajo el MISMO formato único recomendado ("recommended_format.format_id"), pero variando el ángulo creativo/dimensión (por ejemplo: 1 enfocada en ocasión de uso/contexto, 1 enfocada en beneficio del producto, y opcionalmente 1 enfocada en personalización geográfica o CTA).
+- Cuando opportunity_detected sea false, devuelve "adaptation_proposals": [].
 
 REGLAS FINALES:
 - Responde estrictamente con el JSON, sin markdown ni texto adicional.
