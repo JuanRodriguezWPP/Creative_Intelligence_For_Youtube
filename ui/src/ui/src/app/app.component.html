@@ -2788,71 +2788,97 @@ limitations under the License.
                 </div>
               </aside>
 
-              <!-- DIV DERECHO: Copy + Posibles Adaptaciones + Territorios/Geos seleccionados SOLO para ESTA categoría -->
+              <!-- DIV DERECHO: Adaptación única de diseño del formato + Zonas seleccionadas SOLO para ESTA categoría -->
               <div *ngIf="getActiveCategoryAdaptationCard() as catCard"
                 style="display: flex; flex-direction: column; gap: 16px;">
 
-                <!-- 1. Copy principal sugerido + CTA -->
-                <div *ngIf="catCard.copy"
-                  style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.35); border-left: 4px solid #AEF366; border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px;">
-                  <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
-                    Copy sugerido para {{ catCard.categoryTitle }}
-                  </div>
-                  <div style="font-size: 17px; font-weight: 700; color: #fff; line-height: 1.5;">
-                    “{{ catCard.copy }}”
-                  </div>
-                  <div *ngIf="catCard.cta" style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
-                    <span style="background: #AEF366; color: #000050; font-size: 12.5px; font-weight: 800; padding: 4px 14px; border-radius: 999px;">
-                      {{ catCard.cta }}
+                <!-- 1. Ficha única de adaptación a nivel de diseño y formato para ESTA categoría -->
+                <div *ngIf="catCard.possibleAdaptations[0] as ad"
+                  style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.32); border-left: 4px solid #AEF366; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                      <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
+                        Adaptación del formato para {{ catCard.categoryTitle }}
+                      </div>
+                      <strong style="font-size: 16px; color: #fff; line-height: 1.35;">{{ ad.titulo }}</strong>
+                    </div>
+                    <span style="background: rgba(89, 103, 246, 0.24); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                      {{ ad.dimensionLabel }}
                     </span>
                   </div>
-                </div>
 
-                <!-- 2. Posibles adaptaciones para ESTA categoría -->
-                <div style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
-                  <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #A5B4FC;">
-                    Posibles adaptaciones para esta categoría ({{ catCard.possibleAdaptations.length }})
-                  </div>
-                  <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <div *ngFor="let ad of catCard.possibleAdaptations"
-                      style="background: #070838; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
-                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                          <span style="background: rgba(174, 243, 102, 0.16); color: #AEF366; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
-                            {{ ad.numberLabel }}
-                          </span>
-                          <strong style="font-size: 14.5px; color: #fff;">{{ ad.titulo }}</strong>
-                        </div>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                          <span style="background: rgba(89, 103, 246, 0.24); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;">
-                            {{ ad.dimensionLabel }}
-                          </span>
-                          <span *ngIf="ad.momento" style="background: rgba(255,255,255,0.08); color: #CBD5E1; font-size: 11px; padding: 2px 9px; border-radius: 999px;">
-                            {{ ad.momento }}
-                          </span>
-                        </div>
+                  <!-- Bloques protagonistas: Ubicación en escena + Construcción y formas en diseño -->
+                  <div *ngIf="ad.escenaYUbicacion || ad.construccionDiseno"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;">
+                    <div *ngIf="ad.escenaYUbicacion"
+                      style="background: #070838; border: 1px solid rgba(89, 103, 246, 0.30); border-radius: 12px; padding: 14px 16px;">
+                      <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 6px;">
+                        Ubicación e integración en escena
                       </div>
-                      <div *ngIf="ad.copy" style="font-size: 13.5px; color: #E2E8F0; line-height: 1.5;">
-                        “{{ ad.copy }}”
+                      <div style="font-size: 13px; color: #E2E8F0; line-height: 1.55;">
+                        {{ ad.escenaYUbicacion }}
                       </div>
-                      <div *ngIf="ad.justificacion" style="font-size: 12px; color: #A5B4FC; line-height: 1.45;">
-                        {{ ad.justificacion }}
+                    </div>
+                    <div *ngIf="ad.construccionDiseno"
+                      style="background: #070838; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 12px; padding: 14px 16px;">
+                      <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 6px;">
+                        Formas y construcción en diseño
+                      </div>
+                      <div style="font-size: 13px; color: #E2E8F0; line-height: 1.55;">
+                        {{ ad.construccionDiseno }}
                       </div>
                     </div>
                   </div>
+
+                  <!-- Elementos visuales y gráficos a incorporar -->
+                  <div *ngIf="ad.elementosIncorporar && ad.elementosIncorporar.length > 0"
+                    style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                    <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-right: 4px;">
+                      Elementos a incorporar:
+                    </span>
+                    <span *ngFor="let el of ad.elementosIncorporar"
+                      style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px;">
+                      {{ el }}
+                    </span>
+                  </div>
+
+                  <!-- Mensaje y CTA únicos integrados en el diseño -->
+                  <div *ngIf="ad.copy || ad.cta"
+                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #94A3B8;">
+                      Mensaje y CTA integrados en el formato
+                    </div>
+                    <div *ngIf="ad.copy" style="font-size: 14.5px; font-weight: 700; color: #fff; line-height: 1.45;">
+                      “{{ ad.copy }}”
+                    </div>
+                    <div *ngIf="ad.cta" style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
+                      <span style="background: #AEF366; color: #000050; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 999px;">
+                        {{ ad.cta }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="ad.justificacion" style="font-size: 12.5px; color: #A5B4FC; line-height: 1.5;">
+                    {{ ad.justificacion }}
+                  </div>
+
+                  <div *ngIf="ad.consideraciones"
+                    style="font-size: 11.5px; color: #94A3B8; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;">
+                    <strong style="color: #CBD5E1;">Consideraciones y validaciones:</strong> {{ ad.consideraciones }}
+                  </div>
                 </div>
 
-                <!-- 3. Todos los territorios / zonas seleccionadas para ESTA categoría -->
+                <!-- 2. Zonas seleccionadas para ESTA categoría -->
                 <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
-                      Territorios y zonas seleccionadas ({{ catCard.totalGeoKeys > 0 ? catCard.totalGeoKeys.toLocaleString() + ' GeoKeys' : catCard.selectedZones.length }})
+                      Zonas seleccionadas ({{ catCard.totalGeoKeys > 0 ? catCard.totalGeoKeys.toLocaleString() + ' zonas' : catCard.selectedZones.length }})
                     </div>
                     <button type="button" (click)="setActiveTerritoryTab('context')"
                       style="background: rgba(174, 243, 102, 0.16); border: 1px solid rgba(174, 243, 102, 0.4); color: #AEF366; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
                       <mat-icon style="font-size: 14px; width: 14px; height: 14px;">map</mat-icon>
-                      <span>Ver en mapa y listado de GeoKeys</span>
+                      <span>Ver en mapa y listado de zonas</span>
                     </button>
                   </div>
                   <div style="display: flex; flex-wrap: wrap; gap: 8px;">

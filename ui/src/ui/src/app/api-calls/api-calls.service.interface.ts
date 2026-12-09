@@ -251,7 +251,7 @@ export interface V2CreativeAdaptationDetail {
     product_value?: string | null;
     creative_structure?: string | null;
   };
-  selected_format: 'branded_bar' | 'video_card' | 'canvas' | 'qr_code' | null;
+  selected_format: 'branded_bar' | 'video_card' | 'canvas' | 'amplification' | 'qr_code' | null;
   format_rationale: string | null;
   ideal_para?: string[];
   creative_copy: string | null;
@@ -264,7 +264,13 @@ export interface V2CreativeAdaptationDetail {
     creative_copy: string;
     cta?: string | null;
     momento_sugerido?: string;
+    escena_y_ubicacion?: string;
+    construccion_diseno?: string;
+    propuesta_creativa?: string;
+    integracion_audiovisual?: string;
+    elementos_incorporar?: string[];
     justificacion?: string;
+    consideraciones?: string;
   }>;
   rationale: string;
   limitations: string | string[];

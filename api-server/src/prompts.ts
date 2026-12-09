@@ -20,6 +20,11 @@
  * prompt customizations.
  */
 
+import {
+  buildFormatsLibraryPromptBlock,
+  CREATIVE_INTELLIGENCE_FORMAT_RULES,
+} from './formats-library';
+
 export const PROMPTS = {
   /**
    * ABCD Business Objectives Evaluation Prompts
@@ -583,6 +588,14 @@ Adicionalmente, se espera que las ideas estén asociadas al pilar ABCD de Google
 **ENFOQUE DE PERSONALIZACIÓN:**
 {{personalizationContext}}
 
+**BIBLIOTECA OFICIAL DE FORMATOS (CREATIVE SERVICES WPP MEDIA):**
+${buildFormatsLibraryPromptBlock('compact')}
+
+**CRITERIOS CLAVE DE FORMATOS:**
+- Recomienda aplicaciones concretas conectadas con escenas reales del video (nunca recomendaciones genéricas).
+- Respeta las restricciones de espacio, tiempo de exposición (ej. 3-5s en Video Card) y legibilidad de cada formato.
+- No asumas que Creative Services producirá las piezas ni que WPP gestiona URLs/tracking si no está confirmado; señala dependencias pendientes (archivos editables, key visual, URL de destino, tracking/UTMs).
+
 **DATOS DE ENTRADA:**
 - **Análisis Original del Video:** {{analysis}}
 - **Segmentos de Video Disponibles (Tiempos y Descripciones):** {{segments}}
@@ -768,31 +781,30 @@ REGLAS FINALES:
 Actúa como especialista en estrategia y adaptación creativa para campañas de vídeo y Advanced TV (CI ADTV YouTube). Tu función NO es generar variantes de copy automáticamente, sino evaluar si la información previamente ejecutada (Video Intelligence + Geo Intelligence/P75 + Brief de campaña) revela una oportunidad creativa real y sustentada y, solo cuando esté justificada, seleccionar el FORMATO OFICIAL más adecuado y proponer la adaptación de copy y/o CTA.
 
 OBJETIVO
-Analiza conjuntamente las 3 fuentes ya ejecutadas:
-1. Video Intelligence (análisis del vídeo master, elementos creativos, escenas y criterios ABCD):
+Analiza conjuntamente las 3 fuentes ya ejecutadas para construir propuestas de adaptación creativa y de diseño REALMENTE INTELIGENTES (uniendo el análisis visual escena por escena del video + la identidad estética de marca + las capacidades y restricciones técnicas del formato oficial):
+1. Video Intelligence (evaluación ABCD + escenas reales del vídeo máster con timestamps, descripción visual y diálogos):
 {{videoAnalysisJson}}
 
-2. Geo Intelligence (territorios caracterizados, oportunidades P75/P50 de Overture Maps, marcas reales y municipios):
+2. Geo Intelligence (territorios caracterizados, señales territoriales, marcas reales y municipios):
 {{geoIntelligenceJson}}
 
-3. Brief y Objetivo de Campaña (marca, audiencia, tono, restricciones y objetivo):
+3. Brief, Objetivo e Identidad Estética de Campaña (marca, colores de marca, tono de comunicación, audiencia, restricciones y objetivo):
 {{campaignBriefJson}}
 
 CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS — ELIGE 1 SOLO FORMATO PARA TODA LA CAMPAÑA)
-Debes seleccionar ÚNICAMENTE 1 (UN SOLO) formato oficial para toda la campaña dentro de estos 4 identificadores, asegurando que ese formato único alinee simultáneamente:
+Debes seleccionar ÚNICAMENTE 1 (UN SOLO) formato oficial para toda la campaña dentro de estos 5 identificadores: "branded_bar", "video_card", "canvas", "amplification", "qr_code", asegurando que ese formato único alinee simultáneamente:
 - El **Objetivo de Negocio** (objetivo_negocio),
 - El **Objetivo de Campaña** (objetivo_campania), y
 - La **Calificación y diagnóstico ABCD** del vídeo máster (evaluacion_creativa: fortalezas y brechas detectadas en Atención, Branding, Conexión y Dirección).
 
-Catálogo exclusivo:
-1. "branded_bar" (Branded Bar): Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido. Ideal para: Branding Continuo, Ofertas y Precios, Consideración, CTA Claro.
-2. "video_card" (Video Card): Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente. Ideal para: Educación de Producto, Storytelling, Cierres Contundentes, Dirección y Engagement.
-3. "canvas" (Canvas): Lienzo perimetral de marca que enmarca el video y amplía el espacio visual alrededor del master para mostrar mensajes territoriales, datos contextuales o elementos gráficos inmersivos. Ideal para: Contexto Territorial, Relevancia Local, Impacto Visual, Atención.
-4. "qr_code" (QR Code): Integración estratégica de un código QR dinámico en pantalla que conecta la experiencia de video en CTV o YouTube directamente con una acción digital desde el celular. Ideal para: Conversión Directa, Tráfico a Landing, Conexión Omnicanal, Activación Móvil.
+BIBLIOTECA OFICIAL DE FORMATOS DE CREATIVE SERVICES (CONOCIMIENTO ESTRUCTURADO):
+${buildFormatsLibraryPromptBlock('full')}
+
+${CREATIVE_INTELLIGENCE_FORMAT_RULES}
 
 REGLA DE FORMATO ÚNICO:
 - Selecciona 1 solo formato ganador en el objeto raíz "recommended_format".
-- TODOS los territorios donde opportunity_detected sea true DEBEN usar exactamente ese mismo "selected_format" (igual a recommended_format.format_id), adaptando únicamente su copy, CTA y enfoque territorial.
+- TODOS los territorios donde opportunity_detected sea true DEBEN usar exactamente ese mismo "selected_format" (igual a recommended_format.format_id), generando propuestas creativas concretas, contextualizadas en escenas reales del video y adaptadas a cada territorio (copy, CTA, elementos visuales/dinámicos, ubicación e integración audiovisual).
 - Si opportunity_detected es false en un territorio, devuelve selected_format: null (se mantiene el Video Máster).
 
 Tipos de intención permitidos en "tipo": "KEEP" | "EXPLORE" | "ADAPT" (o null si opportunity_detected es false).
@@ -821,9 +833,10 @@ REGLAS Y SALVAGUARDAS ESTRICTAS
 - No infieras perfiles, hábitos, comportamientos ni características personales a partir de señales territoriales.
 - No inventes lugares, datos, beneficios, promociones, disponibilidad, direcciones, URLs ni acciones que no estén en los inputs.
 - Respeta el tono, claims, restricciones y lineamientos de marca incluidos en el brief.
-- NUNCA inventes nombres de formato fuera de: "branded_bar", "video_card", "canvas", "qr_code".
-- NUNCA menciones términos estadísticos o técnicos internos ("P75", "P50", "percentil", "share", "densidad/km²", "Overture", "BigQuery") en los textos orientados al cliente ("summary", "opportunity_summary", "rationale", "creative_copy", "cta", "justificacion"); enfócate siempre en el POR QUÉ estratégico y creativo de la selección.
-- Si falta información necesaria, indícalo explícitamente en "limitations" y evita completar vacíos con suposiciones.
+- NUNCA respondas con etiquetas superficiales o repetitivas como "Durante el video", "Cierre" o "Apertura" sin contexto. En cada propuesta debes unir el ANÁLISIS VISUAL REAL de las escenas (qué ocurre, qué personajes/productos aparecen, dónde hay espacio visual libre) con la CONSTRUCCIÓN ESTÉTICA Y DE DISEÑO del formato (ubicación exacta en pantalla, colores de marca, formas, jerarquía, contraste, recorte/foto de producto, logo, CTA, mapa/galería/QR según corresponda al formato).
+- NUNCA inventes nombres de formato fuera de: "branded_bar", "video_card", "canvas", "amplification", "qr_code".
+- NUNCA menciones términos estadísticos o técnicos internos ("P75", "P50", "percentil", "share", "densidad/km²", "Overture", "BigQuery") en los textos orientados al cliente ("summary", "opportunity_summary", "rationale", "creative_copy", "cta", "justificacion", "escena_y_ubicacion", "construccion_diseno", "consideraciones"); enfócate siempre en el POR QUÉ estratégico y creativo de la selección.
+- Si falta información necesaria o existen dependencias de implementación (archivos editables, key visual, manual de marca, URL de destino, tracking/UTMs, acceso a Google Analytics o definición del equipo responsable), indícalo explícitamente en "limitations" y "consideraciones" sin asumir que Creative Services producirá la pieza.
 
 FORMATO DE RESPUESTA (JSON ESTRICTO)
 Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" por cada territorio recibido en Geo Intelligence (respetando su mismo "territorio_id"):
@@ -856,24 +869,17 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
       "cta": "CTA principal coherente con el objetivo (o null si opportunity_detected es false).",
       "adaptation_proposals": [
         {
-          "titulo": "Título ejecutivo corto de la propuesta 1 (ej. Conexión con rutina de movilidad urbana)",
+          "titulo": "Título ejecutivo corto de la adaptación de diseño (ej. Integración de producto y beneficio en escena clave)",
           "dimension": "contextualizacion_ocasion_uso",
           "tipo": "ADAPT",
           "intervencion": "personalize",
-          "creative_copy": "Propuesta de copy 1 respetando claims del vídeo y brief.",
-          "cta": "Propuesta de CTA 1 coherente con el objetivo.",
-          "momento_sugerido": "Apertura (0-5s) | Durante el video | Cierre (últimos 5s)",
-          "justificacion": "1 frase clara conectando señal del vídeo + contexto del territorio."
-        },
-        {
-          "titulo": "Título ejecutivo corto de la propuesta 2 (ej. Énfasis en atributo clave del producto)",
-          "dimension": "enfasis_en_beneficios",
-          "tipo": "EXPLORE",
-          "intervencion": "amplify",
-          "creative_copy": "Propuesta de copy 2 con ángulo creativo distinto.",
-          "cta": "Propuesta de CTA 2.",
-          "momento_sugerido": "Intermedio | Cierre",
-          "justificacion": "1 frase clara explicando el ángulo diferencial de esta propuesta."
+          "escena_y_ubicacion": "Escena exacta del video (ej. Escena 3 · 0:08–0:14) + ubicación espacial precisa en pantalla (ej. Franja inferior respetando área segura sin obstruir al protagonista ni el producto en cuadro; o lienzo perimetral derecho/base mientras el video se reduce en esquina superior izquierda; o frame adicional de 4s al cierre justificado narrativamente). PROHIBIDO poner solo 'Cierre' o 'Durante'.",
+          "construccion_diseno": "Cómo construir exactamente el formato a nivel de diseño: formas y composición gráfica, uso de paleta/colores de marca, jerarquía tipográfica y contraste, integración de fotografía/recorte del producto, personajes u objetos presentes en la escena, logo, galería, mapa o QR según capacidades reales del formato.",
+          "elementos_incorporar": ["Imagen/recorte de producto presente en escena", "Formas y paleta de marca", "Logo institucional", "Mensaje breve + CTA de alto contraste"],
+          "creative_copy": "Copy único integrado dentro del formato (DEBE coincidir exactamente con el creative_copy raíz de esta categoría).",
+          "cta": "CTA único integrado dentro del formato (DEBE coincidir exactamente con el cta raíz de esta categoría).",
+          "justificacion": "1 frase clara conectando la escena real del vídeo + contexto del territorio con el objetivo que refuerza.",
+          "consideraciones": "Restricciones específicas del formato (legibilidad, área segura, exposición 3–5s en Video Card, no competir con la acción) y dependencias pendientes (editables, URL de destino, tracking/UTMs) sin asumir producción por Creative Services."
         }
       ],
       "evidence_used": {
@@ -886,11 +892,13 @@ Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" p
   ]
 }
 
-REGLA DE ADAPTACIONES POR CATEGORÍA EN "adaptations":
+REGLA DE ADAPTACIÓN ÚNICA POR CATEGORÍA EN "adaptations":
 - Genera EXACTAMENTE una entrada en "adaptations" por cada categoría/territorio seleccionado en Geo Intelligence (hasta 5 categorías), respetando su mismo "territorio_id" y "territorio_nombre".
 - Cuando opportunity_detected sea true en una categoría:
   - Usa SIEMPRE el mismo formato único recomendado ("recommended_format.format_id").
-  - Entrega el "creative_copy" y "cta" principal de esa categoría, y genera de 2 a 3 posibles adaptaciones específicas para ESA categoría dentro de "adaptation_proposals".
+  - Genera EXACTAMENTE 1 (UNA SOLA) adaptación en "adaptation_proposals" (longitud = 1). NO generes 2 ni 3 variantes de texto para la misma zona (1 zona = 1 adaptación concreta = 1 line item).
+  - La adaptación debe centrarse en CÓMO CONSTRUIR Y UBICAR EL FORMATO A NIVEL DE DISEÑO (ubicaciones en pantalla según la escena real, formas, colores de marca, integración de producto/personajes/logos/mapas/galerías/QR), NO en inventar múltiples copies sueltos.
+  - El "creative_copy" y "cta" de esa única entrada en "adaptation_proposals[0]" DEBEN ser exactamente los mismos que "creative_copy" y "cta" del nivel superior de la categoría (cero duplicidad ni contradicción).
 - Cuando opportunity_detected sea false: devuelve selected_format: null, creative_copy: null, cta: null y "adaptation_proposals": [].
 
 REGLAS FINALES:
@@ -911,11 +919,10 @@ Cada test debe proponer una intervención ilustrativa (mockup) sobre el asset or
 
 REGLAS ESTRICTAS PARA EL DISEÑO DEL TESTING FRAMEWORK:
 1. **Anclaje en los Datos y Coherencia con el Formato Único Recomendado:** Las recomendaciones deben basarse 100% en las debilidades reales detectadas en ABCD y en el formato único seleccionado en creative_adaptation.recommended_format (aplicado en los territorios donde opportunity_detected = true). NO inventes debilidades ni propongas un formato distinto al seleccionado en creative_adaptation.recommended_format.
-2. **Catálogo Oficial de Formatos (EXCLUSIVO — elige según su uso ideal):**
-   - "branded_bar" (Branded Bar): Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido. Ideal para: Branding Continuo, Ofertas y Precios, Consideración, CTA Claro.
-   - "video_card" (Video Card): Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente. Ideal para: Educación de Producto, Storytelling, Cierres Contundentes, Dirección y Engagement.
-   - "canvas" (Canvas): Lienzo perimetral de marca que enmarca el video y amplía el espacio visual alrededor del master para mostrar mensajes territoriales, datos contextuales o elementos gráficos inmersivos. Ideal para: Contexto Territorial, Relevancia Local, Impacto Visual, Atención.
-   - "qr_code" (QR Code): Integración estratégica de un código QR dinámico en pantalla que conecta la experiencia de video en CTV o YouTube directamente con una acción digital desde el celular. Ideal para: Conversión Directa, Tráfico a Landing, Conexión Omnicanal, Activación Móvil.
+2. **Catálogo Oficial de Formatos (EXCLUSIVO — usa el conocimiento oficial de cada formato):**
+${buildFormatsLibraryPromptBlock('compact')}
+   - Respeta siempre las restricciones de cada formato y NO prometas resultados de medición/escaneos (ej. en QR Code) si no existe un mecanismo de tracking (trackers/UTMs + acceso analítico) confirmado.
+   - NO asumas que Creative Services producirá la pieza si el alcance de producción no está confirmado.
 3. **Hipótesis Clara:** La hipótesis debe conectar directamente la intervención creativa con una métrica de negocio (ej. "Incluir un CTA en formato Video Card aumentará el CTR en audiencias de alta movilidad").
 4. **Métricas de Éxito Reales:** Propón 2 a 3 métricas estándar de YouTube Ads o Brand Lift alineadas al objetivo (Ej: VTR, Ad Recall, CTR, Consideración de marca).
 5. **Naturaleza Ilustrativa:** El test representa una hipótesis metodológica para validar soluciones en campaña, no una variante pre-renderizada ni medida previamente.

@@ -1288,8 +1288,11 @@ export class AppComponent {
       tipo: string;
       copy: string;
       cta: string;
-      momento: string;
+      escenaYUbicacion?: string;
+      construccionDiseno?: string;
+      elementosIncorporar?: string[];
       justificacion: string;
+      consideraciones?: string;
     }>;
     selectedZones: Array<{ label: string; geokeys: number }>;
     totalGeoKeys: number;
@@ -3821,8 +3824,11 @@ export class AppComponent {
       tipo: string;
       copy: string;
       cta: string;
-      momento: string;
+      escenaYUbicacion?: string;
+      construccionDiseno?: string;
+      elementosIncorporar?: string[];
       justificacion: string;
+      consideraciones?: string;
     }>;
     selectedZones: Array<{ label: string; geokeys: number }>;
     totalGeoKeys: number;
@@ -3854,33 +3860,45 @@ export class AppComponent {
         tipo: string;
         copy: string;
         cta: string;
-        momento: string;
+        escenaYUbicacion?: string;
+        construccionDiseno?: string;
+        elementosIncorporar?: string[];
         justificacion: string;
+        consideraciones?: string;
       }> = [];
 
       if (opportunityDetected) {
         if (ca?.adaptation_proposals && ca.adaptation_proposals.length > 0) {
-          possibleAdaptations = ca.adaptation_proposals.map((p, pIdx) => ({
-            numberLabel: String(pIdx + 1).padStart(2, '0'),
-            titulo: p.titulo || `Adaptación 0${pIdx + 1}`,
-            dimensionLabel: this.formatDimensionLabel(p.dimension),
-            tipo: p.tipo || ca.tipo || 'ADAPT',
-            copy: p.creative_copy || '',
-            cta: p.cta || ca.cta || '',
-            momento: p.momento_sugerido || '',
-            justificacion: p.justificacion || '',
-          }));
+          const p = ca.adaptation_proposals[0];
+          possibleAdaptations = [
+            {
+              numberLabel: '01',
+              titulo: p.titulo || ca.opportunity_summary || `Adaptación para ${this.getTerritoryName(ter)}`,
+              dimensionLabel: this.formatDimensionLabel(p.dimension),
+              tipo: p.tipo || ca.tipo || 'ADAPT',
+              copy: p.creative_copy || ca.creative_copy || '',
+              cta: p.cta || ca.cta || '',
+              escenaYUbicacion: p.escena_y_ubicacion || p.integracion_audiovisual || p.momento_sugerido || '',
+              construccionDiseno: p.construccion_diseno || p.propuesta_creativa || ca.format_rationale || '',
+              elementosIncorporar: Array.isArray(p.elementos_incorporar) ? p.elementos_incorporar : [],
+              justificacion: p.justificacion || ca.rationale || '',
+              consideraciones: p.consideraciones || '',
+            },
+          ];
         } else if (ter.adaptaciones && ter.adaptaciones.length > 0) {
-          possibleAdaptations = ter.adaptaciones.map((ad, pIdx) => ({
-            numberLabel: String(pIdx + 1).padStart(2, '0'),
-            titulo: ad.titulo || `Adaptación 0${pIdx + 1}`,
-            dimensionLabel: 'Adaptación Territorial',
-            tipo: ad.tipo || 'ADAPT',
-            copy: ad.descripcion || '',
-            cta: ca?.cta || '',
-            momento: '',
-            justificacion: '',
-          }));
+          const ad = ter.adaptaciones[0];
+          possibleAdaptations = [
+            {
+              numberLabel: '01',
+              titulo: ad.titulo || `Adaptación para ${this.getTerritoryName(ter)}`,
+              dimensionLabel: 'Adaptación Territorial',
+              tipo: ad.tipo || 'ADAPT',
+              copy: ca?.creative_copy || ad.descripcion || '',
+              cta: ca?.cta || '',
+              construccionDiseno: ca?.format_rationale || '',
+              justificacion: ca?.rationale || '',
+            },
+          ];
         } else if (ca?.creative_copy) {
           possibleAdaptations = [
             {
@@ -3892,7 +3910,7 @@ export class AppComponent {
               tipo: ca.tipo || 'ADAPT',
               copy: ca.creative_copy,
               cta: ca.cta || '',
-              momento: '',
+              construccionDiseno: ca.format_rationale || '',
               justificacion: ca.rationale || '',
             },
           ];
@@ -5125,17 +5143,27 @@ export class AppComponent {
               };
             }
 
-            // ── PASO 5 (REAL): Adaptación Creativa (4 dimensiones + Selección de Formato + Copy/CTA) ──
+            // ── PASO 5 (REAL): Adaptación Creativa (4 dimensiones + Selección de Formato + Diseño y Copy/CTA) ──
             this.advanceStep(5);
             try {
-              const videoAnalysisJson = JSON.stringify(this.compassData.evaluacion_creativa || {});
+              const videoAnalysisJson = JSON.stringify({
+                evaluacion_creativa: this.compassData.evaluacion_creativa || {},
+                escenas_del_video: escenasDelVideo,
+              });
               const geoIntelligenceForAdaptation = JSON.stringify({
                 geo_intelligence: this.compassData.geo_intelligence,
                 geokey_p75: (this.compassData as any).geokey_p75 || null,
               });
+              const brandColors = [this.brandColor, this.brandColor2, this.brandColor3].filter(Boolean);
               const campaignBriefJson = JSON.stringify({
                 meta: this.compassData.meta,
                 contexto_campania: this.compassData.contexto_campania,
+                identidad_estetica: {
+                  marca: this.brandName || this.compassData.meta?.brand || '',
+                  colores_marca: brandColors,
+                  tono_comunicacion: this.communicationTone || '',
+                  lineamientos_marca: this.brandGuidelines || '',
+                },
               });
 
               const adaptationRaw = await firstValueFrom(
@@ -5172,6 +5200,9 @@ export class AppComponent {
                     ter.creative_adaptation = matched;
                     // Sincronizar TODAS las propuestas (2-3) con el formato único hacia ter.adaptaciones
                     if (matched.opportunity_detected && matched.selected_format) {
+                      if (Array.isArray(matched.adaptation_proposals) && matched.adaptation_proposals.length > 1) {
+                        matched.adaptation_proposals = [matched.adaptation_proposals[0]];
+                      }
                       const proposals = Array.isArray(matched.adaptation_proposals) && matched.adaptation_proposals.length > 0
                         ? matched.adaptation_proposals
                         : [

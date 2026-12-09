@@ -185,7 +185,7 @@ export interface V2GeoIntelligence {
 // CATÁLOGO OFICIAL DE FORMATOS DE CREATIVE SERVICES (IDs Estables)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type CreativeFormatId = 'branded_bar' | 'video_card' | 'canvas' | 'qr_code';
+export type CreativeFormatId = 'branded_bar' | 'video_card' | 'canvas' | 'amplification' | 'qr_code';
 
 export interface CreativeFormatDefinition {
   id: CreativeFormatId;
@@ -200,33 +200,41 @@ export const CREATIVE_FORMATS_CATALOG: Record<CreativeFormatId, CreativeFormatDe
   branded_bar: {
     id: 'branded_bar',
     name: 'Branded Bar',
-    description: 'Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido.',
+    description: 'Elemento gráfico superpuesto en la parte superior o inferior del video que capta atención y destaca mensajes, promociones o recursos de marca sin interrumpir la reproducción.',
     previewAssetUrl: 'assets/formats/branded_bar.png',
-    idealFor: ['Branding Continuo', 'Ofertas y Precios', 'Consideración', 'CTA Claro'],
+    idealFor: ['Brand Awareness', 'Intención de compra', 'Ad Recall', 'Refuerzo sin interrupción'],
     capabilities: ['amplify', 'personalize'],
   },
   video_card: {
     id: 'video_card',
     name: 'Video Card',
-    description: 'Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente.',
+    description: 'Frame adicional de 3 a 5 segundos al inicio, durante o al cierre del video para presentar información complementaria (mapas, galerías, textos, legales, CTA o QR).',
     previewAssetUrl: 'assets/formats/video_card.png',
-    idealFor: ['Educación de Producto', 'Storytelling', 'Cierres Contundentes', 'Dirección y Engagement'],
+    idealFor: ['Brand Awareness', 'Intención de compra', 'Ad Recall', 'Información Complementaria'],
     capabilities: ['personalize', 'amplify'],
   },
   canvas: {
     id: 'canvas',
     name: 'Canvas',
-    description: 'Lienzo perimetral de marca que enmarca el video y amplía el espacio visual alrededor del master para mostrar mensajes territoriales, datos contextuales o elementos gráficos inmersivos.',
+    description: 'Formato en el que el video original se reduce mientras aparece un lienzo gráfico de marca a su alrededor para integrar mensajes, ofertas, productos, galerías o QR sin ocultar el contenido.',
     previewAssetUrl: 'assets/formats/canvas.png',
-    idealFor: ['Contexto Territorial', 'Relevancia Local', 'Impacto Visual', 'Atención'],
+    idealFor: ['Brand Awareness', 'Intención de compra', 'Ad Recall', 'Comunicación Ampliada'],
     capabilities: ['personalize', 'amplify'],
+  },
+  amplification: {
+    id: 'amplification',
+    name: 'Amplification',
+    description: 'Solución que aprovecha los recursos audiovisuales existentes para crear nuevas versiones y formatos adaptados a diferentes dispositivos y momentos de consumo (Social 9:16, CTV).',
+    previewAssetUrl: 'assets/formats/original_creative.png',
+    idealFor: ['Brand Awareness', 'Ampliación de Alcance', 'Social 9:16 y CTV', 'Optimización de Assets'],
+    capabilities: ['amplify', 'personalize'],
   },
   qr_code: {
     id: 'qr_code',
     name: 'QR Code',
-    description: 'Integración estratégica de un código QR dinámico en pantalla que conecta la experiencia de video en CTV o YouTube directamente con una acción digital desde el celular.',
+    description: 'Integración de un código QR dentro del video (independiente o dentro de Video Card/Canvas) para conectar la pantalla con el dispositivo móvil hacia una página de producto o acción digital.',
     previewAssetUrl: 'assets/formats/qr_code.png',
-    idealFor: ['Conversión Directa', 'Tráfico a Landing', 'Conexión Omnicanal', 'Activación Móvil'],
+    idealFor: ['Brand Awareness', 'Intención de compra', 'Conversión', 'Activación Móvil'],
     capabilities: ['personalize', 'amplify'],
   },
 };
