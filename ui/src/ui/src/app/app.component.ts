@@ -92,6 +92,22 @@ import { SegmentsListComponent } from './segments-list/segments-list.component';
 import { VideoComboComponent } from './video-combo/video-combo.component';
 import { CreativeServicesSectionComponent } from './report/creative-services-section/creative-services-section.component';
 import { TestingFrameworkSectionComponent } from './report/testing-framework-section/testing-framework-section.component';
+import { AppShellComponent, CiNavSection } from './layout/app-shell/app-shell.component';
+import { DashboardComponent, DashboardDraftSummary } from './features/dashboard/dashboard.component';
+import { MyAnalysesComponent } from './features/my-analyses/my-analyses.component';
+import { KnowledgeComponent, KnowledgeTopic } from './features/knowledge/knowledge.component';
+import { ReportHeroComponent } from './features/report/report-hero/report-hero.component';
+import { ReportNavComponent } from './features/report/report-nav/report-nav.component';
+import {
+  createDefaultEditorialConfig,
+  EditorialConfig,
+  ReportStage,
+} from './features/report/editorial-config.model';
+import { VideoTimelineComponent } from './features/report/video-timeline/video-timeline.component';
+import { FormatPreviewComponent } from './features/report/format-preview/format-preview.component';
+import { DemoBannerComponent } from './dev-demo/demo-banner.component';
+import { DemoScenarioId, REPORT_DEMO_SCENARIOS } from './dev-demo/report-demo.fixtures';
+import { CiStepperComponent } from './shared/ci-stepper/ci-stepper.component';
 import {
   CREATIVE_FORMATS_CATALOG,
   CreativeFormatId,
@@ -527,6 +543,16 @@ export const DEFAULT_MOCK_TERRITORIOS = [
     MatStepperModule,
     CreativeServicesSectionComponent,
     TestingFrameworkSectionComponent,
+    AppShellComponent,
+    DashboardComponent,
+    MyAnalysesComponent,
+    KnowledgeComponent,
+    ReportHeroComponent,
+    ReportNavComponent,
+    VideoTimelineComponent,
+    FormatPreviewComponent,
+    DemoBannerComponent,
+    CiStepperComponent,
     CdkDrag,
   ],
   templateUrl: './app.component.html',
@@ -537,6 +563,204 @@ export const DEFAULT_MOCK_TERRITORIOS = [
   ],
 })
 export class AppComponent {
+  activeNavSection: CiNavSection = 'dashboard';
+  activeKnowledgeTopic: KnowledgeTopic = 'landing';
+  isDemoMode = false;
+  activeDemoScenario: DemoScenarioId = 'full';
+  reportStage: ReportStage = 'explore';
+  editorialConfig: EditorialConfig = createDefaultEditorialConfig(null);
+  @ViewChild(AppShellComponent) appShellComponent?: AppShellComponent;
+
+  setReportStage(stage: ReportStage): void {
+    this.reportStage = stage;
+    this.isReportEditMode = stage === 'prepare';
+    if (stage === 'prepare' && !this.editorialConfig.selectedTerritoryIds.length && this.ciData) {
+      this.editorialConfig = createDefaultEditorialConfig(this.ciData);
+    }
+  }
+
+  enterDemoMode(scenario: DemoScenarioId = 'full'): void {
+    const fixture = REPORT_DEMO_SCENARIOS[scenario] || REPORT_DEMO_SCENARIOS.full;
+    this.isDemoMode = true;
+    this.activeDemoScenario = fixture.id;
+    this.isSharedClientView = false;
+    this.isReportEditMode = false;
+    this.brandName = fixture.brandName;
+    this.campaignName = fixture.campaignName;
+    this.campaignObjective = fixture.campaignObjective;
+    this.country = fixture.country;
+    this.videoPath = fixture.videoPath;
+    this.selectedFileThumbnail = fixture.thumbnail;
+    this.avSegments = JSON.parse(JSON.stringify(fixture.avSegments));
+    this.ciData = JSON.parse(JSON.stringify(fixture.ciData));
+    this.reportStage = 'explore';
+    this.editorialConfig = createDefaultEditorialConfig(this.ciData);
+    this.geoP75Result = fixture.geoP75Result
+      ? JSON.parse(JSON.stringify(fixture.geoP75Result))
+      : null;
+    this.isAnalysisComplete = true;
+    this.activeNavSection = 'new-analysis';
+    if (this.stepper) {
+      this.stepper.selectedIndex = 2;
+    }
+    this.cdRef.detectChanges();
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+  }
+
+  exitDemoMode(): void {
+    this.isDemoMode = false;
+    this.isReportEditMode = false;
+    this.isAnalysisComplete = false;
+    this.ciData = null;
+    this.avSegments = undefined;
+    this.videoPath = undefined;
+    this.selectedFileThumbnail = '';
+    this.brandName = '';
+    this.campaignName = '';
+    this.campaignObjective = '';
+    this.country = '';
+    this.activeNavSection = 'dashboard';
+    this.wizardStep = 0;
+    if (this.stepper) {
+      this.stepper.selectedIndex = 0;
+    }
+    this.cdRef.detectChanges();
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+  }
+
+  onNavSectionChange(section: CiNavSection): void {
+    if (this.wizardStep > 0 && (this.brandName || this.campaignName || this.country || this.selectedCountries.length)) {
+      this.saveWizardDraft();
+    }
+    this.activeNavSection = section;
+    if (section === 'dashboard') {
+      this.wizardStep = 0;
+      if (this.stepper) this.stepper.selectedIndex = 0;
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    } else if (section === 'my-analyses') {
+      this.wizardStep = 0;
+      if (this.stepper) this.stepper.selectedIndex = 0;
+      if (!this.previousRuns) {
+        this.refreshDashboardRuns();
+      }
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    } else if (section === 'knowledge') {
+      this.wizardStep = 0;
+      this.activeKnowledgeTopic = 'landing';
+      if (this.stepper) this.stepper.selectedIndex = 0;
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    } else if (section === 'new-analysis') {
+      if (this.wizardStep === 0) {
+        this.startWizard();
+      }
+      if (this.stepper) this.stepper.selectedIndex = 0;
+    }
+  }
+
+  openKnowledgeTopic(topic: KnowledgeTopic): void {
+    this.activeKnowledgeTopic = topic;
+    this.activeNavSection = 'knowledge';
+    this.wizardStep = 0;
+    if (this.stepper) this.stepper.selectedIndex = 0;
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+  }
+
+  get dashboardDraftSummary(): DashboardDraftSummary | null {
+    try {
+      const raw = localStorage.getItem('ci-wizard-draft');
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || (!d.brandName && !d.campaignName && !d.country && !(d.selectedCountries?.length))) {
+        return null;
+      }
+      return {
+        brandName: d.brandName || '',
+        campaignName: d.campaignName || '',
+        countries: Array.isArray(d.selectedCountries) && d.selectedCountries.length
+          ? d.selectedCountries.join(', ')
+          : (d.country || ''),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  discardWizardDraft(): void {
+    try {
+      localStorage.removeItem('ci-wizard-draft');
+    } catch {}
+    this.brandName = '';
+    this.campaignName = '';
+    this.country = '';
+    this.selectedCountries = [];
+    this.advertiserName = '';
+    this.activationDate = '';
+    this.internalReference = '';
+    this.campaignObjective = '';
+    this.businessObjective = '';
+    this.targetAudience = '';
+    this.communicationTone = '';
+    this.campaignDescription = '';
+    this.assetComments = '';
+    this.specialConsiderations = '';
+    this.geoCsvFileName = '';
+    this.geoCsvSummary = '';
+    this.selectedFile = undefined;
+    this.selectedHistoryRun = '';
+    this.wizardStep = 0;
+    this.snackBar.open('Borrador descartado.', 'Cerrar', { duration: 2500 });
+  }
+
+  openRunFromDashboard(runFolder: string): void {
+    this.selectedHistoryRun = runFolder;
+    this.onHistoryRunSelected();
+    this.activeNavSection = 'new-analysis';
+    this.restoreWizardDraft();
+    this.loadGeoCatalogStats();
+    this.setWizardStep(3);
+  }
+
+  loadingDashboardRuns = false;
+  runsError = '';
+
+  refreshDashboardRuns(): void {
+    this.loadingDashboardRuns = true;
+    this.runsError = '';
+    this.apiCallsService.getRunsFromGcs().subscribe({
+      next: (result) => {
+        this.previousRuns = result.runs || [];
+        this.loadingDashboardRuns = false;
+        this.cdRef.detectChanges();
+      },
+      error: (err) => {
+        this.runsError = err?.error?.error || err?.message || 'Error al consultar las corridas en el servidor.';
+        this.loadingDashboardRuns = false;
+        this.cdRef.detectChanges();
+      },
+    });
+  }
+
+  reuseVideoFromMyAnalyses(runFolder: string): void {
+    this.selectedHistoryRun = runFolder;
+    this.onHistoryRunSelected();
+    this.activeNavSection = 'new-analysis';
+    this.restoreWizardDraft();
+    this.loadGeoCatalogStats();
+    const targetStep = this.section1Complete && this.section2Complete ? 3 : 1;
+    this.setWizardStep(targetStep);
+    const shortName = runFolder.split('--')[0] || runFolder;
+    this.snackBar.open(`Vídeo «${shortName}» preseleccionado para tu nuevo análisis.`, 'Cerrar', { duration: 3500 });
+  }
+
+  openExistingRunFromHistory(runFolder: string): void {
+    this.selectedHistoryRun = runFolder;
+    this.loadPreviousRun(runFolder);
+  }
+
+  openShellGuide(): void {
+    this.appShellComponent?.openOnboarding();
+  }
+
   territorialExamples = [
     { name: 'Ciudad de México', type: 'Área Metropolitana', opportunities: 4, adaptations: 2, bg: 'assets/territories/cdmx_territory.png' },
     { name: 'Guadalajara', type: 'Zona Metropolitana', opportunities: 3, adaptations: 1, bg: 'assets/territories/guadalajara_territory.png' },
@@ -788,6 +1012,8 @@ export class AppComponent {
   isReportEditMode = false;
   activeEditFieldId: string | null = null;
   openEditorAccordion: string = 'hero';
+  openTerritoryEditorIndex: number | null = 0;
+  confirmDeleteTerritoryIndex: number | null = null;
 
   // Editable titles and static copy
   reportHeroKicker = 'REPORTE';
@@ -796,11 +1022,11 @@ export class AppComponent {
   reportHeroDesc = 'Analizamos tu contenido, entendemos el contexto de activación, identificamos oportunidades por territorio y las convertimos en adaptaciones creativas.';
   reportMetaFormat = 'Video';
 
-  sec01Title = 'Creative Evaluation & Interpretation';
-  sec01Subtitle = 'Evaluación ABCD y diagnóstico creativo';
+  sec01Title = 'Diagnóstico Creativo ABCD';
+  sec01Subtitle = 'Evaluación base de la pieza original y sus cuatro dimensiones';
 
-  sec02Title = 'Territorial Context & Creative Opportunities';
-  sec02Subtitle = 'Del contexto territorial a la oportunidad creativa.';
+  sec02Title = 'Inteligencia Territorial y Oportunidades';
+  sec02Subtitle = 'Del contexto geográfico a las propuestas de adaptación creativa.';
 
   sec03Title = 'Creative Solutions';
   sec03Subtitle = 'Personalize & Amplify · Format Matching · Creative Services';
@@ -869,6 +1095,63 @@ export class AppComponent {
 
   toggleEditorAccordion(section: string): void {
     this.openEditorAccordion = this.openEditorAccordion === section ? '' : section;
+    this.confirmDeleteTerritoryIndex = null;
+    if (this.openEditorAccordion) {
+      this.scheduleEditorAutoResize();
+    }
+  }
+
+  toggleTerritoryEditorAccordion(idx: number): void {
+    this.openTerritoryEditorIndex = this.openTerritoryEditorIndex === idx ? null : idx;
+    this.confirmDeleteTerritoryIndex = null;
+    if (this.openTerritoryEditorIndex !== null) {
+      this.selectEditField('geo-territory-' + idx);
+      this.scheduleEditorAutoResize();
+    }
+  }
+
+  requestDeleteTerritory(idx: number, event: Event): void {
+    event.stopPropagation();
+    this.confirmDeleteTerritoryIndex = this.confirmDeleteTerritoryIndex === idx ? null : idx;
+  }
+
+  cancelDeleteTerritory(event: Event): void {
+    event.stopPropagation();
+    this.confirmDeleteTerritoryIndex = null;
+  }
+
+  confirmDeleteTerritory(idx: number, event: Event): void {
+    event.stopPropagation();
+    this.confirmDeleteTerritoryIndex = null;
+    this.removeTerritory(idx);
+    if (this.openTerritoryEditorIndex === idx) {
+      this.openTerritoryEditorIndex = 0;
+    } else if (this.openTerritoryEditorIndex !== null && this.openTerritoryEditorIndex > idx) {
+      this.openTerritoryEditorIndex = this.openTerritoryEditorIndex - 1;
+    }
+    this.scheduleEditorAutoResize();
+  }
+
+  autoResizeTextarea(event: Event): void {
+    const el = event.target as HTMLTextAreaElement | null;
+    if (!el) return;
+    this.resizeTextareaElement(el);
+  }
+
+  private resizeTextareaElement(el: HTMLTextAreaElement): void {
+    el.style.height = 'auto';
+    const maxHeight = el.classList.contains('v2-editor-textarea--subtitle') ? 120 : 260;
+    const nextHeight = Math.min(el.scrollHeight, maxHeight);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  }
+
+  private scheduleEditorAutoResize(): void {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => {
+      const nodes = document.querySelectorAll<HTMLTextAreaElement>('.v2-editor-textarea--auto, .v2-editor-textarea--subtitle');
+      nodes.forEach((el) => this.resizeTextareaElement(el));
+    }, 30);
   }
 
   selectEditField(fieldId: string): void {
@@ -1034,6 +1317,10 @@ export class AppComponent {
   }
 
   saveReportChanges(): void {
+    if (this.isDemoMode) {
+      this.snackBar.open('Modo Demostración activo: los datos ficticios no se guardan ni se publican.', 'Cerrar', { duration: 3500 });
+      return;
+    }
     if (this.ciData?.meta) {
       this.ciData.meta.brand = this.brandName || this.ciData.meta.brand;
       this.ciData.meta.campaign = this.campaignName || this.ciData.meta.campaign;
@@ -1119,6 +1406,10 @@ export class AppComponent {
 
   /** Descarga el reporte JSON Y genera/guarda en DB + GCS una URL única para el cliente. */
   downloadAndCreateClientUrl(event?: Event): void {
+    if (this.isDemoMode) {
+      this.snackBar.open('Modo Demostración activo: los datos ficticios no se guardan ni se publican.', 'Cerrar', { duration: 3500 });
+      return;
+    }
     if (event) event.preventDefault();
     if (!this.ciData) return;
 
@@ -1253,7 +1544,7 @@ export class AppComponent {
   selectedTerritoryIndex = 0;
   territoryGeoKeySearch = '';
   activeAdaptationShowcaseFilter: 'all' | number = 'all';
-  activeTerritoryTab: 'context' | 'opportunities' | 'adaptations' = 'adaptations';
+  activeTerritoryTab: 'opportunities' | 'adaptations' | 'context' = 'opportunities';
   activeModalContextSubTab: 'profile' | 'geokeys' = 'profile';
   showAdaptationEvidenceDrawer = false;
   selectedOpportunityIndex = 0;
@@ -1331,7 +1622,7 @@ export class AppComponent {
     return chips.filter((value, index, values) => value.length > 0 && values.indexOf(value) === index);
   }
 
-  openTerritoryModal(index: number, initialTab: 'adaptations' | 'opportunities' | 'context' = 'adaptations'): void {
+  openTerritoryModal(index: number, initialTab: 'opportunities' | 'adaptations' | 'context' = 'opportunities'): void {
     this.selectTerritory(index);
     this.activeTerritoryTab = initialTab;
     this.activeModalContextSubTab = 'profile';
@@ -1360,7 +1651,7 @@ export class AppComponent {
     }
   }
 
-  setActiveTerritoryTab(tab: 'context' | 'opportunities' | 'adaptations'): void {
+  setActiveTerritoryTab(tab: 'opportunities' | 'adaptations' | 'context'): void {
     this.activeTerritoryTab = tab;
     if (tab === 'context') setTimeout(() => this.initModalGeoMap(), 120);
   }
@@ -1656,19 +1947,19 @@ export class AppComponent {
   geoCsvFileName = '';
 
   get wizardProgressNodes(): number[] {
-    return this.wizardStep === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
+    return [1, 2, 3, 4];
   }
 
   get wizardStepLabel(): string {
-    return this.wizardStep === 5 ? '05 / 05' : `0${this.wizardStep} / 04`;
+    return `0${Math.min(Math.max(this.wizardStep, 1), 4)} / 04`;
   }
 
   get canContinueWizard(): boolean {
     switch (this.wizardStep) {
       case 1: return this.section1Complete;
       case 2: return this.section2Complete;
-      case 3: return !!(this.geoCsvSummary && this.hasGeoData);
-      case 4: return !!(this.selectedFile || this.selectedHistoryRun);
+      case 3: return !!(this.geoCsvSummary && this.hasGeoData) && !!(this.selectedFile || this.selectedHistoryRun);
+      case 4: return true;
       default: return false;
     }
   }
@@ -1691,6 +1982,7 @@ export class AppComponent {
   }
 
   startWizard() {
+    this.activeNavSection = 'new-analysis';
     this.restoreWizardDraft();
     this.loadGeoCatalogStats();
     this.setWizardStep(1);
@@ -1952,22 +2244,28 @@ export class AppComponent {
   }
 
   wizardNext() {
-    if (this.wizardStep < 5 && this.canContinueWizard) {
+    if (this.wizardStep < 4 && this.canContinueWizard) {
+      this.saveWizardDraft();
       this.setWizardStep(this.wizardStep + 1);
     }
   }
 
   wizardBack() {
-    if (this.wizardStep > 0) this.setWizardStep(this.wizardStep - 1);
+    if (this.wizardStep <= 1) {
+      this.activeNavSection = 'dashboard';
+      this.wizardStep = 0;
+    } else {
+      this.setWizardStep(this.wizardStep - 1);
+    }
   }
 
-  /** Navegación directa (p. ej. "Editar" en el resumen): sólo a pasos ya habilitados. */
+  /** Navegación directa (p. ej. stepper o "Editar" en el resumen): sólo a pasos ya habilitados. */
   wizardGoTo(step: number) {
     if (
       step <= 1 ||
       (step === 2 && this.section1Complete) ||
-      (step === 3 && this.section2Complete) ||
-      (step >= 4 && this.section2Complete && !!(this.geoCsvSummary && this.hasGeoData))
+      (step === 3 && this.section1Complete && this.section2Complete) ||
+      (step >= 4 && this.section1Complete && this.section2Complete && !!(this.geoCsvSummary && this.hasGeoData) && !!(this.selectedFile || this.selectedHistoryRun))
     ) {
       this.setWizardStep(step);
     }
@@ -1976,7 +2274,7 @@ export class AppComponent {
   private setWizardStep(step: number) {
     this.wizardStep = step;
     this.openSection = Math.min(Math.max(step, 1), 4);
-    setTimeout(() => document.querySelector('.ciw-shell')?.scrollIntoView({ block: 'start' }));
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }));
   }
 
   onWizardDragOver(event: DragEvent, zone: 'geo' | 'video') {
@@ -4056,7 +4354,10 @@ export class AppComponent {
     const catName = (activeP75?.nombre || this.activeTerritory?.nombre || 'Categoria')
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
       .slice(0, 40);
-    const header = 'geokey,categoria_oportunidad,estado,municipio,audiencia_adultos\n';
+    const demoPrefix = this.isDemoMode
+      ? '# MODO DEMOSTRACION - DATOS FICTICIOS NO UTILIZABLES PARA ACTIVACION\n'
+      : '';
+    const header = `${demoPrefix}geokey,categoria_oportunidad,estado,municipio,audiencia_adultos_potencial_estimada\n`;
     const esc = (v: string) => `"${String(v || '').replace(/"/g, '""')}"`;
     const body = items
       .map(it => `${it.geokey},${esc(activeP75?.nombre || '')},${esc(it.estado)},${esc(it.municipio)},${it.adults}`)
@@ -4065,7 +4366,7 @@ export class AppComponent {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `GeoKeys_${catName}_P75.csv`;
+    a.download = `${this.isDemoMode ? 'DEMO_FICTICIO_' : ''}GeoKeys_${catName}_P75.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

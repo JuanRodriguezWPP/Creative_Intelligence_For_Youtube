@@ -17,18 +17,29 @@ limitations under the License.
 <div class="ci-atmospheric-layer" aria-hidden="true"></div>
 
 <!-- ── TOP BAR REMOVED ────────────────────────────────────── -->
+<ci-app-shell
+  [bypassShell]="isSharedClientView"
+  [activeSection]="activeNavSection"
+  (sectionChange)="onNavSectionChange($event)">
+@if (isDemoMode) {
+  <ci-demo-banner
+    [activeScenario]="activeDemoScenario"
+    (scenarioChange)="enterDemoMode($event)"
+    (exitDemo)="exitDemoMode()">
+  </ci-demo-banner>
+}
 <div [hidden]="!loading" class="sticky top-64">
   <mat-progress-bar mode="indeterminate"></mat-progress-bar>
 </div>
 <mat-sidenav-container class="height-minus-header" [class.no-header]="stepper?.selectedIndex === 0">
   <mat-sidenav-content>
-    <nav class="ci-nav-rail" *ngIf="stepper && stepper.selectedIndex > 0 && !(isReportEditMode && stepper.selectedIndex === 2)" aria-label="Navegación principal">
+    <nav class="ci-nav-rail" *ngIf="stepper && stepper.selectedIndex === 1" aria-label="Navegación principal">
       <button type="button" class="ci-nav-rail-btn" [class.active]="stepper.selectedIndex === 1"
         (click)="stepper.selectedIndex = 1" matTooltip="Análisis" aria-label="Ir al análisis">
         <mat-icon>auto_awesome</mat-icon>
       </button>
-      <button type="button" class="ci-nav-rail-btn" [class.active]="stepper.selectedIndex === 2"
-        [disabled]="!isAnalysisComplete && stepper.selectedIndex !== 2" (click)="goToReport()" matTooltip="Reporte"
+      <button type="button" class="ci-nav-rail-btn" [class.active]="false"
+        [disabled]="!isAnalysisComplete" (click)="goToReport()" matTooltip="Reporte"
         aria-label="Ir al reporte">
         <mat-icon>description</mat-icon>
       </button>
@@ -61,49 +72,42 @@ limitations under the License.
           <file-chooser class="ciw-file-chooser-host" (file)="onFileSelected($event)"></file-chooser>
 
           @if (wizardStep === 0) {
-          <!-- ── LANDING (PORTADA INICIAL) ───────────────────────────── -->
-          <section class="ciw-landing" aria-labelledby="ciw-landing-title">
-            <div class="ciw-landing-content">
-              <!-- Nivel 1: WPP Media Solutions (fuera del contenedor) -->
-              <div class="ciw-brand-wpp-lead">
-                <img src="assets/logos/WPPMediaSolution_Logo.svg" alt="WPP Media Solutions" class="ciw-logo-wpp-lead" />
-              </div>
-
-              <!-- Nivel 2: Producto / Solución (contenedor amplio y espacioso) -->
-              <div class="ciw-solution-badge">
-                <div class="ciw-solution-logo-wrap">
-                  <img src="assets/logos/CreativeIntelligence_Logo.svg" alt="Creative Intelligence"
-                    class="ciw-logo-ci-lead" />
-                </div>
-                <span class="ciw-solution-divider" aria-hidden="true"></span>
-                <div class="ciw-solution-context">
-                  <span class="ciw-solution-text">Advanced TV · <strong>YouTube</strong></span>
-                </div>
-              </div>
-
-              <!-- Headline (sin br manual, wrapping natural) -->
-              <h1 id="ciw-landing-title" class="ciw-landing-title">Entiende tu creatividad. Encuentra nuevas
-                oportunidades.</h1>
-
-              <!-- Descripción (nuevo texto aprobado, sin br manual) -->
-              <p class="ciw-landing-desc">Configura el contexto de tu campaña, incorpora información territorial y carga
-                tu creatividad. Creative Intelligence analiza el asset, interpreta su contexto y encuentra oportunidades
-                para personalizarlo y amplificar su impacto en Advanced TV · YouTube.</p>
-
-              <!-- CTA (Signature Lime #AEF366) + Añadir nuevo país Geokey -->
-              <div class="ciw-landing-cta-row">
-                <button type="button" class="ciw-btn ciw-btn--lime ciw-btn--lg ciw-landing-cta" (click)="startWizard()">
-                  <span>Iniciar análisis</span>
-                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-                </button>
-                <button type="button" class="ciw-btn ciw-btn--outline ciw-btn--lg ciw-landing-secondary-cta"
-                  (click)="openAddCountryModal()">
-                  <mat-icon aria-hidden="true">add_location_alt</mat-icon>
-                  <span>Añadir nuevo país Geokey</span>
-                </button>
-              </div>
-            </div>
-          </section>
+          @if (activeNavSection === 'my-analyses') {
+          <!-- ── MIS ANÁLISIS ────────────────────────────────────────── -->
+          <ci-my-analyses
+            [runs]="previousRuns || []"
+            [loadingRuns]="loadingDashboardRuns"
+            [errorMessage]="runsError"
+            [draft]="dashboardDraftSummary"
+            (newAnalysis)="startWizard()"
+            (refreshRuns)="refreshDashboardRuns()"
+            (reuseVideo)="reuseVideoFromMyAnalyses($event)"
+            (openRun)="openExistingRunFromHistory($event)"
+            (resumeDraft)="startWizard()"
+            (discardDraft)="discardWizardDraft()">
+          </ci-my-analyses>
+          } @else if (activeNavSection === 'knowledge') {
+          <!-- ── KNOWLEDGE (BIBLIOTECA METODOLÓGICA) ─────────────────── -->
+          <ci-knowledge
+            [initialTopic]="activeKnowledgeTopic"
+            (topicChange)="activeKnowledgeTopic = $event">
+          </ci-knowledge>
+          } @else {
+          <!-- ── DASHBOARD (INICIO) ──────────────────────────────────── -->
+          <ci-dashboard
+            [draft]="dashboardDraftSummary"
+            [recentRuns]="previousRuns || []"
+            [loadingRuns]="loadingDashboardRuns"
+            (newAnalysis)="startWizard()"
+            (openDemoReport)="enterDemoMode('full')"
+            (resumeDraft)="startWizard()"
+            (discardDraft)="discardWizardDraft()"
+            (openRun)="openRunFromDashboard($event)"
+            (refreshRuns)="refreshDashboardRuns()"
+            (openGuide)="openShellGuide()"
+            (openKnowledge)="openKnowledgeTopic($event)">
+          </ci-dashboard>
+          }
 
           @if (showAddCountryModal) {
           <div class="ciw-geo-modal-backdrop" (click)="closeAddCountryModal()">
@@ -234,34 +238,19 @@ limitations under the License.
           </div>
           }
           } @else {
-          <!-- ── BRANDING HEADER CENTRADO PARA STEPS 01-05 ─────────── -->
-          <header class="ciw-header" aria-label="Creative Intelligence">
-            <div class="ciw-header-inner">
-              <div class="ciw-brand-wpp-lead">
-                <img src="assets/logos/WPPMediaSolution_Logo.svg" alt="WPP Media Solutions" class="ciw-logo-wpp-lead" />
+          <div class="ciw-container ci-page-container">
+            <header class="ci-page-header">
+              <div class="ci-page-header-copy">
+                <span class="ci-page-eyebrow">ADVANCED TV · ENTORNO YOUTUBE</span>
+                <h1 class="ci-page-title">Nuevo análisis</h1>
+                <p class="ci-page-subtitle">
+                  Configura la campaña, carga la pieza audiovisual y genera el diagnóstico territorial y creativo.
+                </p>
               </div>
-              <div class="ciw-solution-badge">
-                <div class="ciw-solution-logo-wrap">
-                  <img src="assets/logos/CreativeIntelligence_Logo.svg" alt="Creative Intelligence"
-                    class="ciw-logo-ci-lead" />
-                </div>
-                <span class="ciw-solution-divider" aria-hidden="true"></span>
-                <div class="ciw-solution-context">
-                  <span class="ciw-solution-text">Advanced TV · <strong>YouTube</strong></span>
-                </div>
-              </div>
-            </div>
-          </header>
+            </header>
 
-          <div class="ciw-container">
-            <!-- ── PROGRESS (LÍNEA CONTINUA EDITORIAL SIN CÍRCULOS) ── -->
-            <nav class="ciw-progress" aria-label="Progreso de configuración">
-              <div class="ciw-progress-track" role="progressbar" [attr.aria-valuenow]="wizardStep" aria-valuemin="1"
-                aria-valuemax="4">
-                <div class="ciw-progress-fill" [style.width.%]="(wizardStep >= 4 ? 4 : wizardStep) * 25"></div>
-              </div>
-              <span class="ciw-progress-count">{{ wizardStepLabel }}</span>
-            </nav>
+            <!-- ── STEPPER DE 4 ETAPAS (HOMOLOGADO CI ADVANCED SOCIAL) ── -->
+            <ci-stepper [currentStep]="wizardStep" (stepClick)="wizardGoTo($event)"></ci-stepper>
 
             <!-- ═══ 01 · INFORMACIÓN DEL CASO ═══ -->
             @if (wizardStep === 1) {
@@ -536,28 +525,12 @@ limitations under the License.
                 </div>
               </div>
 
-              <div class="ciw-actions">
-                <button type="button" class="ciw-btn ciw-btn--ghost" (click)="wizardBack()">
-                  <mat-icon aria-hidden="true">arrow_back</mat-icon> Atrás
-                </button>
-                <button type="button" class="ciw-btn ciw-btn--dark" [disabled]="!canContinueWizard"
-                  (click)="wizardNext()">
-                  Continuar <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-                </button>
-              </div>
-            </section>
-            }
-
-            <!-- ═══ 04 · ASSET DE VIDEO ═══ -->
-            @if (wizardStep === 4) {
-            <section class="ciw-step" aria-labelledby="ciw-step-4-title">
-              <div class="ciw-step-head">
-                <h2 id="ciw-step-4-title" class="ciw-step-title">
-                  <span class="ciw-step-tag">04</span>
-                  <span class="ciw-step-dot-sep">·</span>
-                  <span class="ciw-step-name">Asset de video</span>
-                </h2>
-                <p class="ciw-step-desc">Carga la creatividad que será procesada.</p>
+              <!-- Bloque 2 dentro de Paso 03: Asset de video -->
+              <div class="ciw-step-head" style="margin-top: 28px;">
+                <h3 id="ciw-step-4-title" class="ciw-step-title" style="font-size: 18px;">
+                  <span class="ciw-step-name">Pieza audiovisual (Video)</span>
+                </h3>
+                <p class="ciw-step-desc">Carga la creatividad (.mp4 / .mov) o reutiliza un video ya procesado.</p>
               </div>
 
               <div class="ciw-card ciw-card--wide">
@@ -635,14 +608,14 @@ limitations under the License.
             </section>
             }
 
-            <!-- ═══ 05 · TODO LISTO / REVIEW ═══ -->
-            @if (wizardStep === 5) {
+            <!-- ═══ 04 · REVISIÓN Y LANZAMIENTO ═══ -->
+            @if (wizardStep === 4) {
             <section class="ciw-step" aria-labelledby="ciw-step-5-title">
               <div class="ciw-step-head">
                 <h2 id="ciw-step-5-title" class="ciw-step-title">
-                  <span class="ciw-step-tag">05</span>
+                  <span class="ciw-step-tag">04</span>
                   <span class="ciw-step-dot-sep">·</span>
-                  <span class="ciw-step-name">Review</span>
+                  <span class="ciw-step-name">Revisión y Lanzamiento</span>
                 </h2>
                 <p class="ciw-step-desc">Revisa la configuración antes de iniciar el análisis.</p>
               </div>
@@ -1167,14 +1140,18 @@ limitations under the License.
           </div>
 
           <div class="ci-analysis-results" *ngIf="!isAnalysisInProgress">
-            <div class="ci-analysis-completed-card" *ngIf="ciData" style="text-align: center; padding: 32px 16px;">
-              <mat-icon
-                style="font-size: 48px; width: 48px; height: 48px; color: #22c55e; margin-bottom: 12px;">check_circle</mat-icon>
-              <h3 style="margin: 0 0 8px; font-size: 20px; font-weight: 700;">Análisis completado</h3>
-              <p style="margin: 0 0 20px; color: #888; font-size: 14px;">Se han generado las evaluaciones ABCD, el
-                contexto territorial y las oportunidades creativas.</p>
-              <button mat-raised-button color="primary" (click)="goToReport()">
-                Ver Reporte <mat-icon>arrow_forward</mat-icon>
+            <div class="ci-analysis-completed-card" *ngIf="ciData">
+              <div class="ci-completed-icon-wrap" aria-hidden="true">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <span class="ci-page-eyebrow">PROCESAMIENTO FINALIZADO</span>
+              <h2 class="ci-completed-title">Análisis completado</h2>
+              <p class="ci-completed-desc">
+                Se han generado las evaluaciones ABCD, el contexto territorial y las oportunidades creativas para tu campaña.
+              </p>
+              <button type="button" class="ci-btn-pill ci-btn-hub ci-completed-cta" (click)="goToReport()">
+                <span>Explorar resultados</span>
+                <mat-icon aria-hidden="true">arrow_forward</mat-icon>
               </button>
             </div>
           </div>
@@ -1216,9 +1193,25 @@ limitations under the License.
             <span>Mostrar panel</span>
           </button>
 
-          <div class="v2-report-layout" [style.grid-template-columns]="(isReportSidebarHidden || isSharedClientView) ? '1fr' : null">
-            <!-- ── STICKY SIDEBAR NAVIGATION & WORDPRESS-STYLE EDITOR (oculto por completo en URL única de cliente) ── -->
-            <aside *ngIf="!isReportSidebarHidden && !isSharedClientView" class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
+          <!-- Bloque independiente de navegación del reporte (3 etapas + índice) -->
+          <section class="v2-report-nav-host" aria-label="Navegación del reporte">
+            <ci-report-nav
+              [stage]="reportStage"
+              [isEditMode]="isReportEditMode"
+              [isSharedClientView]="isSharedClientView"
+              [hasReportData]="!!ciData"
+              (stageChange)="setReportStage($event)"
+              (toggleEdit)="toggleReportEditMode()"
+              (download)="downloadReport()"
+              (share)="downloadAndCreateClientUrl()">
+            </ci-report-nav>
+          </section>
+
+          <!-- Contenedor independiente del espacio de trabajo (Editor + Reporte alineados) -->
+          <div class="v2-report-workspace">
+            <div class="v2-report-layout" [style.grid-template-columns]="(!isReportEditMode || isReportSidebarHidden || isSharedClientView) ? '1fr' : null">
+            <!-- ── STICKY SIDEBAR EDITOR (oculto en modo lectura y en URL de cliente; activo al editar textos) ── -->
+            <aside *ngIf="isReportEditMode && !isReportSidebarHidden && !isSharedClientView" class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
               <!-- MODO LECTURA NORMAL -->
               <ng-container *ngIf="!isReportEditMode">
                 <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
@@ -1309,7 +1302,7 @@ limitations under the License.
                   <div class="v2-editor-header-title">
                     <mat-icon class="v2-editor-head-icon">edit</mat-icon>
                     <div>
-                      <h3>Editor de Informe</h3>
+                      <h3>Editor del reporte</h3>
                       <span>Modifica y visualiza en vivo</span>
                     </div>
                   </div>
@@ -1430,27 +1423,20 @@ limitations under the License.
 
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'abcd-overall-score'" (click)="selectEditField('abcd-overall-score')">
                         <div class="v2-editor-field-header">
-                          <label class="v2-editor-label">Creative Score General (0 - 100)</label>
-                          <span class="v2-editor-target-pill">Circle Score</span>
+                          <label class="v2-editor-label">Creative Score General</label>
+                          <span class="v2-editor-target-pill">Protegido</span>
                         </div>
-                        <input type="number" min="0" max="100" class="v2-editor-input"
-                          *ngIf="ciData?.evaluacion_creativa"
-                          [(ngModel)]="ciData!.evaluacion_creativa!.score"
-                          (focus)="selectEditField('abcd-overall-score')" />
+                        <div *ngIf="ciData?.evaluacion_creativa" class="ci-protected-metric">
+                          <strong>{{ ciData!.evaluacion_creativa!.score ?? '—' }}</strong>
+                          <span>Puntaje original protegido (solo lectura)</span>
+                        </div>
                       </div>
 
-                      <!-- ABCD Dimensions -->
+                      <!-- ABCD Dimensions (puntajes protegidos; solo hallazgos editoriales editables) -->
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'abcd-dim-attention'" (click)="selectEditField('abcd-dim-attention')">
                         <div class="v2-editor-field-header">
-                          <label class="v2-editor-label" style="color: #22c55e;">A — Atención</label>
-                          <span class="v2-editor-target-pill">Card A</span>
-                        </div>
-                        <div class="v2-editor-row-2">
-                          <input type="number" min="0" max="100" placeholder="Score 0-100" class="v2-editor-input"
-                            *ngIf="ciData?.evaluacion_creativa?.abcd_dimensiones"
-                            [(ngModel)]="ciData!.evaluacion_creativa!.abcd_dimensiones!.attention_score"
-                            (focus)="selectEditField('abcd-dim-attention')" />
-                          <span style="font-size: 11px; color: #666; align-self: center;">Score de Atención</span>
+                          <label class="v2-editor-label" style="color: #166534;">A — Atención</label>
+                          <span class="v2-editor-target-pill">Score: {{ ciData?.evaluacion_creativa?.abcd_dimensiones?.attention_score ?? '—' }} (Protegido)</span>
                         </div>
                         <textarea class="v2-editor-textarea" placeholder="Hallazgo de atención..."
                           *ngIf="ciData?.evaluacion_creativa?.abcd?.attention"
@@ -1460,15 +1446,8 @@ limitations under the License.
 
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'abcd-dim-branding'" (click)="selectEditField('abcd-dim-branding')">
                         <div class="v2-editor-field-header">
-                          <label class="v2-editor-label" style="color: #f97316;">B — Branding</label>
-                          <span class="v2-editor-target-pill">Card B</span>
-                        </div>
-                        <div class="v2-editor-row-2">
-                          <input type="number" min="0" max="100" placeholder="Score 0-100" class="v2-editor-input"
-                            *ngIf="ciData?.evaluacion_creativa?.abcd_dimensiones"
-                            [(ngModel)]="ciData!.evaluacion_creativa!.abcd_dimensiones!.branding_score"
-                            (focus)="selectEditField('abcd-dim-branding')" />
-                          <span style="font-size: 11px; color: #666; align-self: center;">Score de Branding</span>
+                          <label class="v2-editor-label" style="color: #B45309;">B — Branding</label>
+                          <span class="v2-editor-target-pill">Score: {{ ciData?.evaluacion_creativa?.abcd_dimensiones?.branding_score ?? '—' }} (Protegido)</span>
                         </div>
                         <textarea class="v2-editor-textarea" placeholder="Hallazgo de branding..."
                           *ngIf="ciData?.evaluacion_creativa?.abcd?.branding"
@@ -1478,15 +1457,8 @@ limitations under the License.
 
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'abcd-dim-connection'" (click)="selectEditField('abcd-dim-connection')">
                         <div class="v2-editor-field-header">
-                          <label class="v2-editor-label" style="color: #ec4899;">C — Conexión</label>
-                          <span class="v2-editor-target-pill">Card C</span>
-                        </div>
-                        <div class="v2-editor-row-2">
-                          <input type="number" min="0" max="100" placeholder="Score 0-100" class="v2-editor-input"
-                            *ngIf="ciData?.evaluacion_creativa?.abcd_dimensiones"
-                            [(ngModel)]="ciData!.evaluacion_creativa!.abcd_dimensiones!.connection_score"
-                            (focus)="selectEditField('abcd-dim-connection')" />
-                          <span style="font-size: 11px; color: #666; align-self: center;">Score de Conexión</span>
+                          <label class="v2-editor-label" style="color: #5465FF;">C — Conexión</label>
+                          <span class="v2-editor-target-pill">Score: {{ ciData?.evaluacion_creativa?.abcd_dimensiones?.connection_score ?? '—' }} (Protegido)</span>
                         </div>
                         <textarea class="v2-editor-textarea" placeholder="Hallazgo de conexión..."
                           *ngIf="ciData?.evaluacion_creativa?.abcd?.connection"
@@ -1496,15 +1468,8 @@ limitations under the License.
 
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'abcd-dim-direction'" (click)="selectEditField('abcd-dim-direction')">
                         <div class="v2-editor-field-header">
-                          <label class="v2-editor-label" style="color: #f59e0b;">D — Dirección</label>
-                          <span class="v2-editor-target-pill">Card D</span>
-                        </div>
-                        <div class="v2-editor-row-2">
-                          <input type="number" min="0" max="100" placeholder="Score 0-100" class="v2-editor-input"
-                            *ngIf="ciData?.evaluacion_creativa?.abcd_dimensiones"
-                            [(ngModel)]="ciData!.evaluacion_creativa!.abcd_dimensiones!.direction_score"
-                            (focus)="selectEditField('abcd-dim-direction')" />
-                          <span style="font-size: 11px; color: #666; align-self: center;">Score de Dirección</span>
+                          <label class="v2-editor-label" style="color: #5A3DF4;">D — Dirección</label>
+                          <span class="v2-editor-target-pill">Score: {{ ciData?.evaluacion_creativa?.abcd_dimensiones?.direction_score ?? '—' }} (Protegido)</span>
                         </div>
                         <textarea class="v2-editor-textarea" placeholder="Hallazgo de dirección..."
                           *ngIf="ciData?.evaluacion_creativa?.abcd?.direction"
@@ -1582,50 +1547,89 @@ limitations under the License.
                       </span>
                       <mat-icon class="v2-editor-accordion-icon">expand_more</mat-icon>
                     </button>
-                    <div class="v2-editor-accordion-body" *ngIf="openEditorAccordion === 'sec02'">
-                      <div class="v2-editor-field" [class.active]="activeEditFieldId === 'sec02-header'" (click)="selectEditField('sec02-header')">
-                        <div class="v2-editor-field-header">
-                          <label class="v2-editor-label">Título Sección 02</label>
-                          <span class="v2-editor-target-pill">Encabezado</span>
-                        </div>
-                        <input type="text" class="v2-editor-input" [(ngModel)]="sec02Title" (focus)="selectEditField('sec02-header')" />
-                        <label class="v2-editor-label" style="margin-top: 6px;">Subtítulo</label>
-                        <input type="text" class="v2-editor-input" [(ngModel)]="sec02Subtitle" (focus)="selectEditField('sec02-header')" />
+                    <div class="v2-editor-accordion-body v2-editor-accordion-body--clean" *ngIf="openEditorAccordion === 'sec02'">
+                      <div class="v2-editor-field-flat" [class.active]="activeEditFieldId === 'sec02-header'" (click)="selectEditField('sec02-header')">
+                        <label class="v2-editor-label" for="sec02-title-input">Título de la sección</label>
+                        <input id="sec02-title-input" type="text" class="v2-editor-input" [(ngModel)]="sec02Title" (focus)="selectEditField('sec02-header')" />
                       </div>
 
-                      <div class="v2-editor-field" [class.active]="activeEditFieldId === 'geo-lectura'" (click)="selectEditField('geo-lectura')">
-                        <div class="v2-editor-field-header">
-                          <label class="v2-editor-label">Lectura Territorial</label>
-                          <span class="v2-editor-target-pill">Resumen</span>
-                        </div>
-                        <textarea class="v2-editor-textarea" placeholder="Resumen territorial..."
+                      <div class="v2-editor-field-flat" [class.active]="activeEditFieldId === 'sec02-header'" (click)="selectEditField('sec02-header')">
+                        <label class="v2-editor-label" for="sec02-subtitle-input">Subtítulo</label>
+                        <textarea id="sec02-subtitle-input" rows="2" class="v2-editor-textarea v2-editor-textarea--subtitle"
+                          [(ngModel)]="sec02Subtitle"
+                          (input)="autoResizeTextarea($event)"
+                          (focus)="selectEditField('sec02-header')"></textarea>
+                      </div>
+
+                      <div class="v2-editor-field-flat" [class.active]="activeEditFieldId === 'geo-lectura'" (click)="selectEditField('geo-lectura')">
+                        <label class="v2-editor-label" for="sec02-lectura-input">Lectura territorial</label>
+                        <textarea id="sec02-lectura-input" rows="3" class="v2-editor-textarea v2-editor-textarea--auto"
+                          placeholder="Resumen territorial..."
                           *ngIf="ciData?.geo_intelligence"
                           [(ngModel)]="ciData!.geo_intelligence!.resumen_ejecutivo"
+                          (input)="autoResizeTextarea($event)"
                           (focus)="selectEditField('geo-lectura')"></textarea>
                       </div>
 
-                      <!-- Lista de Territorios -->
-                      <div *ngIf="ciData?.geo_intelligence?.territorios">
-                        <div class="v2-editor-field"
-                          *ngFor="let ter of ciData!.geo_intelligence!.territorios; let tIdx = index; trackBy: trackByIndex"
-                          [class.active]="activeEditFieldId === ('geo-territory-' + tIdx)"
-                          (click)="selectEditField('geo-territory-' + tIdx)">
-                          <div class="v2-editor-field-header">
-                            <label class="v2-editor-label">Territorio 0{{ tIdx + 1 }}</label>
-                            <span class="v2-editor-target-pill">Card {{ tIdx + 1 }}</span>
-                            <button type="button" class="v2-editor-item-delete"
-                              *ngIf="ciData!.geo_intelligence!.territorios.length > 1"
-                              (click)="removeTerritory(tIdx); $event.stopPropagation()"
-                              title="Eliminar territorio">
-                              <mat-icon>delete</mat-icon>
-                            </button>
-                          </div>
-                          <input type="text" class="v2-editor-input" [(ngModel)]="ter.nombre" placeholder="Nombre del territorio" (focus)="selectEditField('geo-territory-' + tIdx)" />
-                          <textarea class="v2-editor-textarea" [(ngModel)]="ter.resumen" placeholder="Resumen del territorio..." (focus)="selectEditField('geo-territory-' + tIdx)"></textarea>
+                      <!-- Subsección de Territorios: acordeones compactos e independientes -->
+                      <div class="v2-editor-ter-group" *ngIf="ciData?.geo_intelligence?.territorios">
+                        <div class="v2-editor-ter-group-header">
+                          <span class="v2-editor-ter-group-label">Territorios ({{ ciData!.geo_intelligence!.territorios.length }})</span>
+                          <button type="button" class="v2-editor-btn-add-inline" (click)="addTerritory()">
+                            <mat-icon>add</mat-icon> Agregar
+                          </button>
                         </div>
-                        <button type="button" class="v2-editor-btn-add" (click)="addTerritory()" style="margin-top: 8px;">
-                          <mat-icon>add</mat-icon> Agregar territorio
-                        </button>
+
+                        <div class="v2-editor-ter-list">
+                          <div class="v2-editor-ter-item"
+                            *ngFor="let ter of ciData!.geo_intelligence!.territorios; let tIdx = index; trackBy: trackByIndex"
+                            [class.open]="openTerritoryEditorIndex === tIdx"
+                            [class.active]="activeEditFieldId === ('geo-territory-' + tIdx)">
+
+                            <div class="v2-editor-ter-header" (click)="toggleTerritoryEditorAccordion(tIdx)">
+                              <div class="v2-editor-ter-title-wrap">
+                                <span class="v2-editor-ter-idx">0{{ tIdx + 1 }}</span>
+                                <span class="v2-editor-ter-name">Territorio 0{{ tIdx + 1 }} · {{ ter.nombre || 'Sin nombre' }}</span>
+                              </div>
+
+                              <div class="v2-editor-ter-actions">
+                                <ng-container *ngIf="ciData!.geo_intelligence!.territorios.length > 1">
+                                  <div class="v2-editor-ter-confirm" *ngIf="confirmDeleteTerritoryIndex === tIdx" (click)="$event.stopPropagation()">
+                                    <span>¿Eliminar?</span>
+                                    <button type="button" class="v2-editor-ter-confirm-yes" (click)="confirmDeleteTerritory(tIdx, $event)">Sí</button>
+                                    <button type="button" class="v2-editor-ter-confirm-no" (click)="cancelDeleteTerritory($event)">No</button>
+                                  </div>
+                                  <button type="button" class="v2-editor-item-delete"
+                                    *ngIf="confirmDeleteTerritoryIndex !== tIdx"
+                                    (click)="requestDeleteTerritory(tIdx, $event)"
+                                    title="Eliminar territorio">
+                                    <mat-icon>delete_outline</mat-icon>
+                                  </button>
+                                </ng-container>
+                                <mat-icon class="v2-editor-ter-chevron">expand_more</mat-icon>
+                              </div>
+                            </div>
+
+                            <div class="v2-editor-ter-body" *ngIf="openTerritoryEditorIndex === tIdx">
+                              <div class="v2-editor-field-flat">
+                                <label class="v2-editor-label">Nombre del territorio</label>
+                                <input type="text" class="v2-editor-input"
+                                  [(ngModel)]="ter.nombre"
+                                  placeholder="Nombre del territorio"
+                                  (focus)="selectEditField('geo-territory-' + tIdx)" />
+                              </div>
+
+                              <div class="v2-editor-field-flat">
+                                <label class="v2-editor-label">Resumen territorial</label>
+                                <textarea rows="3" class="v2-editor-textarea v2-editor-textarea--auto"
+                                  [(ngModel)]="ter.resumen"
+                                  placeholder="Resumen del territorio..."
+                                  (input)="autoResizeTextarea($event)"
+                                  (focus)="selectEditField('geo-territory-' + tIdx)"></textarea>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1715,31 +1719,23 @@ limitations under the License.
 
               <!-- ── REPORT HERO ─────────────────────────────────────── -->
               <header class="v2-hero">
-                <!-- Top Grid: 1 Col Intro + 2 Cols Video 16:9 -->
-                <div class="v2-hero-top-grid">
-                  <div class="v2-hero-text">
-                    <span class="v2-kicker" [attr.data-edit-id]="'hero-kicker'" [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'hero-kicker'">{{ reportHeroKicker }}</span>
-                    <h1 class="v2-hero-title" [attr.data-edit-id]="'hero-title'" [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'hero-title'">{{ reportHeroTitle }}</h1>
-                    <p class="v2-hero-subtitle" [attr.data-edit-id]="'hero-subtitle'" [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'hero-subtitle'">{{ reportHeroSubtitle }}</p>
-                    <p class="v2-hero-desc" [attr.data-edit-id]="'hero-desc'" [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'hero-desc'">{{ reportHeroDesc }}</p>
-                  </div>
+                <!-- 00 · Portada Ejecutiva (55/45, sin Creative Score) -->
+                <ci-report-hero
+                  [title]="reportHeroTitle"
+                  [subtitle]="reportHeroSubtitle"
+                  [description]="reportHeroDesc"
+                  [territorialSummary]="ciData?.geo_intelligence?.resumen_ejecutivo || ''"
+                  [brandName]="brandName"
+                  [campaignName]="campaignName"
+                  [objective]="campaignObjective"
+                  [market]="country"
+                  [territoriesCount]="ciData?.geo_intelligence?.territorios?.length || 0"
+                  [videoPath]="videoPath || ''"
+                  [thumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''">
+                </ci-report-hero>
 
-                  <div class="v2-hero-video-wrapper">
-                    <div class="v2-hero-video">
-                      <video *ngIf="videoPath" [src]="videoPath" autoplay [muted]="true" loop
-                        class="v2-video-el"></video>
-                      <ng-container *ngIf="!videoPath">
-                        <img *ngIf="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri)"
-                          [src]="selectedFileThumbnail || avSegments![0].segment_screenshot_uri" alt="Video thumbnail"
-                          class="v2-video-el">
-                        <div *ngIf="!selectedFileThumbnail && !(avSegments && avSegments[0]?.segment_screenshot_uri)"
-                          class="v2-video-placeholder">
-                          <mat-icon>play_circle</mat-icon>
-                        </div>
-                      </ng-container>
-                    </div>
-                  </div>
-                </div>
+                <!-- Timeline audiovisual basado en datos reales (av_segments) -->
+                <ci-video-timeline [segments]="avSegments || []"></ci-video-timeline>
 
                 <!-- Bottom: Campaign Metadata (Full Width 2-Row Card) -->
                 <div class="v2-card-light v2-meta-card">
@@ -1839,12 +1835,12 @@ limitations under the License.
                 </div>
               </header>
 
-              <!-- ── 01/04  CREATIVE EVALUATION & INTERPRETATION ────────────────────────── -->
+              <!-- ── 02/03  DIAGNÓSTICO BASE DE LA PIEZA (ABCD) ────────────────────────── -->
               <section id="report-creative-overview" class="v2-section">
                 <header class="v2-section-head"
                   [attr.data-edit-id]="'sec01-header'"
                   [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'sec01-header'">
-                  <span class="v2-num">01 <span class="v2-num-total">/ 03</span></span>
+                  <span class="v2-num">02 <span class="v2-num-total">/ 03</span></span>
                   <h2 class="v2-section-title">{{ sec01Title }}</h2>
                   <p class="v2-section-sub">{{ sec01Subtitle }}</p>
                 </header>
@@ -1859,27 +1855,26 @@ limitations under the License.
                       <div class="v2-score-icon">
                         <mat-icon>auto_awesome</mat-icon>
                       </div>
-                      <h3 class="v2-score-title">Creative Score</h3>
+                      <h3 class="v2-score-title">Puntaje Creativo</h3>
                     </div>
 
                     <div class="v2-circle-score">
                       <svg viewBox="0 0 36 36" class="v2-svg-circle">
                         <defs>
-                          <linearGradient id="scoreGrad115" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#AEF366" />
-                            <stop offset="50%" stop-color="#5967F6" />
-                            <stop offset="100%" stop-color="#7D72E8" />
+                          <linearGradient id="scoreGrad115" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#1A38D6" />
+                            <stop offset="100%" stop-color="#5A3DF4" />
                           </linearGradient>
                         </defs>
                         <path class="v2-circle-bg"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                         <path class="v2-circle-fg" pathLength="100" stroke="url(#scoreGrad115)"
-                          [attr.stroke-dasharray]="getAbcdScorePercentage() + ', 100'"
+                          [attr.stroke-dasharray]="((ciData?.evaluacion_creativa?.score && ciData?.evaluacion_creativa?.score_max) ? (ciData!.evaluacion_creativa!.score / ciData!.evaluacion_creativa!.score_max * 100) : getAbcdScorePercentage()) + ', 100'"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                       </svg>
                       <div class="v2-circle-label">
-                        <span class="v2-circle-num">{{ getAbcdScorePercentage() || '—' }}</span>
-                        <span class="v2-circle-max" *ngIf="getAbcdScorePercentage()">/ 100</span>
+                        <span class="v2-circle-num">{{ ciData?.evaluacion_creativa?.score ?? '—' }}</span>
+                        <span class="v2-circle-max" *ngIf="ciData?.evaluacion_creativa?.score != null">/ {{ ciData?.evaluacion_creativa?.score_max || 100 }}</span>
                       </div>
                     </div>
 
@@ -1897,13 +1892,13 @@ limitations under the License.
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
-                          style="background:#22c55e22; color:#22c55e;"><mat-icon>visibility</mat-icon></span>
+                          style="background: rgba(90, 61, 244, 0.12); color: #5A3DF4;"><mat-icon>visibility</mat-icon></span>
                         <span class="v2-dim-name">A — Atención</span>
                       </div>
                       <div class="v2-dim-score">{{
                         getCreativeOverviewDimensionScore('attention') }}</div>
                       <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background:#22c55e;"
+                        <div class="v2-dim-fill" style="background: #5A3DF4;"
                           [style.width.%]="getCreativeOverviewDimensionScore('attention')">
                         </div>
                       </div>
@@ -1920,13 +1915,13 @@ limitations under the License.
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
-                          style="background:#f9731622; color:#f97316;"><mat-icon>local_offer</mat-icon></span>
+                          style="background: rgba(124, 58, 237, 0.12); color: #7C3AED;"><mat-icon>local_offer</mat-icon></span>
                         <span class="v2-dim-name">B — Branding</span>
                       </div>
                       <div class="v2-dim-score">{{
                         getCreativeOverviewDimensionScore('branding') }}</div>
                       <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background:#f97316;"
+                        <div class="v2-dim-fill" style="background: #7C3AED;"
                           [style.width.%]="getCreativeOverviewDimensionScore('branding')">
                         </div>
                       </div>
@@ -1943,13 +1938,13 @@ limitations under the License.
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
-                          style="background:#ec489922; color:#ec4899;"><mat-icon>favorite_border</mat-icon></span>
+                          style="background: rgba(147, 51, 234, 0.12); color: #9333EA;"><mat-icon>favorite_border</mat-icon></span>
                         <span class="v2-dim-name">C — Conexión</span>
                       </div>
                       <div class="v2-dim-score">{{
                         getCreativeOverviewDimensionScore('connection') }}</div>
                       <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background:#ec4899;"
+                        <div class="v2-dim-fill" style="background: #9333EA;"
                           [style.width.%]="getCreativeOverviewDimensionScore('connection')">
                         </div>
                       </div>
@@ -1966,13 +1961,13 @@ limitations under the License.
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
-                          style="background:#f59e0b22; color:#f59e0b;"><mat-icon>call_made</mat-icon></span>
+                          style="background: rgba(79, 70, 229, 0.12); color: #4F46E5;"><mat-icon>call_made</mat-icon></span>
                         <span class="v2-dim-name">D — Dirección</span>
                       </div>
                       <div class="v2-dim-score">{{
                         getCreativeOverviewDimensionScore('direction') }}</div>
                       <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background:#f59e0b;"
+                        <div class="v2-dim-fill" style="background: #4F46E5;"
                           [style.width.%]="getCreativeOverviewDimensionScore('direction')">
                         </div>
                       </div>
@@ -1984,17 +1979,15 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- Proyección de Impacto (Cuadro Verde Neón entre Creative Score y Diagnóstico) -->
+                <!-- Proyección de Impacto (Superficie editorial limpia, sin fondo verde ni glow) -->
                 <div *ngIf="ciData?.evaluacion_creativa?.proyeccion_impacto"
-                  style="background: linear-gradient(135deg, rgba(174, 243, 102, 0.28) 0%, rgba(174, 243, 102, 0.14) 100%); border: 1.5px solid #AEF366; box-shadow: 0 8px 28px rgba(174, 243, 102, 0.22); border-radius: 18px; padding: 20px 24px; margin: 20px 0 24px; display: flex; align-items: flex-start; gap: 16px;">
-                  <div style="width: 44px; height: 44px; border-radius: 12px; background: #AEF366; color: #000050; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(174, 243, 102, 0.45);">
-                    <mat-icon aria-hidden="true">trending_up</mat-icon>
+                  class="v2-impact-editorial">
+                  <div class="v2-impact-icon" aria-hidden="true">
+                    <mat-icon>trending_up</mat-icon>
                   </div>
-                  <div style="display: flex; flex-direction: column; gap: 4px;">
-                    <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #000050;">
-                      PROYECCIÓN DE IMPACTO
-                    </span>
-                    <p style="margin: 0; font-size: 15px; font-weight: 600; color: #000050; line-height: 1.55;">
+                  <div class="v2-impact-body">
+                    <span class="v2-impact-eyebrow">PROYECCIÓN DE IMPACTO</span>
+                    <p class="v2-impact-text">
                       {{ ciData?.evaluacion_creativa?.proyeccion_impacto }}
                     </p>
                   </div>
@@ -2039,20 +2032,21 @@ limitations under the License.
                       [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'diag-strengths'"
                       *ngIf="ciData?.evaluacion_creativa?.strengths?.length">
                       <div class="v2-sw-header">
-                        <span class="v2-sw-icon v2-sw-icon--green"><mat-icon>check_circle</mat-icon></span>
-                        <span class="v2-sw-title">FORTALEZAS</span>
+                        <div class="v2-sw-header-left">
+                          <span class="v2-sw-icon v2-sw-icon--green"><mat-icon>check_circle</mat-icon></span>
+                          <span class="v2-sw-title">FORTALEZAS</span>
+                        </div>
+                        <span class="v2-sw-count v2-sw-count--green">
+                          {{ ciData?.evaluacion_creativa?.strengths?.length }}
+                        </span>
                       </div>
                       <ul class="v2-sw-list">
-                        <li *ngFor="let strength of ciData?.evaluacion_creativa?.strengths">
-                          {{ strength }}
+                        <li *ngFor="let strength of ciData?.evaluacion_creativa?.strengths; let i = index" class="v2-sw-item">
+                          <span class="v2-sw-num v2-sw-num--green">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+                          <span class="v2-sw-text">{{ strength }}</span>
                         </li>
                       </ul>
                     </div>
-
-                    <!-- Separador Vertical Sutil -->
-                    <div class="v2-diag-col-divider"
-                      *ngIf="ciData?.evaluacion_creativa?.strengths?.length && ciData?.evaluacion_creativa?.weaknesses?.length"
-                      aria-hidden="true"></div>
 
                     <!-- Oportunidades 50% -->
                     <div class="v2-sw-col v2-sw-col--opps"
@@ -2060,12 +2054,18 @@ limitations under the License.
                       [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'diag-weaknesses'"
                       *ngIf="ciData?.evaluacion_creativa?.weaknesses?.length">
                       <div class="v2-sw-header">
-                        <span class="v2-sw-icon v2-sw-icon--blue"><mat-icon>trending_up</mat-icon></span>
-                        <span class="v2-sw-title">OPORTUNIDADES DE MEJORA</span>
+                        <div class="v2-sw-header-left">
+                          <span class="v2-sw-icon v2-sw-icon--purple"><mat-icon>trending_up</mat-icon></span>
+                          <span class="v2-sw-title">OPORTUNIDADES DE MEJORA</span>
+                        </div>
+                        <span class="v2-sw-count v2-sw-count--purple">
+                          {{ ciData?.evaluacion_creativa?.weaknesses?.length }}
+                        </span>
                       </div>
                       <ul class="v2-sw-list">
-                        <li *ngFor="let weakness of ciData?.evaluacion_creativa?.weaknesses">
-                          {{ weakness }}
+                        <li *ngFor="let weakness of ciData?.evaluacion_creativa?.weaknesses; let i = index" class="v2-sw-item">
+                          <span class="v2-sw-num v2-sw-num--purple">{{ (i + 1) < 10 ? '0' + (i + 1) : (i + 1) }}</span>
+                          <span class="v2-sw-text">{{ weakness }}</span>
                         </li>
                       </ul>
                     </div>
@@ -2073,12 +2073,12 @@ limitations under the License.
                 </div>
               </section>
 
-              <!-- ── 02/04  TERRITORIAL CONTEXT & CREATIVE OPPORTUNITIES ────────────────── -->
+              <!-- ── 01/03  TERRITORIOS INTELIGENTES Y OPORTUNIDADES CONTEXTUALES ────────── -->
               <section id="report-territorial-context" class="v2-section">
                 <header class="v2-section-head"
                   [attr.data-edit-id]="'sec02-header'"
                   [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'sec02-header'">
-                  <span class="v2-num">02 <span class="v2-num-total">/ 03</span></span>
+                  <span class="v2-num">01 <span class="v2-num-total">/ 03</span></span>
                   <h2 class="v2-section-title">{{ sec02Title }}</h2>
                   <p class="v2-section-sub">{{ sec02Subtitle }}</p>
                 </header>
@@ -2234,10 +2234,8 @@ limitations under the License.
                         <div class="v2-territory-top" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                           <span class="v2-territory-idx">0{{ idx + 1 }}</span>
                           <span *ngIf="getTerritoryFormatLabel(ter) as fmtLabel"
-                            [style.background]="fmtLabel === 'Video Máster' ? 'rgba(99, 102, 241, 0.28)' : 'rgba(174, 243, 102, 0.2)'"
-                            [style.color]="fmtLabel === 'Video Máster' ? '#C7D2FE' : '#AEF366'"
-                            [style.border]="fmtLabel === 'Video Máster' ? '1px solid rgba(129, 140, 248, 0.45)' : '1px solid rgba(174, 243, 102, 0.45)'"
-                            style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.3px;">
+                            class="v2-territory-fmt-pill"
+                            [class.v2-territory-fmt-pill--master]="fmtLabel === 'Video Máster'">
                             {{ fmtLabel }}
                           </span>
                         </div>
@@ -2303,7 +2301,8 @@ limitations under the License.
 
 
             </main>
-          </div>
+            </div>
+          </div><!-- /v2-report-workspace -->
         </div><!-- /v2-report -->
 
       </mat-step>
@@ -2651,55 +2650,62 @@ limitations under the License.
           </div>
           <div style="min-width: 0;">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <span style="color: #AEF366; font-size: 11px; font-weight: 800; letter-spacing: 0.8px;">
+              <span style="color: #5465FF; font-size: 11px; font-weight: 500; letter-spacing: 0.06em;">
                 TERRITORIO 0{{ selectedTerritoryIndex + 1 }}
               </span>
-              <span *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Head"
-                style="color: #CBD5E1; font-size: 12px; font-weight: 600;">
-                · {{ p75Head.total_geokeys_principal.toLocaleString() }} GeoKeys asignadas
-                <ng-container *ngIf="p75Head.audiencia_adultos > 0">
-                  · {{ p75Head.audiencia_adultos.toLocaleString() }} adultos
-                </ng-container>
+              <span *ngIf="isDemoMode"
+                style="font-size: 10.5px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: #071A52; color: #AEF366;">
+                DEMO
               </span>
               <span *ngIf="getTerritoryFormatLabel(activeTerritory) as headFmt"
-                [style.background]="headFmt === 'Video Máster' ? 'rgba(99, 102, 241, 0.28)' : 'rgba(174, 243, 102, 0.18)'"
-                [style.color]="headFmt === 'Video Máster' ? '#C7D2FE' : '#AEF366'"
-                style="font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px;">
+                class="v2-territory-fmt-pill"
+                [class.v2-territory-fmt-pill--master]="headFmt === 'Video Máster'">
                 {{ headFmt }}
               </span>
             </div>
-            <h2 style="font-size: 24px; font-weight: 800; line-height: 1.2; margin: 2px 0 0; color: #fff;">
+            <h2 style="font-size: 22px; font-weight: 500; line-height: 1.25; margin: 2px 0 4px; color: #071A52;">
               {{ getTerritoryName(activeTerritory) }}
             </h2>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #475569;">
+              <ng-container *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Head">
+                <span><strong style="color: #071A52;">{{ p75Head.total_geokeys_principal.toLocaleString() }}</strong> GeoKeys asignadas</span>
+                <span aria-hidden="true">·</span>
+                <span *ngIf="p75Head.audiencia_adultos > 0">
+                  <strong style="color: #071A52;">{{ p75Head.audiencia_adultos.toLocaleString() }}</strong> adultos (población potencial estimada · no alcance)
+                </span>
+                <span aria-hidden="true">·</span>
+              </ng-container>
+              <span><strong style="color: #071A52;">{{ territoryOpportunities.length }}</strong> oportunidades identificadas</span>
+            </div>
           </div>
         </div>
 
-        <!-- 3 Pestañas ordenadas por prioridad ejecutiva -->
+        <!-- 3 Pestañas obligatorias: 01 Oportunidades (default) -> 02 Propuestas -> 03 Mapa y contexto -->
         <div
-          style="display: flex; gap: 6px; background: rgba(5, 5, 47, 0.9); padding: 4px; border-radius: 999px; border: 1px solid rgba(89, 103, 246, 0.28);">
-          <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'adaptations'"
-            (click)="setActiveTerritoryTab('adaptations')"
-            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
-            [style.background]="activeTerritoryTab === 'adaptations' ? '#AEF366' : 'transparent'"
-            [style.color]="activeTerritoryTab === 'adaptations' ? '#000050' : '#CBD5E1'">
-            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">auto_fix_high</mat-icon>
-            <span>Adaptaciones ({{ getActiveTerritoryModalProposals().length }})</span>
-          </button>
+          style="display: flex; gap: 6px; background: #F4F5F7; padding: 4px; border-radius: 999px; border: 1px solid #E7EAEE; flex-wrap: wrap;">
           <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'opportunities'"
             (click)="setActiveTerritoryTab('opportunities')"
-            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
-            [style.background]="activeTerritoryTab === 'opportunities' ? '#AEF366' : 'transparent'"
-            [style.color]="activeTerritoryTab === 'opportunities' ? '#000050' : '#CBD5E1'">
+            style="padding: 9px 16px; font-size: 13px; border-radius: 99px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'opportunities' ? '#5465FF' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'opportunities' ? '#FFFFFF' : '#4B5568'">
             <mat-icon style="font-size: 16px; width: 16px; height: 16px;">lightbulb</mat-icon>
-            <span>Oportunidades ({{ territoryOpportunities.length }})</span>
+            <span>01 · Oportunidades ({{ territoryOpportunities.length }})</span>
+          </button>
+          <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'adaptations'"
+            (click)="setActiveTerritoryTab('adaptations')"
+            style="padding: 9px 16px; font-size: 13px; border-radius: 99px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'adaptations' ? '#5465FF' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'adaptations' ? '#FFFFFF' : '#4B5568'">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">auto_fix_high</mat-icon>
+            <span>02 · Propuestas ({{ getActiveTerritoryModalProposals().length }})</span>
           </button>
           <button type="button" class="v2-tm-sec-tab" [class.active]="activeTerritoryTab === 'context'"
             (click)="setActiveTerritoryTab('context')"
-            style="padding: 9px 22px; font-size: 13.5px; border-radius: 99px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
-            [style.background]="activeTerritoryTab === 'context' ? '#AEF366' : 'transparent'"
-            [style.color]="activeTerritoryTab === 'context' ? '#000050' : '#CBD5E1'">
+            style="padding: 9px 16px; font-size: 13px; border-radius: 99px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;"
+            [style.background]="activeTerritoryTab === 'context' ? '#5465FF' : 'transparent'"
+            [style.color]="activeTerritoryTab === 'context' ? '#FFFFFF' : '#4B5568'">
             <mat-icon style="font-size: 16px; width: 16px; height: 16px;">map</mat-icon>
-            <span>Mapa y GeoKeys</span>
+            <span>03 · Mapa y contexto</span>
           </button>
         </div>
       </div>
@@ -2731,132 +2737,89 @@ limitations under the License.
 
           <!-- Caso B: Propuestas de Adaptación Creativa (Protagonistas en <5s) -->
           <ng-container *ngIf="!activeTerritory.creative_adaptation || activeTerritory.creative_adaptation.opportunity_detected">
-            <!-- Franja superior compacta (sin duplicar tarjetas) -->
-            <div *ngIf="activeTerritory.creative_adaptation as ca"
-              style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.25); border-radius: 16px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-              <div style="flex: 1; min-width: 260px;">
-                <div style="color: #AEF366; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px;">
-                  Enfoque creativo para {{ getTerritoryName(activeTerritory) }}
+            <!-- Franja superior compacta -->
+            <div *ngIf="activeTerritory.creative_adaptation as ca" class="v2-tm-focus-bar">
+              <div style="flex: 1; min-width: 240px;">
+                <div class="v2-tm-meta-label">
+                  Enfoque creativo · {{ getTerritoryName(activeTerritory) }}
                 </div>
-                <div style="color: #fff; font-size: 15.5px; font-weight: 600; line-height: 1.45;">
+                <div class="v2-tm-focus-summary">
                   {{ ca.opportunity_summary }}
                 </div>
               </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                <span *ngFor="let dim of getCreativeAdaptationDimensions(activeTerritory)"
-                  style="background: rgba(89, 103, 246, 0.22); border: 1px solid rgba(129, 140, 248, 0.35); color: #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <span *ngFor="let dim of getCreativeAdaptationDimensions(activeTerritory)" class="v2-tm-subtle-tag">
                   {{ dim.label }}
                 </span>
               </div>
             </div>
 
-            <!-- 1 DIV IZQUIERDO (Cuadrado del Formato Único abarcando todo el alto) + DIV DERECHO (Encapsulado solo para ESTA categoría) -->
-            <div *ngIf="getRecommendedFormatDetails() as recFmt"
-              style="display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: stretch;">
+            <!-- Grid Propuestas: Izquierda (Formato sugerido 300px) + Derecha (Adaptación protagonista) -->
+            <div *ngIf="getRecommendedFormatDetails() as recFmt" class="v2-tm-prop-grid">
 
-              <!-- DIV IZQUIERDO: 1 solo cuadro del Formato Recomendado ocupando todo el alto -->
-              <aside
-                style="background: #0B0D3D; border: 1.5px solid rgba(174, 243, 102, 0.45); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
-                <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; background: #040424; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.08);">
-                  <img [src]="recFmt.previewUrl" [alt]="'Formato ' + recFmt.name"
-                    style="width: 100%; height: 100%; object-fit: cover;">
-                  <span style="position: absolute; top: 12px; left: 12px; background: #AEF366; color: #000050; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">
-                    Formato recomendado
-                  </span>
-                </div>
-                <div style="padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
+              <!-- DIV IZQUIERDO: Formato Recomendado (soporte visual limpio sin competir con el mensaje) -->
+              <aside class="v2-tm-format-aside">
+                <ci-format-preview
+                  [formatId]="recFmt.id"
+                  [formatName]="recFmt.name"
+                  [gifUrl]="recFmt.previewUrl">
+                </ci-format-preview>
+                <div class="v2-tm-format-body">
                   <div>
-                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 4px;">
-                      Para {{ getTerritoryName(activeTerritory) }}
-                    </div>
-                    <h4 style="margin: 0; font-size: 22px; font-weight: 800; color: #fff;">{{ recFmt.name }}</h4>
+                    <div class="v2-tm-meta-label">Formato sugerido</div>
+                    <h4 class="v2-tm-format-name">{{ recFmt.name }}</h4>
                   </div>
-                  <p style="margin: 0; font-size: 13px; color: #CBD5E1; line-height: 1.55;">
-                    {{ recFmt.description }}
-                  </p>
-                  <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
-                    <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 8px;">
-                      Ideal para
-                    </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <span *ngFor="let tag of recFmt.idealFor"
-                        style="background: rgba(89, 103, 246, 0.24); border: 1px solid rgba(129, 140, 248, 0.35); color: #E2E8F0; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;">
-                        {{ tag }}
-                      </span>
+                  <p class="v2-tm-format-desc">{{ recFmt.description }}</p>
+                  <div class="v2-tm-format-ideal">
+                    <div class="v2-tm-meta-label">Ideal para</div>
+                    <div class="v2-tm-inline-tags">
+                      <span *ngFor="let tag of recFmt.idealFor" class="v2-tm-subtle-tag">{{ tag }}</span>
                     </div>
                   </div>
                 </div>
               </aside>
 
-              <!-- DIV DERECHO: Adaptación única de diseño del formato + Zonas seleccionadas SOLO para ESTA categoría -->
-              <div *ngIf="getActiveCategoryAdaptationCard() as catCard"
-                style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- DIV DERECHO: Adaptación protagonista (Mensaje + CTA arriba -> Diseño -> Metadatos) -->
+              <div *ngIf="getActiveCategoryAdaptationCard() as catCard" class="v2-tm-prop-main">
 
-                <!-- 1. Ficha única de adaptación a nivel de diseño y formato para ESTA categoría -->
-                <div *ngIf="catCard.possibleAdaptations[0] as ad"
-                  style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.32); border-left: 4px solid #AEF366; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
-                  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                      <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
-                        Adaptación del formato para {{ catCard.categoryTitle }}
+                <!-- 1. Ficha de adaptación -->
+                <div *ngIf="catCard.possibleAdaptations[0] as ad" class="v2-tm-adapt-card">
+                  <div class="v2-tm-adapt-head">
+                    <div>
+                      <div class="v2-tm-meta-label v2-tm-meta-label--purple">
+                        Propuesta pendiente de evaluación · Basada en Oportunidad {{ activeTerritory.oportunidades?.[0]?.id || 'OP-01' }}
                       </div>
-                      <strong style="font-size: 16px; color: #fff; line-height: 1.35;">{{ ad.titulo }}</strong>
+                      <h3 class="v2-tm-adapt-title">{{ ad.titulo }}</h3>
                     </div>
-                    <span style="background: rgba(89, 103, 246, 0.24); color: #C7D2FE; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
-                      {{ ad.dimensionLabel }}
-                    </span>
+                    <span class="v2-tm-subtle-tag">{{ ad.dimensionLabel }}</span>
                   </div>
 
-                  <!-- Bloques protagonistas: Ubicación en escena + Construcción y formas en diseño -->
-                  <div *ngIf="ad.escenaYUbicacion || ad.construccionDiseno"
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;">
-                    <div *ngIf="ad.escenaYUbicacion"
-                      style="background: #070838; border: 1px solid rgba(89, 103, 246, 0.30); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-bottom: 6px;">
-                        Ubicación e integración en escena
-                      </div>
-                      <div style="font-size: 13px; color: #E2E8F0; line-height: 1.55;">
-                        {{ ad.escenaYUbicacion }}
-                      </div>
-                    </div>
-                    <div *ngIf="ad.construccionDiseno"
-                      style="background: #070838; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 12px; padding: 14px 16px;">
-                      <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #AEF366; margin-bottom: 6px;">
-                        Formas y construcción en diseño
-                      </div>
-                      <div style="font-size: 13px; color: #E2E8F0; line-height: 1.55;">
-                        {{ ad.construccionDiseno }}
-                      </div>
+                  <!-- NIVEL 1 (PROTAGONISTA): Mensaje y CTA integrados -->
+                  <div *ngIf="ad.copy || ad.cta" class="v2-tm-copy-hero">
+                    <div class="v2-tm-meta-label v2-tm-meta-label--accent">Mensaje y CTA propuestos</div>
+                    <div *ngIf="ad.copy" class="v2-tm-copy-quote">“{{ ad.copy }}”</div>
+                    <div *ngIf="ad.cta" class="v2-tm-cta-row">
+                      <span class="v2-tm-meta-label">CTA sugerido:</span>
+                      <span class="v2-tm-cta-pill">{{ ad.cta }}</span>
                     </div>
                   </div>
 
-                  <!-- Elementos visuales y gráficos a incorporar -->
-                  <div *ngIf="ad.elementosIncorporar && ad.elementosIncorporar.length > 0"
-                    style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-                    <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #A5B4FC; margin-right: 4px;">
-                      Elementos a incorporar:
-                    </span>
-                    <span *ngFor="let el of ad.elementosIncorporar"
-                      style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px;">
-                      {{ el }}
-                    </span>
+                  <!-- NIVEL 2 (EXPLICATIVO): Ubicación en escena + Construcción en diseño -->
+                  <div *ngIf="ad.escenaYUbicacion || ad.construccionDiseno" class="v2-tm-spec-grid">
+                    <div *ngIf="ad.escenaYUbicacion" class="v2-tm-spec-col">
+                      <div class="v2-tm-meta-label">Ubicación e integración en escena</div>
+                      <p class="v2-tm-spec-text">{{ ad.escenaYUbicacion }}</p>
+                    </div>
+                    <div *ngIf="ad.construccionDiseno" class="v2-tm-spec-col">
+                      <div class="v2-tm-meta-label">Formas y construcción en diseño</div>
+                      <p class="v2-tm-spec-text">{{ ad.construccionDiseno }}</p>
+                    </div>
                   </div>
 
-                  <!-- Mensaje y CTA únicos integrados en el diseño -->
-                  <div *ngIf="ad.copy || ad.cta"
-                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
-                    <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #94A3B8;">
-                      Mensaje y CTA integrados en el formato
-                    </div>
-                    <div *ngIf="ad.copy" style="font-size: 14.5px; font-weight: 700; color: #fff; line-height: 1.45;">
-                      “{{ ad.copy }}”
-                    </div>
-                    <div *ngIf="ad.cta" style="display: flex; align-items: center; gap: 8px;">
-                      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #A5B4FC;">CTA:</span>
-                      <span style="background: #AEF366; color: #000050; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 999px;">
-                        {{ ad.cta }}
-                      </span>
-                    </div>
+                  <!-- NIVEL 3 (METADATOS): Elementos visuales a incorporar -->
+                  <div *ngIf="ad.elementosIncorporar && ad.elementosIncorporar.length > 0" class="v2-tm-elements-row">
+                    <span class="v2-tm-meta-label">Elementos a incorporar:</span>
+                    <span *ngFor="let el of ad.elementosIncorporar" class="v2-tm-subtle-tag">{{ el }}</span>
                   </div>
 
                   <div *ngIf="ad.justificacion" style="font-size: 12.5px; color: #A5B4FC; line-height: 1.5;">
@@ -2958,30 +2921,24 @@ limitations under the License.
         <!-- ══════════════════════════════════════════════════════════════════ -->
         <section *ngIf="activeTerritoryTab === 'opportunities'"
           style="flex: 1; overflow-y: auto; padding: 28px 36px; display: flex; flex-direction: column; gap: 18px;">
-          <!-- Encabezado explicativo para lectura ejecutiva -->
-          <div style="background: rgba(89, 103, 246, 0.12); border: 1px solid rgba(129, 140, 248, 0.3); border-radius: 14px; padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px;">
-            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(174, 243, 102, 0.16); color: #AEF366; display: grid; place-items: center; flex-shrink: 0;">
-              <mat-icon style="font-size: 20px; width: 20px; height: 20px;">hub</mat-icon>
+          <!-- Encabezado explicativo editorial (sin caja pesada) -->
+          <div class="v2-tm-intro-note">
+            <div class="v2-tm-meta-label v2-tm-meta-label--accent">
+              Conexión estratégica · Video × Territorio
             </div>
-            <div>
-              <div style="color: #AEF366; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px;">
-                Conexión estratégica · Video × Territorio
-              </div>
-              <p style="margin: 0; color: #E2E8F0; font-size: 13.5px; line-height: 1.55;">
-                El análisis vincula momentos clave del <strong>video máster</strong> con la dinámica comercial predominante en esta categoría territorial, evidenciando el hallazgo, el insight y la oportunidad creativa que sustentan las adaptaciones recomendadas.
-              </p>
-            </div>
+            <p class="v2-tm-intro-text">
+              El análisis vincula momentos clave del video máster con la dinámica comercial predominante en esta categoría territorial, evidenciando el hallazgo, el insight y la oportunidad creativa que sustentan las adaptaciones recomendadas.
+            </p>
           </div>
 
-          <article *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex"
-            style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.25); border-radius: 16px; overflow: hidden;">
+          <article *ngFor="let opportunity of territoryOpportunities; trackBy: trackByIndex" class="v2-tm-opp-card">
             <!-- Header de la oportunidad -->
             <div style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="width: 30px; height: 30px; border-radius: 8px; background: rgba(174, 243, 102, 0.16); color: #AEF366; font-size: 12.5px; font-weight: 800; display: grid; place-items: center;">
+                <span class="v2-tm-num-pill">
                   {{ opportunity.numberLabel }}
                 </span>
-                <strong style="color: #fff; font-size: 16px;">{{ opportunity.title }}</strong>
+                <span style="color: #000050; font-size: 16px; font-weight: 500; line-height: 1.35;">{{ opportunity.title }}</span>
               </div>
               <span class="v2-tm-relevance"
                 [class.v2-tm-relevance-high]="opportunity.relevanceLabel === 'Alta relevancia'"
@@ -3035,12 +2992,12 @@ limitations under the License.
                   <p style="color: #E2E8F0; font-size: 14px; line-height: 1.6; margin: 0;">{{ opportunity.insight }}</p>
                 </div>
 
-                <div style="background: rgba(174, 243, 102, 0.06); border: 1px solid rgba(174, 243, 102, 0.25); border-radius: 12px; padding: 16px 18px;">
-                  <h5 style="color: #AEF366; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; display: flex; align-items: center; gap: 5px;">
+                <div class="v2-tm-opp-hero">
+                  <h5 class="v2-tm-meta-label v2-tm-meta-label--accent" style="margin: 0 0 6px; display: flex; align-items: center; gap: 5px;">
                     <mat-icon style="font-size: 15px; width: 15px; height: 15px;">track_changes</mat-icon>
                     Oportunidad creativa
                   </h5>
-                  <p style="color: #fff; font-size: 14.5px; font-weight: 500; line-height: 1.6; margin: 0;">{{ opportunity.opportunity }}</p>
+                  <p class="v2-tm-opp-hero-text">{{ opportunity.opportunity }}</p>
                 </div>
               </div>
             </div>
@@ -3094,20 +3051,10 @@ limitations under the License.
             <div *ngIf="activeModalContextSubTab === 'profile'"
               style="flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 18px;">
 
-              <!-- Bloque 1: KPIs limpios (1 cifra sin contradicción) -->
-              <div *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Op"
-                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.3); border-radius: 12px; padding: 14px;">
-                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">GeoKeys asignadas</div>
-                  <div style="color: #AEF366; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ p75Op.total_geokeys_principal.toLocaleString() }}</div>
-                </div>
-                <div style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 12px; padding: 14px;">
-                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Audiencia adultos</div>
-                  <div style="color: #fff; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ (p75Op.audiencia_adultos || 0).toLocaleString() }}</div>
-                </div>
+              <!-- Bloque A: Contexto territorial (Geo Intelligence) -->
+              <div class="v2-tm-meta-label v2-tm-meta-label--purple" style="margin-bottom: -8px;">
+                Contexto territorial · Geo Intelligence
               </div>
-
-              <!-- Bloque 2: Resumen del territorio -->
               <div style="background: #0B0D3D; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px;">
                 <div style="color: #A5B4FC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
                   Resumen territorial
@@ -3115,6 +3062,23 @@ limitations under the License.
                 <p style="color: #E2E8F0; font-size: 13px; line-height: 1.55; margin: 0;">
                   {{ activeTerritory.resumen || activeTerritory.cultura_local?.perfil_consumidor || 'Territorio con alta afinidad contextual para esta campaña.' }}
                 </p>
+              </div>
+
+              <!-- Bloque B: Segmentación y cobertura (GeoKeys · Precision Targeting) -->
+              <div class="v2-tm-meta-label v2-tm-meta-label--accent" style="margin-top: 4px; margin-bottom: -8px;">
+                Segmentación y cobertura · GeoKeys (Precision Targeting)
+              </div>
+              <div *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Op"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.3); border-radius: 12px; padding: 14px;">
+                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">GeoKeys asignadas</div>
+                  <div style="color: #AEF366; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ p75Op.total_geokeys_principal.toLocaleString() }}</div>
+                </div>
+                <div style="background: #0B0D3D; border: 1px solid rgba(89, 103, 246, 0.28); border-radius: 12px; padding: 14px;">
+                  <div style="color: #A5B4FC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">Población adulta potencial estimada</div>
+                  <div style="color: #fff; font-size: 24px; font-weight: 800; margin-top: 4px;">{{ (p75Op.audiencia_adultos || 0).toLocaleString() }}</div>
+                  <div style="color: #64748B; font-size: 10.5px; margin-top: 2px;">Estimación de inventario (no alcance)</div>
+                </div>
               </div>
 
               <!-- Bloque 3: Top zonas concentradas + Resto de municipios = Total exacto -->
@@ -3330,3 +3294,4 @@ limitations under the License.
     </ng-container>
   </div>
 </div>
+</ci-app-shell>

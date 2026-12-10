@@ -13,18 +13,22 @@
 
   <div *ngIf="section.state === 'mock'" class="v2-source-badge" role="status">LOCAL MOCK DATA</div>
 
-  <!-- CAPA 1: Metodología Transversal (4 Pasos) -->
-  <div class="v2-methodology-grid" aria-label="Metodología transversal de cuatro pasos">
+  <!-- CAPA 1: Metodología Transversal Conectada (4 Etapas: CREATE → TEST → MEASURE → LEARN) -->
+  <div class="v2-tf-sequence" aria-label="Metodología transversal de cuatro pasos">
     <article *ngFor="let step of (customMethodologySteps || defaultSteps); let i = index"
-      class="v2-methodology-card"
+      class="v2-tf-step"
+      [ngClass]="'v2-tf-step--' + i"
       [attr.data-edit-id]="'sec04-step-' + i"
       [class.ci-edit-highlight]="isEditMode && activeEditFieldId === ('sec04-step-' + i)">
-      <div class="v2-methodology-top">
-        <span class="v2-methodology-badge">{{ step.badge }}</span>
-        <div class="v2-methodology-icon"><mat-icon aria-hidden="true">{{ getStepIcon(i) }}</mat-icon></div>
+      <div class="v2-tf-node-row">
+        <span class="v2-tf-num">0{{ i + 1 }}</span>
+        <div class="v2-tf-icon"><mat-icon aria-hidden="true">{{ getStepIcon(i) }}</mat-icon></div>
       </div>
-      <h3 class="v2-methodology-title">{{ step.title }}</h3>
-      <p class="v2-methodology-desc">{{ step.desc }}</p>
+      <div class="v2-tf-body">
+        <span class="v2-tf-stage">{{ step.badge.replace('0' + (i + 1), '').replace('—', '').replace('-', '').trim() }}</span>
+        <h3 class="v2-tf-title">{{ step.title }}</h3>
+        <p class="v2-tf-desc">{{ step.desc }}</p>
+      </div>
     </article>
   </div>
 
@@ -165,20 +169,15 @@
       </div>
     </div>
 
-    <!-- Cierre del Framework: Loop & Next Iteration -->
-    <div class="v2-testing-loop-box">
-      <div class="v2-loop-badges">
-        <span class="v2-loop-step">CREATE</span>
-        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        <span class="v2-loop-step">TEST</span>
-        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        <span class="v2-loop-step">MEASURE</span>
-        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        <span class="v2-loop-step">LEARN</span>
-        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        <span class="v2-loop-step v2-loop-step--highlight">NEXT ITERATION</span>
+    <!-- Cierre editorial del reporte -->
+    <div class="v2-testing-closing-banner">
+      <div class="v2-closing-copy">
+        <span class="v2-closing-accent-mark" aria-hidden="true"></span>
+        <p class="v2-closing-lead">El aprendizaje orienta la siguiente decisión creativa.</p>
+        <p class="v2-closing-sub">
+          Las oportunidades identificadas pueden convertirse en hipótesis de adaptación, sujetas a evaluación, aprobación y posterior validación.
+        </p>
       </div>
-      <p class="v2-loop-desc">Los resultados de la experimentación alimentan la siguiente iteración creativa.</p>
     </div>
 
     <!-- Disclaimer -->
