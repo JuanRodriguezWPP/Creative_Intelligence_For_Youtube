@@ -647,11 +647,16 @@ export class AppShellComponent implements OnInit {
   }
 
   readonly adminNavItems: NavItemConfig[] = [
-    { id: 'admin-geokeys', label: 'Catálogo GeoKeys', available: false, plannedBadge: 'Admin', adminOnly: true },
+    { id: 'admin-geokeys', label: 'Añadir nuevo país Geo', available: true, plannedBadge: 'Admin', adminOnly: true },
   ];
 
   onSelectSection(item: NavItemConfig): void {
     if (!item.available) return;
+    if (item.id === 'admin-geokeys') {
+      this.mobileNavOpen = false;
+      this.sectionChange.emit(item.id);
+      return;
+    }
     this.activeSection = item.id;
     this.mobileNavOpen = false;
     this.sectionChange.emit(item.id);

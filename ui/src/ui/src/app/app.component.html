@@ -108,135 +108,6 @@ limitations under the License.
             (openKnowledge)="openKnowledgeTopic($event)">
           </ci-dashboard>
           }
-
-          @if (showAddCountryModal) {
-          <div class="ciw-geo-modal-backdrop" (click)="closeAddCountryModal()">
-            <div class="ciw-geo-modal-card" role="dialog" aria-modal="true" aria-labelledby="add-country-modal-title"
-              (click)="$event.stopPropagation()">
-              <div class="ciw-geo-modal-head">
-                <div>
-                  <h3 id="add-country-modal-title" class="ciw-geo-modal-title">Añadir nuevo país Geokey</h3>
-                  <p class="ciw-geo-modal-sub">Sincroniza las 68 columnas de Overture Maps (Places + Uso de Suelo) en la
-                    base de datos SQL por país.</p>
-                </div>
-                <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
-                  (click)="closeAddCountryModal()" aria-label="Cerrar">
-                  <mat-icon aria-hidden="true">close</mat-icon>
-                </button>
-              </div>
-
-              <div class="ciw-geo-modal-section">
-                <div class="ciw-geo-modal-label">Países disponibles actualmente en la base de datos</div>
-                @if (loadingGeoCatalogStats) {
-                <p class="ciw-geo-modal-muted">Consultando catálogo SQL...</p>
-                } @else if (geoCatalogStats?.countries?.length) {
-                <div class="ciw-geo-country-pills">
-                  @for (c of geoCatalogStats.countries; track c.country_code) {
-                  <span class="ciw-geo-country-pill">
-                    <strong>{{ c.country_code }}</strong> · {{ c.total_geokeys.toLocaleString() }} GeoKeys
-                    <small>({{ c.latest_release || 'Overture' }})</small>
-                  </span>
-                  }
-                </div>
-                } @else {
-                <p class="ciw-geo-modal-muted">Aún no hay países cargados en el catálogo.</p>
-                }
-              </div>
-
-              <div class="ciw-geo-modal-form">
-                <div class="ciw-field">
-                  <label class="ciw-label" for="new-geo-country-select">País LATAM a añadir</label>
-                  <select id="new-geo-country-select" class="ciw-input" [(ngModel)]="newGeoCountry"
-                    [disabled]="syncingGeoCountry">
-                    @for (c of (geoCatalogStats?.supported_latam_countries || [
-                      { code: 'CO', name: 'Colombia' },
-                      { code: 'MX', name: 'México' },
-                      { code: 'CL', name: 'Chile' },
-                      { code: 'PE', name: 'Perú' },
-                      { code: 'AR', name: 'Argentina' },
-                      { code: 'BR', name: 'Brasil' },
-                      { code: 'EC', name: 'Ecuador' },
-                      { code: 'UY', name: 'Uruguay' },
-                      { code: 'CR', name: 'Costa Rica' },
-                      { code: 'PA', name: 'Panamá' },
-                      { code: 'GT', name: 'Guatemala' },
-                      { code: 'DO', name: 'República Dominicana' }
-                    ]); track c.code) {
-                    <option [value]="c.name">{{ c.name }} ({{ c.code }})</option>
-                    }
-                  </select>
-                </div>
-
-                <div class="ciw-field">
-                  <label class="ciw-label" for="new-geo-release-input">Versión Overture Maps</label>
-                  <input id="new-geo-release-input" type="text" class="ciw-input" [(ngModel)]="newGeoRelease"
-                    placeholder="2026-10-21.0" [disabled]="syncingGeoCountry" />
-                </div>
-              </div>
-
-              <div class="ciw-geo-modal-section">
-                <div class="ciw-geo-modal-label">Inventario de GeoKeys H3 L7 del país (CSV obligatorio)</div>
-                <input #newCountryCsvInput id="new-country-csv-input" class="ciw-hidden-input" type="file"
-                  accept=".csv,.txt" (change)="onNewCountryCsvSelected($event)" />
-                @if (!newGeoCountryCsvRows.length) {
-                <button type="button" class="ciw-btn ciw-btn--outline ciw-btn--sm" [disabled]="syncingGeoCountry"
-                  (click)="newCountryCsvInput.click()">
-                  <mat-icon aria-hidden="true">upload_file</mat-icon>
-                  <span>Seleccionar CSV de inventario del país</span>
-                </button>
-                <p class="ciw-geo-modal-muted" style="margin-top: 8px;">Columnas esperadas: <code>geokey</code>,
-                  <code>geolookup_Estado</code>, <code>geolookup_Municipio</code>, <code>geokeys_adults</code> y opcional
-                  <code>nse_nse</code>.
-                </p>
-                } @else {
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-                  <span class="ciw-geo-country-pill" style="background: rgba(174, 243, 102, 0.3); color: #14532d;">
-                    <mat-icon style="font-size: 16px; width: 16px; height: 16px;" aria-hidden="true">check_circle</mat-icon>
-                    <strong>{{ newGeoCountryCsvFileName }}</strong> · {{ newGeoCountryCsvRows.length.toLocaleString() }} GeoKeys H3 L7
-                  </span>
-                  <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
-                    (click)="clearNewCountryCsv()">
-                    <mat-icon aria-hidden="true">close</mat-icon> Quitar
-                  </button>
-                </div>
-                }
-              </div>
-
-              @if (syncingGeoCountry) {
-              <div style="background: rgba(89, 103, 246, 0.08); border: 1px solid rgba(89, 103, 246, 0.22); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #000050;">
-                  <span>Progreso en segundo plano ({{ syncGeoCountryProgressPct }}%)</span>
-                  <span style="color: #5967F6;">{{ syncGeoCountryElapsedSec }}s</span>
-                </div>
-                <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(0, 0, 80, 0.1); overflow: hidden;">
-                  <div [style.width.%]="syncGeoCountryProgressPct"
-                    style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5967F6 0%, #AEF366 100%); transition: width 0.4s ease;">
-                  </div>
-                </div>
-                <div style="font-size: 12px; color: #334155; line-height: 1.4;">{{ syncGeoCountryMessage }}</div>
-              </div>
-              } @else if (syncGeoCountryMessage) {
-              <div class="ciw-geo-modal-status ciw-geo-modal-status--ok">{{ syncGeoCountryMessage }}</div>
-              }
-              @if (syncGeoCountryError) {
-              <div class="ciw-geo-modal-status ciw-geo-modal-status--err">{{ syncGeoCountryError }}</div>
-              }
-
-              <div class="ciw-geo-modal-actions">
-                <button type="button" class="ciw-btn ciw-btn--ghost" [disabled]="syncingGeoCountry"
-                  (click)="closeAddCountryModal()">
-                  Cancelar
-                </button>
-                <button type="button" class="ciw-btn ciw-btn--lime"
-                  [disabled]="syncingGeoCountry || !newGeoCountry || !newGeoCountryCsvRows.length"
-                  (click)="submitAddGeoCountry()">
-                  <mat-icon aria-hidden="true">{{ syncingGeoCountry ? 'hourglass_top' : 'cloud_download' }}</mat-icon>
-                  <span>{{ syncingGeoCountry ? 'Sincronizando...' : 'Enriquecer y guardar país' }}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          }
           } @else {
           <div class="ciw-container ci-page-container">
             <header class="ci-page-header">
@@ -279,8 +150,15 @@ limitations under the License.
                       placeholder="Ej. Explorer - Lanzamiento 2026" [disabled]="loading" required />
                   </div>
                   <div class="ciw-field">
-                    <label class="ciw-label" for="country-multiselect-trigger">Mercado / País <span
-                        class="ciw-req">*</span></label>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                      <label class="ciw-label" for="country-multiselect-trigger" style="margin-bottom: 0;">Mercado / País <span
+                          class="ciw-req">*</span></label>
+                      <button type="button" (click)="openAddCountryModal()" [disabled]="loading"
+                        style="background: transparent; border: none; color: #5465FF; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px;">
+                        <mat-icon style="font-size: 15px; width: 15px; height: 15px;" aria-hidden="true">add_location_alt</mat-icon>
+                        <span>Añadir nuevo país Geo</span>
+                      </button>
+                    </div>
                     <div class="ciw-multiselect" [class.is-open]="countryDropdownOpen" [class.is-disabled]="loading">
                       <button type="button" id="country-multiselect-trigger" class="ciw-input ciw-multiselect-trigger"
                         [disabled]="loading" [attr.aria-expanded]="countryDropdownOpen"
@@ -3294,4 +3172,133 @@ limitations under the License.
     </ng-container>
   </div>
 </div>
+
+@if (showAddCountryModal) {
+<div class="ciw-geo-modal-backdrop" (click)="closeAddCountryModal()">
+  <div class="ciw-geo-modal-card" role="dialog" aria-modal="true" aria-labelledby="add-country-modal-title"
+    (click)="$event.stopPropagation()">
+    <div class="ciw-geo-modal-head">
+      <div>
+        <h3 id="add-country-modal-title" class="ciw-geo-modal-title">Añadir nuevo país Geokey</h3>
+        <p class="ciw-geo-modal-sub">Sincroniza las 68 columnas de Overture Maps (Places + Uso de Suelo) en la
+          base de datos SQL por país.</p>
+      </div>
+      <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
+        (click)="closeAddCountryModal()" aria-label="Cerrar">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+
+    <div class="ciw-geo-modal-section">
+      <div class="ciw-geo-modal-label">Países disponibles actualmente en la base de datos</div>
+      @if (loadingGeoCatalogStats) {
+      <p class="ciw-geo-modal-muted">Consultando catálogo SQL...</p>
+      } @else if (geoCatalogStats?.countries?.length) {
+      <div class="ciw-geo-country-pills">
+        @for (c of geoCatalogStats.countries; track c.country_code) {
+        <span class="ciw-geo-country-pill">
+          <strong>{{ c.country_code }}</strong> · {{ c.total_geokeys.toLocaleString() }} GeoKeys
+          <small>({{ c.latest_release || 'Overture' }})</small>
+        </span>
+        }
+      </div>
+      } @else {
+      <p class="ciw-geo-modal-muted">Aún no hay países cargados en el catálogo.</p>
+      }
+    </div>
+
+    <div class="ciw-geo-modal-form">
+      <div class="ciw-field">
+        <label class="ciw-label" for="new-geo-country-select">País LATAM a añadir</label>
+        <select id="new-geo-country-select" class="ciw-input" [(ngModel)]="newGeoCountry"
+          [disabled]="syncingGeoCountry">
+          @for (c of (geoCatalogStats?.supported_latam_countries || [
+            { code: 'CO', name: 'Colombia' },
+            { code: 'MX', name: 'México' },
+            { code: 'CL', name: 'Chile' },
+            { code: 'PE', name: 'Perú' },
+            { code: 'AR', name: 'Argentina' },
+            { code: 'BR', name: 'Brasil' },
+            { code: 'EC', name: 'Ecuador' },
+            { code: 'UY', name: 'Uruguay' },
+            { code: 'CR', name: 'Costa Rica' },
+            { code: 'PA', name: 'Panamá' },
+            { code: 'GT', name: 'Guatemala' },
+            { code: 'DO', name: 'República Dominicana' }
+          ]); track c.code) {
+          <option [value]="c.name">{{ c.name }} ({{ c.code }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="ciw-field">
+        <label class="ciw-label" for="new-geo-release-input">Versión Overture Maps</label>
+        <input id="new-geo-release-input" type="text" class="ciw-input" [(ngModel)]="newGeoRelease"
+          placeholder="2026-10-21.0" [disabled]="syncingGeoCountry" />
+      </div>
+    </div>
+
+    <div class="ciw-geo-modal-section">
+      <div class="ciw-geo-modal-label">Inventario de GeoKeys H3 L7 del país (CSV obligatorio)</div>
+      <input #newCountryCsvInput id="new-country-csv-input" class="ciw-hidden-input" type="file"
+        accept=".csv,.txt" (change)="onNewCountryCsvSelected($event)" />
+      @if (!newGeoCountryCsvRows.length) {
+      <button type="button" class="ciw-btn ciw-btn--outline ciw-btn--sm" [disabled]="syncingGeoCountry"
+        (click)="newCountryCsvInput.click()">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        <span>Seleccionar CSV de inventario del país</span>
+      </button>
+      <p class="ciw-geo-modal-muted" style="margin-top: 8px;">Columnas esperadas: <code>geokey</code>,
+        <code>geolookup_Estado</code>, <code>geolookup_Municipio</code>, <code>geokeys_adults</code> y opcional
+        <code>nse_nse</code>.
+      </p>
+      } @else {
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <span class="ciw-geo-country-pill" style="background: rgba(174, 243, 102, 0.3); color: #14532d;">
+          <mat-icon style="font-size: 16px; width: 16px; height: 16px;" aria-hidden="true">check_circle</mat-icon>
+          <strong>{{ newGeoCountryCsvFileName }}</strong> · {{ newGeoCountryCsvRows.length.toLocaleString() }} GeoKeys H3 L7
+        </span>
+        <button type="button" class="ciw-btn ciw-btn--ghost ciw-btn--sm" [disabled]="syncingGeoCountry"
+          (click)="clearNewCountryCsv()">
+          <mat-icon aria-hidden="true">close</mat-icon> Quitar
+        </button>
+      </div>
+      }
+    </div>
+
+    @if (syncingGeoCountry) {
+    <div style="background: rgba(89, 103, 246, 0.08); border: 1px solid rgba(89, 103, 246, 0.22); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #000050;">
+        <span>Progreso en segundo plano ({{ syncGeoCountryProgressPct }}%)</span>
+        <span style="color: #5967F6;">{{ syncGeoCountryElapsedSec }}s</span>
+      </div>
+      <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(0, 0, 80, 0.1); overflow: hidden;">
+        <div [style.width.%]="syncGeoCountryProgressPct"
+          style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5967F6 0%, #AEF366 100%); transition: width 0.4s ease;">
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #334155; line-height: 1.4;">{{ syncGeoCountryMessage }}</div>
+    </div>
+    } @else if (syncGeoCountryMessage) {
+    <div class="ciw-geo-modal-status ciw-geo-modal-status--ok">{{ syncGeoCountryMessage }}</div>
+    }
+    @if (syncGeoCountryError) {
+    <div class="ciw-geo-modal-status ciw-geo-modal-status--err">{{ syncGeoCountryError }}</div>
+    }
+
+    <div class="ciw-geo-modal-actions">
+      <button type="button" class="ciw-btn ciw-btn--ghost" [disabled]="syncingGeoCountry"
+        (click)="closeAddCountryModal()">
+        Cancelar
+      </button>
+      <button type="button" class="ciw-btn ciw-btn--lime"
+        [disabled]="syncingGeoCountry || !newGeoCountry || !newGeoCountryCsvRows.length"
+        (click)="submitAddGeoCountry()">
+        <mat-icon aria-hidden="true">{{ syncingGeoCountry ? 'hourglass_top' : 'cloud_download' }}</mat-icon>
+        <span>{{ syncingGeoCountry ? 'Sincronizando...' : 'Enriquecer y guardar país' }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+}
 </ci-app-shell>

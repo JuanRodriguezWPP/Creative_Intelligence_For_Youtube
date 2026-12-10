@@ -629,6 +629,10 @@ export class AppComponent {
   }
 
   onNavSectionChange(section: CiNavSection): void {
+    if (section === 'admin-geokeys') {
+      this.openAddCountryModal();
+      return;
+    }
     if (this.wizardStep > 0 && (this.brandName || this.campaignName || this.country || this.selectedCountries.length)) {
       this.saveWizardDraft();
     }
