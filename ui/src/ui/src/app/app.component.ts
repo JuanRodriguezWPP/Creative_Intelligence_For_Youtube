@@ -1490,6 +1490,7 @@ export class AppComponent {
         this.h3MapData = Array.isArray(snapshot['h3MapData']) ? snapshot['h3MapData'] : [];
         if (Array.isArray(snapshot['avSegments'])) {
           this.avSegments = snapshot['avSegments'];
+          this.translateAvSegmentsToSpanish();
         }
         const m = snapshot['metaFields'] || {};
         this.brandName = m.brandName || this.compassData?.meta?.brand || '';
@@ -3175,6 +3176,7 @@ export class AppComponent {
             }) as AvSegment[]
           ).sort((a: AvSegment, b: AvSegment) => a.start_s - b.start_s);
           this.originalAvSegments = structuredClone(this.avSegments);
+          this.translateAvSegmentsToSpanish();
 
           if (this.avSegments.length === 1) {
             this.shortenVideo = false;
@@ -3438,6 +3440,39 @@ export class AppComponent {
   }
 
   selectedHistoryRun: string = '';
+
+  private translateAvSegmentsToSpanish(): void {
+    if (!this.avSegments || !this.avSegments.length) return;
+    const payload = this.avSegments
+      .filter((seg: any) => seg && typeof seg.description === 'string' && seg.description.trim().length > 0)
+      .map((seg: any) => ({
+        id: String(seg.av_segment_id),
+        description: String(seg.description).trim(),
+      }));
+    if (!payload.length) return;
+
+    this.apiCallsService.translateSegmentDescriptions(payload).subscribe({
+      next: translations => {
+        if (!translations || typeof translations !== 'object' || !this.avSegments) return;
+        let updated = false;
+        this.avSegments = this.avSegments.map((seg: any) => {
+          const tr = translations[String(seg.av_segment_id)];
+          if (typeof tr === 'string' && tr.trim()) {
+            updated = true;
+            return { ...seg, description: tr.trim() };
+          }
+          return seg;
+        });
+        if (updated) {
+          this.originalAvSegments = structuredClone(this.avSegments);
+          this.cdRef.detectChanges();
+        }
+      },
+      error: err => {
+        console.warn('No se pudieron traducir las descripciones de escenas al español:', err);
+      },
+    });
+  }
 
   loadPreviousRun(folder: string) {
     this.loading = true;
@@ -4136,9 +4171,16 @@ export class AppComponent {
     totalGeoKeys: number;
   }> {
     const ters = this.ciData?.geo_intelligence?.territorios || [];
+    const rootAdaptations: any[] = Array.isArray((this.ciData as any)?.creative_adaptation?.adaptations)
+      ? (this.ciData as any).creative_adaptation.adaptations
+      : [];
     return ters.slice(0, 5).map((ter, idx) => {
       const p75Op = this.getP75OpportunityForTerritory(idx);
-      const ca = ter.creative_adaptation;
+      const ca =
+        ter.creative_adaptation ||
+        rootAdaptations.find(a => ter?.territorio_id && String(a?.territorio_id) === String(ter.territorio_id)) ||
+        rootAdaptations[idx] ||
+        null;
       const opportunityDetected = ca ? ca.opportunity_detected !== false : true;
 
       // Zonas / territorios (municipios + estados) seleccionados para ESTA categoría
@@ -5197,8 +5239,11 @@ export class AppComponent {
       // ── PASO 2 (SIMULADO): Aplicando contexto de campaña y marca ──────────
       this.advanceStep(2);
 
-      // Construimos el núcleo del CompassData con los datos del formulario
+      // Construimos el núcleo del CompassData con TODOS los datos del formulario
       const contextoCampania = {
+        anunciante: this.advertiserName,
+        marca: this.brandName,
+        pais: this.country,
         nombre_campania: this.campaignName,
         objetivo_campania: this.campaignObjective,
         formato_asset: this.campaignFormat,
@@ -5210,6 +5255,7 @@ export class AppComponent {
         lineamientos_marca: this.brandGuidelines,
         consideraciones: this.specialConsiderations,
         contexto_mercado: this.marketContext,
+        colores_marca: [this.brandColor, this.brandColor2, this.brandColor3].filter(Boolean),
       };
 
       this.compassData = {
@@ -5337,13 +5383,25 @@ export class AppComponent {
         this.advanceStep(4);
         try {
           // 4.1 Selección dinámica de categorías (Video + Brief en Vertex AI) + BigQuery (68 cols) + P75/P50
+          const escenasParaGeo = (this.avSegments || []).map((seg: any) => ({
+            segment_id: String(seg.av_segment_id ?? ''),
+            start_s: Number(seg.start_s ?? 0),
+            end_s: Number(seg.end_s ?? 0),
+            descripcion_visual: String(seg.description || '').trim(),
+            dialogo: Array.isArray(seg.transcript)
+              ? seg.transcript.join(' ').trim()
+              : String(seg.transcript || '').trim(),
+          }));
           const p75Result = await firstValueFrom(
             this.apiCallsService.classifyGeokeys({
               country: this.country || 'México',
               countries: this.selectedCountries.length > 0 ? this.selectedCountries : undefined,
               campaignName: this.campaignName,
               brandName: this.brandName,
-              videoContext: this.compassData?.evaluacion_creativa || undefined,
+              videoContext: {
+                ...(this.compassData?.evaluacion_creativa || {}),
+                escenas_del_video: escenasParaGeo,
+              },
               campaignContext: this.compassData?.contexto_campania || undefined,
               rows: this.geoCsvRawRows,
             })
@@ -5471,14 +5529,33 @@ export class AppComponent {
                 },
               });
 
-              const adaptationRaw = await firstValueFrom(
-                this.apiCallsService.generateCreativeAdaptation(
-                  videoAnalysisJson,
-                  geoIntelligenceForAdaptation,
-                  campaignBriefJson
-                )
-              );
-              const adaptationParsed = this.safeParseJson(adaptationRaw);
+              let adaptationParsed: any = null;
+              let caAttempts = 0;
+              const caMaxAttempts = 3;
+              while (!adaptationParsed && caAttempts < caMaxAttempts) {
+                caAttempts++;
+                try {
+                  const adaptationRaw = await firstValueFrom(
+                    this.apiCallsService.generateCreativeAdaptation(
+                      videoAnalysisJson,
+                      geoIntelligenceForAdaptation,
+                      campaignBriefJson
+                    )
+                  );
+                  const parsed = this.safeParseJson(adaptationRaw);
+                  if (parsed && Array.isArray(parsed.adaptations) && parsed.adaptations.length > 0) {
+                    adaptationParsed = parsed;
+                  } else {
+                    console.warn(`Creative Adaptation attempt ${caAttempts} returned empty/invalid JSON. Snippet:`, adaptationRaw?.substring(0, 300));
+                  }
+                } catch (attemptErr) {
+                  console.warn(`Creative Adaptation attempt ${caAttempts} failed:`, attemptErr);
+                }
+                if (!adaptationParsed && caAttempts < caMaxAttempts) {
+                  await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+              }
+
               if (adaptationParsed && Array.isArray(adaptationParsed.adaptations)) {
                 (this.compassData as any).creative_adaptation = adaptationParsed;
                 // Vincular cada evaluación de adaptación creativa 1-a-1 con su territorio
@@ -5593,6 +5670,18 @@ export class AppComponent {
               this.h3MapData = savedArtifacts.h3MapData;
             }
             if (savedArtifacts.reportJson && this.compassData) {
+              if (savedArtifacts.reportJson.contexto_campania && !this.campaignName && !this.businessObjective) {
+                this.compassData.contexto_campania = savedArtifacts.reportJson.contexto_campania;
+              }
+              if (savedArtifacts.reportJson.meta && !this.brandName && !this.campaignName) {
+                this.compassData.meta = {
+                  ...this.compassData.meta,
+                  ...savedArtifacts.reportJson.meta,
+                };
+                this.brandName = savedArtifacts.reportJson.meta.brand || this.brandName;
+                this.campaignName = savedArtifacts.reportJson.meta.campaign || this.campaignName;
+                this.country = savedArtifacts.reportJson.meta.country || this.country;
+              }
               if (savedArtifacts.reportJson.geo_intelligence) {
                 this.compassData.geo_intelligence = savedArtifacts.reportJson.geo_intelligence;
               }

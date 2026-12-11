@@ -56,9 +56,12 @@ export function empiricalRankPct(sortedVals: number[], x: number | null): number
 
 interface AxisThresholdPack {
   shareQ: number;
+  share65: number;
+  share60: number;
   share50: number;
   shareSorted: number[];
   densQ: number;
+  dens90: number;
   dens50: number;
   densSorted: number[];
   luDensQ: number;
@@ -165,12 +168,28 @@ export function runP75Classification(
     (options.targetEstratos || ['AB', 'C+']).map(e => e.trim().toUpperCase()).filter(Boolean)
   );
 
-  // 1. Pre-calcular métricas derivadas (densidad/km² y share%) por cada eje + share corporativo global
+  // 1. Pre-calcular métricas derivadas (densidad/km² y share%) por cada eje + share corporativo global + totales globales (municipios y marcas)
   const corpShareAll: number[] = [];
+  const muniTotalInCsv = new Map<string, number>();
+  const globalBrandCounts = new Map<string, number>();
   const itemMetrics = items.map(item => {
+    const mKey = `${item.estado}__${item.municipio}`;
+    muniTotalInCsv.set(mKey, (muniTotalInCsv.get(mKey) || 0) + 1);
+
     const ov = item.overture || ZERO_OVERTURE_FALLBACK;
+    if (ov.principales_marcas_y_cadenas_presentes) {
+      const seenInHex = new Set<string>();
+      for (const part of ov.principales_marcas_y_cadenas_presentes.split('|')) {
+        const cleaned = part.replace(/\(\d+\)/g, '').trim();
+        if (cleaned && !seenInHex.has(cleaned)) {
+          seenInHex.add(cleaned);
+          globalBrandCounts.set(cleaned, (globalBrandCounts.get(cleaned) || 0) + 1);
+        }
+      }
+    }
     const area = item.area_km2 > 0 ? item.area_km2 : 5.16;
     const totPois = ov.total_negocios_y_lugares || 0;
+    const totBase = ov.total_zonas_uso_de_suelo_mapeadas || 0;
     const hasReliableShare = totPois >= MIN_POIS_SHARE;
     const sCorp = hasReliableShare
       ? (ov.cantidad_oficinas_y_servicios_profesionales / totPois) * 100
@@ -191,12 +210,12 @@ export function runP75Classification(
       perAxis[ax.id] = { poiCount, dens, share, luCount, luDens };
     }
 
-    return { item, ov, totPois, sCorp, perAxis };
+    return { item, ov, totPois, totBase, hasReliableShare, sCorp, perAxis };
   });
 
   const corpShareP75 = percentile(corpShareAll, q);
 
-  // 2. Calcular umbrales P75 y P50 exactos para cada eje activo
+  // 2. Calcular umbrales P75 y P50 exactos para cada eje activo (SIN contaminación de ceros U1/U2/U3 vacíos)
   const axisThresholds: Record<string, AxisThresholdPack> = {};
   const publicThresholds: Record<string, { p75: number; p50: number }> = {};
 
@@ -206,9 +225,16 @@ export function runP75Classification(
     const luDensVals: number[] = [];
     for (const im of itemMetrics) {
       const m = im.perAxis[ax.id];
-      if (m.share !== null) shareVals.push(m.share);
-      densVals.push(m.dens);
-      if (ax.getLandUseCount) luDensVals.push(m.luDens);
+      if (m.share !== null) {
+        shareVals.push(m.share);
+        // Calcular densidad solo sobre hexágonos urbanos con muestra válida (>= MIN_POIS_SHARE)
+        // para que los hexágonos vacíos/rurales (U1/U2/U3) no hundan artificialmente el umbral P75.
+        densVals.push(m.dens);
+      }
+      if (ax.getLandUseCount && im.totBase >= 3 && m.luCount > 0) {
+        // Calcular densidad de uso de suelo solo sobre hexágonos donde ese uso de suelo existe
+        luDensVals.push(m.luDens);
+      }
     }
 
     const shareSorted = [...shareVals].sort((a, b) => a - b);
@@ -217,9 +243,12 @@ export function runP75Classification(
 
     const pack: AxisThresholdPack = {
       shareQ: percentile(shareVals, q),
+      share65: percentile(shareVals, 0.65),
+      share60: percentile(shareVals, 0.6),
       share50: percentile(shareVals, 0.5),
       shareSorted,
       densQ: percentile(densVals, q),
+      dens90: percentile(densVals, 0.9),
       dens50: percentile(densVals, 0.5),
       densSorted,
       luDensQ: percentile(luDensVals, q),
@@ -304,33 +333,33 @@ export function runP75Classification(
         const corpGuardOk = !ax.excludeCorporatePeakOnPoiPath || sCorp === null || sCorp < corpShareP75;
         if (corpGuardOk) {
           if (ax.excludeCorporatePeakOnPoiPath) {
-            // Regla exacta OP3 vía B: share >= P75 y no distrito corporativo
+            // Regla exacta OP3 vía B: especialización share >= P75 y no distrito corporativo
             poiViaShare = m.share >= th.shareQ;
             poiTriggered = poiViaShare;
           } else {
+            // Vía principal: Especialización relativa (share >= P75), 100% independiente de densidad poblacional.
+            // Vía secundaria (solo hubs masivos reales): densidad extrema Top 10% (P90) + especialización >= P65.
             poiViaShare = m.share >= th.shareQ;
-            poiViaDens = m.dens >= th.densQ && m.share >= th.share50;
+            poiViaDens = m.dens >= th.dens90 && m.share >= th.share65;
             poiTriggered = poiViaShare || poiViaDens;
           }
         }
       }
 
       let luTriggered = false;
-      if (ax.getLandUseCount && ax.minLandUseCount !== undefined) {
+      if (ax.getLandUseCount && ax.minLandUseCount !== undefined && th.luDensSorted.length > 0) {
         const luBasic = m.luCount >= ax.minLandUseCount && m.luDens >= th.luDensQ;
-        if (ax.requireMedianShareOnLandUsePath) {
-          luTriggered = luBasic && (m.share === null || m.share >= th.share50);
-        } else {
-          luTriggered = luBasic;
-        }
+        // Exigir confirmación de especialización (share >= P60 si hay POIs suficientes) para que
+        // polígonos genéricos de ciudades densas no disparen sin vocación real.
+        luTriggered = luBasic && (m.share === null || m.share >= th.share60);
       }
 
       if (poiTriggered || luTriggered) {
         activeOps.push(ax.id);
-        const sRank = poiViaShare ? empiricalRankPct(th.shareSorted, m.share) : 0;
-        const dRank = poiViaDens ? empiricalRankPct(th.densSorted, m.dens) : 0;
+        const sRank = m.share !== null ? empiricalRankPct(th.shareSorted, m.share) : 0;
         const lRank = luTriggered ? empiricalRankPct(th.luDensSorted, m.luDens) : 0;
-        opStrength[ax.id] = Math.max(sRank, dRank, lRank);
+        // Desempate por ESPECIALIZACIÓN RELATIVA (sRank) para que las ciudades densas no ganen por volumen bruto
+        opStrength[ax.id] = poiTriggered ? sRank : Math.max(sRank, lRank);
 
         if (poiTriggered) {
           evParts.push(
@@ -506,14 +535,49 @@ export function runP75Classification(
     const avgLat = sumWeight > 0 ? sumLat / sumWeight : 0;
     const avgLng = sumWeight > 0 ? sumLng / sumWeight : 0;
 
-    const topMunicipios = Array.from(bucket.muniMap.values())
-      .sort((a, b) => b.geokeys - a.geokeys || b.adultos - a.adultos)
-      .slice(0, 8);
+    // Ordenar municipios líderes por índice de concentración ponderada (geokeys * afinidad_pct),
+    // evitando tanto el sesgo de tamaño bruto (municipios gigantes que dominan todo)
+    // como el ruido de municipios diminutos de 1 solo GeoKey.
+    const muniCandidates = Array.from(bucket.muniMap.values()).map(m => {
+      const mKey = `${m.estado}__${m.municipio}`;
+      const totalMuni = muniTotalInCsv.get(mKey) || m.geokeys;
+      const afinidadPct = totalMuni > 0 ? (m.geokeys / totalMuni) * 100 : 0;
+      const concentrationScore = m.geokeys * (afinidadPct / 100);
+      return {
+        ...m,
+        total_municipio_geokeys: totalMuni,
+        afinidad_pct: Number(afinidadPct.toFixed(1)),
+        _score: concentrationScore,
+      };
+    });
+    const hasMultiKeyMunis = muniCandidates.some(m => m.geokeys >= 2);
+    const rankedMunis = (hasMultiKeyMunis ? muniCandidates.filter(m => m.geokeys >= 2) : muniCandidates)
+      .sort((a, b) => b._score - a._score || b.geokeys - a.geokeys)
+      .slice(0, 8)
+      .map(({ _score, ...rest }) => rest);
+    const topMunicipios = rankedMunis;
 
-    const topMarcas = Array.from(bucket.brandCounts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([name]) => name);
+    // Ordenar top_marcas por sobrerrepresentación (Lift en esta categoría vs. el CSV completo),
+    // evitando que cadenas omnipresentes en todo el país dominen todas las categorías sin aportar señal diferencial.
+    const totalItemsCount = Math.max(items.length, 1);
+    const bucketSize = Math.max(bucket.primaryRows.length, 1);
+    const brandEntries = Array.from(bucket.brandCounts.entries()).map(([name, count]) => {
+      const globalCount = globalBrandCounts.get(name) || count;
+      const catRate = count / bucketSize;
+      const globalRate = globalCount / totalItemsCount;
+      const lift = globalRate > 0 ? catRate / globalRate : 1;
+      // Score determinístico: Lift ponderado por log(1 + frecuencia) para evitar ruido de marcas de 1 sola aparición
+      const distinctiveScore = lift * Math.log(1 + count);
+      return { name, count, lift, distinctiveScore };
+    });
+    const minBrandFreq = bucketSize >= 30 ? 3 : 2;
+    const distinctiveBrands = brandEntries
+      .filter(b => b.count >= minBrandFreq && b.lift >= 1.15)
+      .sort((a, b) => b.distinctiveScore - a.distinctiveScore);
+    const fallbackBrands = brandEntries
+      .filter(b => !distinctiveBrands.some(d => d.name === b.name))
+      .sort((a, b) => b.distinctiveScore - a.distinctiveScore);
+    const topMarcas = [...distinctiveBrands, ...fallbackBrands].slice(0, 10).map(b => b.name);
 
     const thPack = axisThresholds[ax.id];
     const umbralResumen = `${qTag} Share >= ${thPack.shareQ.toFixed(2)}% (P50 ${thPack.share50.toFixed(

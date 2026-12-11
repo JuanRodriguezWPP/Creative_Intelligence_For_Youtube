@@ -658,6 +658,9 @@ export interface ApiCalls {
     categories: string[]
   ): Observable<string>;
   generatePrioritization(ciContextJson: string): Observable<string>;
+  translateSegmentDescriptions(
+    segments: Array<{ id: string; description: string }>
+  ): Observable<Record<string, string>>;
 }
 
 export interface GeoKeyClassifyRowInput {

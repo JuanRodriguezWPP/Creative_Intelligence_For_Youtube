@@ -74,12 +74,25 @@ async function selectAxesDynamicallyFromContext(req: GeoClassifyRequest): Promis
       .replace('{{campaignContextJson}}', campaignJson)
       .replace('{{overtureCatalogJson}}', catalogJson);
 
-    let raw = await VertexHelper.generate(prompt);
-    raw = raw.trim();
-    if (raw.startsWith('```json')) raw = raw.substring(7);
-    else if (raw.startsWith('```')) raw = raw.substring(3);
-    if (raw.endsWith('```')) raw = raw.substring(0, raw.length - 3);
-    const parsed = JSON.parse(raw.trim());
+    let parsed: any = null;
+    for (let attempt = 1; attempt <= 2 && !parsed; attempt++) {
+      try {
+        let raw = await VertexHelper.generate(prompt, undefined, {
+          responseMimeType: 'application/json',
+          temperature: 0.2,
+        });
+        raw = raw.trim();
+        if (raw.startsWith('```json')) raw = raw.substring(7);
+        else if (raw.startsWith('```')) raw = raw.substring(3);
+        if (raw.endsWith('```')) raw = raw.substring(0, raw.length - 3);
+        const candidate = JSON.parse(raw.trim());
+        if (candidate && Array.isArray(candidate.selected_axes) && candidate.selected_axes.length > 0) {
+          parsed = candidate;
+        }
+      } catch (e: any) {
+        console.warn(`[GeoKey Axis Selector IA] Intento ${attempt} fallido:`, e?.message || e);
+      }
+    }
 
     const pickedAxes: OpportunityAxisConfig[] = [];
     const pickedMeta: SelectedAxisRationale[] = [];

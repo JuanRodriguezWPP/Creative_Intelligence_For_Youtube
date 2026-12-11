@@ -229,7 +229,14 @@ export interface OpportunityTerritoryGroup {
   geokeys_prioridad_estrato: number;
   audiencia_adultos: number;
   coordenada_central: string;
-  top_municipios: Array<{ estado: string; municipio: string; geokeys: number; adultos: number }>;
+  top_municipios: Array<{
+    estado: string;
+    municipio: string;
+    geokeys: number;
+    adultos: number;
+    total_municipio_geokeys?: number;
+    afinidad_pct?: number;
+  }>;
   top_marcas: string[];
   ejemplos_negocios: string[];
   hexagons: string[];

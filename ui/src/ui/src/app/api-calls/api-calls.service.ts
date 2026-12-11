@@ -390,4 +390,14 @@ export class ApiCallsService implements ApiCalls {
       })
       .pipe(map(res => res.result));
   }
+
+  translateSegmentDescriptions(
+    segments: Array<{ id: string; description: string }>
+  ): Observable<Record<string, string>> {
+    return this.httpClient
+      .post<{ translations: Record<string, string> }>(`${API_BASE_URL}/ci/translate-segments`, {
+        segments,
+      })
+      .pipe(map(res => res?.translations || {}));
+  }
 }

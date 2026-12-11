@@ -530,7 +530,10 @@ export class GenerationHelper {
     prompt = prompt.replace('{{campaignBriefJson}}', campaignBriefJson || '{}');
 
     AppLogger.info('CI Intelligence: generateCreativeAdaptation starting');
-    let response = await VertexHelper.generate(prompt);
+    let response = await VertexHelper.generate(prompt, undefined, {
+      responseMimeType: 'application/json',
+      temperature: 0.4,
+    });
     response = response.trim();
     if (response.startsWith('```json')) response = response.substring(7);
     else if (response.startsWith('```')) response = response.substring(3);
@@ -544,11 +547,42 @@ export class GenerationHelper {
     prompt = prompt.replace('{{compassContextJson}}', ciContextJson);
 
     AppLogger.info('CI Intelligence: generatePrioritization starting');
-    let response = await VertexHelper.generate(prompt);
+    let response = await VertexHelper.generate(prompt, undefined, {
+      responseMimeType: 'application/json',
+      temperature: 0.4,
+    });
     response = response.trim();
     if (response.startsWith('```json')) response = response.substring(7);
     else if (response.startsWith('```')) response = response.substring(3);
     if (response.endsWith('```')) response = response.substring(0, response.length - 3);
     return response.trim();
+  }
+
+  static async translateSegmentDescriptionsToSpanish(
+    segments: Array<{ id: string; description: string }>
+  ): Promise<Record<string, string>> {
+    const valid = (segments || [])
+      .filter(s => s && s.id && typeof s.description === 'string' && s.description.trim().length > 0)
+      .slice(0, 120);
+    if (!valid.length) return {};
+
+    const prompt = `Traduce al español natural y profesional (estilo dirección audiovisual / marketing, sin perder fidelidad visual) las siguientes descripciones de escenas de un video publicitario.
+Si una descripción ya está en español, déjala igual o pule mínimamente su redacción sin cambiar el sentido.
+Conserva nombres propios de marcas, modelos de producto o textos literales en pantalla.
+Retorna ÚNICAMENTE un objeto JSON válido donde cada clave sea el "id" exacto recibido y el valor sea la descripción en español.
+
+Entrada:
+${JSON.stringify(valid)}`;
+
+    const raw = await VertexHelper.generate(prompt, undefined, {
+      responseMimeType: 'application/json',
+      temperature: 0.2,
+    });
+    let cleaned = raw.trim();
+    if (cleaned.startsWith('```json')) cleaned = cleaned.substring(7);
+    else if (cleaned.startsWith('```')) cleaned = cleaned.substring(3);
+    if (cleaned.endsWith('```')) cleaned = cleaned.substring(0, cleaned.length - 3);
+    const parsed = JSON.parse(cleaned.trim());
+    return parsed && typeof parsed === 'object' ? parsed : {};
   }
 }

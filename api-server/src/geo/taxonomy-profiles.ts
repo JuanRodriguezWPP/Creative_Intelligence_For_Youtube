@@ -13,6 +13,8 @@ export interface OpportunityAxisConfig {
   shortLabel: string;
   displayName: string;
   description: string;
+  /** Columnas exactas de Overture Maps (Places / Uso de Suelo) medidas por este eje. */
+  overtureColumns: string[];
   /** Mínimo de POIs del eje para considerar señal válida. */
   minPoiCount: number;
   /** Extrae el conteo de POIs del eje desde las 68 columnas de Overture. */
@@ -33,6 +35,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Ejecutiva / Corporativo',
     displayName: 'Distritos Corporativos y Servicios Profesionales',
     description: 'Concentración sobresaliente de oficinas, servicios profesionales y centros de negocios.',
+    overtureColumns: ['cantidad_oficinas_y_servicios_profesionales'],
     minPoiCount: 10,
     getPoiCount: r => r.cantidad_oficinas_y_servicios_profesionales,
   },
@@ -41,6 +44,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Corredor Automotriz',
     displayName: 'Agencias, Talleres y Estaciones Automotrices',
     description: 'Alta concentración de concesionarios, talleres especializados y gasolineras.',
+    overtureColumns: ['cantidad_agencias_talleres_y_gasolineras'],
     minPoiCount: 5,
     getPoiCount: r => r.cantidad_agencias_talleres_y_gasolineras,
   },
@@ -49,6 +53,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Residencial y Hogar',
     displayName: 'Entorno Residencial Consolidado y Abasto Diario',
     description: 'Zonas habitacionales consolidadas y corredores de supermercados/abasto cotidiano.',
+    overtureColumns: ['cantidad_supermercados_abarrotes_y_conveniencia', 'zonas_suelo_habitacional_residencial'],
     minPoiCount: 8,
     getPoiCount: r => r.cantidad_supermercados_abarrotes_y_conveniencia,
     getLandUseCount: r => r.zonas_suelo_habitacional_residencial,
@@ -60,6 +65,13 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Aventura, Deporte y Cultura',
     displayName: 'Parques, Clubes Deportivos y Entorno Cultural',
     description: 'Áreas verdes, clubes deportivos, museos y espacios de entretenimiento/fin de semana.',
+    overtureColumns: [
+      'cantidad_deporte_y_recreacion',
+      'cantidad_museos_y_sitios_culturales',
+      'cantidad_cines_arte_y_entretenimiento',
+      'zonas_suelo_parques_y_areas_verdes',
+      'zonas_suelo_recreativo_y_deportivo',
+    ],
     minPoiCount: 6,
     getPoiCount: r =>
       r.cantidad_deporte_y_recreacion +
@@ -74,6 +86,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Comercio y Retail',
     displayName: 'Corredores Comerciales y Tiendas',
     description: 'Concentración comercial de tiendas, centros comerciales y puntos de venta retail.',
+    overtureColumns: ['cantidad_comercio_y_tiendas', 'zonas_suelo_urbano_y_comercial'],
     minPoiCount: 12,
     getPoiCount: r => r.cantidad_comercio_y_tiendas,
     getLandUseCount: r => r.zonas_suelo_urbano_y_comercial,
@@ -84,6 +97,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Gastronomía y Restaurantes',
     displayName: 'Polos Gastronómicos, Cafeterías y Restaurantes',
     description: 'Alta densidad de restaurantes, cafeterías, bares y oferta gastronómica.',
+    overtureColumns: ['cantidad_restaurantes_y_bebidas'],
     minPoiCount: 10,
     getPoiCount: r => r.cantidad_restaurantes_y_bebidas,
   },
@@ -92,6 +106,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Salud y Clínicas',
     displayName: 'Distritos de Salud, Clínicas, Hospitales y Farmacias',
     description: 'Concentración de hospitales, clínicas, laboratorios y farmacias.',
+    overtureColumns: ['cantidad_salud_clinicas_y_hospitales', 'zonas_suelo_hospitalario_y_medico'],
     minPoiCount: 6,
     getPoiCount: r => r.cantidad_salud_clinicas_y_hospitales,
     getLandUseCount: r => r.zonas_suelo_hospitalario_y_medico,
@@ -102,6 +117,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Transporte y Movilidad',
     displayName: 'Nodos de Transporte, Terminales y Alta Movilidad',
     description: 'Puntos de alto tránsito, estaciones, terminales y logística de transporte.',
+    overtureColumns: ['cantidad_transporte_y_movilidad'],
     minPoiCount: 6,
     getPoiCount: r => r.cantidad_transporte_y_movilidad,
   },
@@ -110,6 +126,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Educación y Campus',
     displayName: 'Zonas Escolares, Colegios y Universidades',
     description: 'Alta densidad de planteles educativos, universidades y campus.',
+    overtureColumns: ['cantidad_escuelas_y_universidades', 'zonas_suelo_campus_y_escuelas'],
     minPoiCount: 5,
     getPoiCount: r => r.cantidad_escuelas_y_universidades,
     getLandUseCount: r => r.zonas_suelo_campus_y_escuelas,
@@ -120,6 +137,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Hotelería y Turismo',
     displayName: 'Zonas Hoteleras, Hospedaje y Turismo',
     description: 'Concentración de hoteles, hospedaje y circuitos turísticos.',
+    overtureColumns: ['cantidad_hoteles_y_hospedaje'],
     minPoiCount: 4,
     getPoiCount: r => r.cantidad_hoteles_y_hospedaje,
   },
@@ -128,6 +146,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Gobierno y Comunidad',
     displayName: 'Centros Cívicos, Gobierno y Servicios Comunitarios',
     description: 'Oficinas públicas, centros comunitarios e instituciones cívicas.',
+    overtureColumns: ['cantidad_oficinas_gobierno_y_comunidad'],
     minPoiCount: 5,
     getPoiCount: r => r.cantidad_oficinas_gobierno_y_comunidad,
   },
@@ -136,6 +155,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Belleza y Bienestar',
     displayName: 'Servicios de Belleza, Spa y Cuidado Personal',
     description: 'Alta densidad de salones, spas y servicios de estilo de vida y bienestar.',
+    overtureColumns: ['cantidad_belleza_y_cuidado_personal'],
     minPoiCount: 8,
     getPoiCount: r => r.cantidad_belleza_y_cuidado_personal,
   },
@@ -144,6 +164,7 @@ export const MASTER_OPPORTUNITY_AXES: Record<string, OpportunityAxisConfig> = {
     shortLabel: 'Finanzas y Banca',
     displayName: 'Corredores Bancarios y Servicios Financieros',
     description: 'Concentración de bancos, sucursales financieras y aseguradoras.',
+    overtureColumns: ['cantidad_bancos_cajeros_y_finanzas'],
     minPoiCount: 4,
     getPoiCount: r => r.cantidad_bancos_cajeros_y_finanzas,
   },
@@ -154,10 +175,16 @@ export function getMasterAxesList(): OpportunityAxisConfig[] {
 }
 
 /** Resumen compacto del catálogo de 13 categorías de Overture para el selector semántico en Vertex AI. */
-export function getCatalogSummaryForAi(): Array<{ id: string; nombre: string; descripcion: string }> {
+export function getCatalogSummaryForAi(): Array<{
+  id: string;
+  nombre: string;
+  descripcion: string;
+  columnas_overture: string[];
+}> {
   return getMasterAxesList().map(ax => ({
     id: ax.id,
     nombre: ax.displayName,
     descripcion: ax.description,
+    columnas_overture: ax.overtureColumns,
   }));
 }

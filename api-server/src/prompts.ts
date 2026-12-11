@@ -679,14 +679,16 @@ Tu única tarea es leer el análisis del vídeo master (Video Intelligence) y el
 ### 2. BRIEF Y CONTEXTO DE CAMPAÑA
 {{campaignContextJson}}
 
-### 3. CATÁLOGO OFICIAL DE 13 CATEGORÍAS TERRITORIALES DE OVERTURE MAPS
+### 3. CATÁLOGO OFICIAL DE 13 CATEGORÍAS TERRITORIALES DE OVERTURE MAPS (CON SUS COLUMNAS EXACTAS)
 {{overtureCatalogJson}}
 
 ### REGLAS ESTRICTAS
-- Selecciona ÚNICAMENTE entre 2 y 5 IDs exactos del catálogo provisto arriba (nunca inventes IDs).
-- Basa tu selección en lo que realmente ocurre y se muestra en el vídeo (producto, contexto visual, escenas, mensajes) y en el objetivo de campaña. Si el nombre de marca o campaña en el brief es genérico o de prueba, prioriza el producto y contexto real detectado en el análisis del vídeo.
-- No selecciones categorías irrelevantes ni fuerces ejes sin conexión comprobable.
-- Explica brevemente en "reason" por qué cada categoría elegida conecta con el vídeo o la campaña.
+- Selecciona ÚNICAMENTE entre 2 y 4 IDs exactos del catálogo provisto arriba (nunca inventes IDs). Prefiere 3 a 4 categorías altamente específicas y diferenciadas entre sí antes que rellenar con categorías genéricas.
+- Lee cuidadosamente "columnas_overture" de cada categoría para confirmar qué tipo de negocios y usos de suelo mide realmente antes de seleccionarla.
+- Basa tu selección en lo que realmente ocurre y se muestra en el vídeo (producto, escenas reales en "escenas_del_video", entornos visuales y mensajes) y en el objetivo de campaña. Si el nombre de marca o campaña en el brief es genérico o de prueba, prioriza el producto y contexto real detectado en las escenas del vídeo.
+- NO selecciones categorías "comodín" genéricas (como "OP3_RESIDENCIAL_CONFORT" o "AX_COMERCIO_RETAIL") a menos que el vídeo o el brief muestren una conexión explícita con vida residencial/abasto cotidiano o compras retail.
+- Evita elegir categorías que se solapen conceptualmente si no hay evidencia distinta en el video/brief.
+- Explica brevemente en "reason" qué escena/elemento del vídeo o del brief justifica exactamente esa columna/categoría de Overture.
 
 ### FORMATO DE SALIDA (JSON ESTRICTO)
 Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
@@ -707,7 +709,8 @@ Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
 
 ### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL FACTUAL)
 - COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA entrada que recibas en "opportunities" dentro de la clasificación P75, respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
-- ANCLAJE FACTUAL EN EVIDENCIA REAL DE CALLE: Cada territorio DEBE apoyarse explícitamente en la evidencia real recibida: municipios líderes ("top_municipios"), marcas y cadenas presentes en calle ("top_marcas"), establecimientos reales ("ejemplos_negocios") y cobertura de GeoKeys/audiencia. NO inventes datos externos no provistos.
+- ALINEACIÓN INTEGRAL CON TODOS LOS INPUTS DEL FORMULARIO (CRÍTICO): Antes de redactar el resumen ejecutivo, el resumen de cada territorio y cada oportunidad, integra TODA la información disponible en "contexto_campania" y "meta" (marca, anunciante, objetivo_negocio, objetivo_campania, audiencia, tono, descripcion, comentarios_asset, consideraciones y contexto_mercado) junto con las escenas reales del vídeo. Cada lectura territorial debe responder directamente al objetivo de negocio y objetivo de campaña definidos en el formulario.
+- ANCLAJE FACTUAL Y RELEVANCIA EDITORIAL DE MARCAS/ESTABLECIMIENTOS: Apóyate en los municipios líderes ("top_municipios") y la vocación territorial real recibida. Respecto a "top_marcas" y "ejemplos_negocios", cítalos ÚNICAMENTE cuando sean estratégicamente coherentes con la categoría territorial, el posicionamiento del producto y el objetivo de campaña. Si las marcas o negocios presentes en el listado son comercios cotidianos/genéricos que no aportan valor estratégico para el producto u objetivo (sin relación real con la decisión de marca), NO los menciones por nombre; describe en su lugar la infraestructura, dinámica urbana y entorno comercial real que sí conecta con la campaña. NO inventes datos externos no provistos.
 - PROHIBICIÓN ABSOLUTA DE JERGA ESTADÍSTICA O TÉCNICA EN EL TEXTO FINAL: NUNCA escribas en "resumen_ejecutivo", "resumen", "datos_clave", "caracteristicas_clave", "indicadores_cualitativos" ni "oportunidades" términos internos como "P75", "P50", "percentil", "share del X%", "densidad de X/km²", "umbral", "U1–U4", "Overture Maps" ni "BigQuery". Todo el texto debe redactarse en lenguaje ejecutivo de negocio enfocado al **POR QUÉ estratégico de esta selección** (qué entorno comercial/urbano real caracteriza estas zonas y por qué conecta naturalmente con el producto, el video máster y el objetivo de campaña).
 - COBERTURA COMPLETA: El 100% de la pauta se mantiene activa (0 GeoKeys eliminados; las zonas sin oportunidad contextual corren con el Video Máster original).
 - CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial real de Overture + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
@@ -736,7 +739,7 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave y Ter
     {
       "territorio_id": "T01",
       "nombre": "Nombre del territorio/vocación (Ej. Distritos Corporativos y Servicios Profesionales)",
-      "resumen": "Explicación ejecutiva del POR QUÉ se seleccionó esta categoría: qué entorno real se vive en sus municipios líderes, qué marcas/negocios representativos confirman esa vocación y por qué conecta estratégicamente con la campaña y el video máster (NUNCA incluir P75, P50, porcentajes de share ni densidad/km²).",
+      "resumen": "Explicación ejecutiva del POR QUÉ se seleccionó esta categoría alineada a todos los campos del brief (producto, objetivo de negocio, objetivo de campaña, audiencia y tono): qué entorno urbano/comercial real se vive en sus municipios líderes, solo citando marcas o establecimientos cuando aporten relevancia estratégica real para la campaña, y por qué conecta con el video máster (NUNCA incluir P75, P50, porcentajes de share ni densidad/km²).",
       "caracteristicas_clave": [
         {
           "icono": "location_city",

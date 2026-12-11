@@ -778,6 +778,16 @@ export class ApiCallsService implements ApiCalls {
   getSharedReport(shareId: string): Observable<any> {
     return of({ record: { share_id: shareId }, snapshot: {} });
   }
+
+  translateSegmentDescriptions(
+    segments: Array<{ id: string; description: string }>
+  ): Observable<Record<string, string>> {
+    const out: Record<string, string> = {};
+    for (const s of segments || []) {
+      if (s?.id) out[s.id] = s.description;
+    }
+    return of(out);
+  }
 }
 
 

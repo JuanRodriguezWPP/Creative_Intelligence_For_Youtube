@@ -81,7 +81,7 @@ import { Component, HostListener, Input } from '@angular/core';
             </button>
           </div>
           <div class="ci-fp-modal-body">
-            <img [src]="gifUrl" [alt]="'Ejemplo animado del formato ' + formatName" class="ci-fp-gif" />
+            <img [src]="encodedGifUrl" [alt]="'Ejemplo animado del formato ' + formatName" class="ci-fp-gif" />
           </div>
         </div>
       </div>
@@ -195,6 +195,15 @@ export class FormatPreviewComponent {
   @Input() gifUrl = '';
 
   modalOpen = false;
+
+  get encodedGifUrl(): string {
+    if (!this.gifUrl) return '';
+    try {
+      return encodeURI(decodeURI(this.gifUrl));
+    } catch {
+      return encodeURI(this.gifUrl);
+    }
+  }
 
   get normalizedId(): string {
     return (this.formatId || this.formatName || '').toLowerCase().replace(/\s+/g, '_');

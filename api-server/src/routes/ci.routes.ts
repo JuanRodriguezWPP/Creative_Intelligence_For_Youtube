@@ -317,6 +317,18 @@ router.post('/prioritization', async (req: Request, res: Response) => {
   }
 });
 
+// POST /api/ci/translate-segments — Traduce descripciones de escenas (avSegments) al español
+router.post('/translate-segments', async (req: Request, res: Response) => {
+  try {
+    const segments = Array.isArray(req.body?.segments) ? req.body.segments : [];
+    const translations = await GenerationHelper.translateSegmentDescriptionsToSpanish(segments);
+    res.json({ translations });
+  } catch (error: any) {
+    console.error('Error in POST /api/ci/translate-segments:', error);
+    res.status(500).json({ error: error.message, translations: {} });
+  }
+});
+
 // POST /api/ci/youtube-ideas
 router.post('/youtube-ideas', async (req: Request, res: Response) => {
   try {

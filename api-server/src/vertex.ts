@@ -5,6 +5,7 @@ interface VertexAiModelParams {
   temperature: number;
   maxOutputTokens: number;
   topP: number;
+  responseMimeType?: string;
   thinkingConfig: { thinkingBudget: number };
 }
 
