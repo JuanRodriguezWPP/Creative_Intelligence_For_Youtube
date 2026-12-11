@@ -598,6 +598,24 @@ export function runP75Classification(
       top_marcas: topMarcas,
       ejemplos_negocios: Array.from(bucket.exampleSet).slice(0, 8),
       hexagons: bucket.primaryRows.map(r => r.geokey),
+      zone_details: bucket.primaryRows.map(r => ({
+        geokey: r.geokey,
+        municipio: r.municipio,
+        estado: r.estado,
+        adults: r.adults,
+        lat: Number(r.lat.toFixed(5)),
+        lng: Number(r.lng.toFixed(5)),
+        lugares: (r.ejemplos_negocios || r.marcas_reales || '')
+          .split('|')
+          .map(s => s.replace(/\(\d+\)/g, '').trim())
+          .filter(Boolean)
+          .slice(0, 4)
+          .join(' · '),
+        motivo: (r.declaracion_por_que || '')
+          .replace(/\(.*?Top\s*25%\)/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      })),
       umbral_p75_resumen: umbralResumen,
     });
     tIdx++;

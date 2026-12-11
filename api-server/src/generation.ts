@@ -142,7 +142,7 @@ export class GenerationHelper {
       .replace('{{{{brandGuidelines}}}}', brandSection)
       .replace('{{{{desiredDuration}}}}', String(duration))
       .replace('{{{{expectedDurationRange}}}}', expectedDurationRange)
-      .replace('{{{{videoLanguage}}}}', videoLanguage)
+      .replace(/\{\{\{\{videoLanguage\}\}\}\}/g, videoLanguage)
       .replace('{{{{videoScript}}}}', videoScript);
 
     return generationPrompt;
@@ -511,7 +511,10 @@ export class GenerationHelper {
     prompt = prompt.replace('{{geoP75Json}}', cleanGeoP75);
 
     AppLogger.info('CI Intelligence: generateGeoIntelligence starting');
-    let response = await VertexHelper.generate(prompt);
+    let response = await VertexHelper.generate(prompt, undefined, {
+      responseMimeType: 'application/json',
+      temperature: 0.4,
+    });
     response = response.trim();
     if (response.startsWith('```json')) response = response.substring(7);
     else if (response.startsWith('```')) response = response.substring(3);

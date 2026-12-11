@@ -730,6 +730,16 @@ export interface GeoKeyClassifyResponse {
     top_marcas: string[];
     ejemplos_negocios: string[];
     hexagons: string[];
+    zone_details?: Array<{
+      geokey: string;
+      municipio: string;
+      estado: string;
+      adults: number;
+      lat: number;
+      lng: number;
+      lugares: string;
+      motivo: string;
+    }>;
     umbral_p75_resumen: string;
   }>;
   missing_geokeys_sample: string[];

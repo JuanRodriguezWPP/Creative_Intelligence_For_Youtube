@@ -1550,8 +1550,12 @@ export class AppComponent {
   territoryGeoKeySearch = '';
   activeAdaptationShowcaseFilter: 'all' | number = 'all';
   activeTerritoryTab: 'opportunities' | 'adaptations' | 'context' = 'opportunities';
+  readonly Math = Math;
   activeModalContextSubTab: 'profile' | 'geokeys' = 'profile';
   showAdaptationEvidenceDrawer = false;
+  showProposalZonesDropdown = false;
+  proposalZonesSearch = '';
+  proposalZonesLimit = 60;
   selectedOpportunityIndex = 0;
   adaptationsOpportunityFilter: AdaptationOpportunityFilter = 'all';
 
@@ -1649,6 +1653,9 @@ export class AppComponent {
     this.territoryGeoKeySearch = '';
     this.activeModalContextSubTab = 'profile';
     this.showAdaptationEvidenceDrawer = false;
+    this.showProposalZonesDropdown = false;
+    this.proposalZonesSearch = '';
+    this.proposalZonesLimit = 60;
     this.selectedOpportunityIndex = 0;
     this.adaptationsOpportunityFilter = 'all';
     if (this.activeTerritoryTab === 'context' && this.isTerritoryModalOpen) {
@@ -3441,6 +3448,8 @@ export class AppComponent {
 
   selectedHistoryRun: string = '';
 
+  private segmentsTranslationPromise: Promise<void> | null = null;
+
   private translateAvSegmentsToSpanish(): void {
     if (!this.avSegments || !this.avSegments.length) return;
     const payload = this.avSegments
@@ -3451,8 +3460,10 @@ export class AppComponent {
       }));
     if (!payload.length) return;
 
-    this.apiCallsService.translateSegmentDescriptions(payload).subscribe({
-      next: translations => {
+    this.segmentsTranslationPromise = firstValueFrom(
+      this.apiCallsService.translateSegmentDescriptions(payload)
+    )
+      .then(translations => {
         if (!translations || typeof translations !== 'object' || !this.avSegments) return;
         let updated = false;
         this.avSegments = this.avSegments.map((seg: any) => {
@@ -3467,11 +3478,10 @@ export class AppComponent {
           this.originalAvSegments = structuredClone(this.avSegments);
           this.cdRef.detectChanges();
         }
-      },
-      error: err => {
+      })
+      .catch(err => {
         console.warn('No se pudieron traducir las descripciones de escenas al español:', err);
-      },
-    });
+      });
   }
 
   loadPreviousRun(folder: string) {
@@ -4342,6 +4352,59 @@ export class AppComponent {
       adaptedTerritoriesCount: summary.adaptedCount,
       videoMasterCount: summary.videoMasterCount,
     };
+  }
+
+  /** Lista completa (con lugares y motivo de selección) de todas las zonas de la categoría activa para el desplegable en Propuestas. */
+  getActiveTerritoryZonesList(): {
+    total: number;
+    items: Array<{
+      geokey: string;
+      municipio: string;
+      estado: string;
+      adults: number;
+      lat?: number;
+      lng?: number;
+      lugares: string;
+      motivo: string;
+    }>;
+  } {
+    const activeP75 = this.getP75OpportunityForTerritory(this.selectedTerritoryIndex);
+    const q = (this.proposalZonesSearch || '').trim().toLowerCase();
+
+    if (activeP75?.zone_details && activeP75.zone_details.length > 0) {
+      const all = activeP75.zone_details;
+      const filtered = q
+        ? all.filter(
+            z =>
+              z.municipio.toLowerCase().includes(q) ||
+              z.estado.toLowerCase().includes(q) ||
+              z.geokey.toLowerCase().includes(q) ||
+              (z.lugares || '').toLowerCase().includes(q) ||
+              (z.motivo || '').toLowerCase().includes(q)
+          )
+        : all;
+      return { total: all.length, items: filtered };
+    }
+
+    const fallback = this.getActiveTerritoryGeoKeys();
+    const mapped = fallback.items.map(it => ({
+      geokey: it.geokey,
+      municipio: it.municipio,
+      estado: it.estado,
+      adults: it.adults,
+      lugares: (activeP75?.ejemplos_negocios || []).slice(0, 3).join(' · '),
+      motivo: activeP75?.nombre ? `Seleccionada en ${activeP75.nombre}` : '',
+    }));
+    const filtered = q
+      ? mapped.filter(
+          z =>
+            z.municipio.toLowerCase().includes(q) ||
+            z.estado.toLowerCase().includes(q) ||
+            z.geokey.toLowerCase().includes(q) ||
+            z.lugares.toLowerCase().includes(q)
+        )
+      : mapped;
+    return { total: fallback.total, items: filtered };
   }
 
   /** Lista completa (y filtrable) de todas las GeoKeys H3 L7 que abarcan la categoría/territorio activo. */
@@ -5383,6 +5446,13 @@ export class AppComponent {
         this.advanceStep(4);
         try {
           // 4.1 Selección dinámica de categorías (Video + Brief en Vertex AI) + BigQuery (68 cols) + P75/P50
+          // Esperar brevemente (máx. 6s) la traducción de escenas al español antes de enviarlas a Geo/Adaptation
+          if (this.segmentsTranslationPromise) {
+            await Promise.race([
+              this.segmentsTranslationPromise,
+              new Promise<void>(resolve => setTimeout(resolve, 6000)),
+            ]);
+          }
           const escenasParaGeo = (this.avSegments || []).map((seg: any) => ({
             segment_id: String(seg.av_segment_id ?? ''),
             start_s: Number(seg.start_s ?? 0),
@@ -5432,7 +5502,7 @@ export class AppComponent {
             quantile: p75Result.quantile,
             summary: p75Result.summary,
             thresholds_p75_p50: p75Result.thresholds_p75_p50,
-            opportunities: topOpportunitiesForReport.map(({ hexagons, ...rest }) => ({
+            opportunities: topOpportunitiesForReport.map(({ hexagons, zone_details, ...rest }) => ({
               ...rest,
               total_hexagonos_primarios: hexagons.length,
             })),
@@ -5788,6 +5858,17 @@ export class AppComponent {
       this.isAnalysisInProgress = false;
       alert('Error en el análisis: ' + this.compassStepError);
     }
+  }
+
+  getCreativeScorePercent(): number | null {
+    const ec = this.ciData?.evaluacion_creativa;
+    const rawScore = ec?.score;
+    if (rawScore == null || isNaN(Number(rawScore))) return null;
+    const score = Number(rawScore);
+    const maxScore = Number(ec?.score_max || this.getMaxScore() || 100);
+    if (maxScore <= 0) return null;
+    if (score > maxScore && score <= 100) return Math.round(score);
+    return Math.min(100, Math.max(0, Math.round((score / maxScore) * 100)));
   }
 
   getAbcdScorePercentage(): number {

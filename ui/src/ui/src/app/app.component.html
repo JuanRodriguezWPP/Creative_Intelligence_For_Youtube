@@ -1305,7 +1305,7 @@ limitations under the License.
                           <span class="v2-editor-target-pill">Protegido</span>
                         </div>
                         <div *ngIf="ciData?.evaluacion_creativa" class="ci-protected-metric">
-                          <strong>{{ ciData!.evaluacion_creativa!.score ?? '—' }}</strong>
+                          <strong>{{ getCreativeScorePercent() !== null ? (getCreativeScorePercent() + '%') : '—' }}</strong>
                           <span>Puntaje original protegido (solo lectura)</span>
                         </div>
                       </div>
@@ -1612,8 +1612,9 @@ limitations under the License.
                   [thumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''">
                 </ci-report-hero>
 
-                <!-- Timeline audiovisual basado en datos reales (av_segments) -->
+                <!-- Timeline audiovisual oculto temporalmente por solicitud
                 <ci-video-timeline [segments]="avSegments || []"></ci-video-timeline>
+                -->
 
                 <!-- Bottom: Campaign Metadata (Full Width 2-Row Card) -->
                 <div class="v2-card-light v2-meta-card">
@@ -1747,12 +1748,11 @@ limitations under the License.
                         <path class="v2-circle-bg"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                         <path class="v2-circle-fg" pathLength="100" stroke="url(#scoreGrad115)"
-                          [attr.stroke-dasharray]="((ciData?.evaluacion_creativa?.score && ciData?.evaluacion_creativa?.score_max) ? (ciData!.evaluacion_creativa!.score / ciData!.evaluacion_creativa!.score_max * 100) : getAbcdScorePercentage()) + ', 100'"
+                          [attr.stroke-dasharray]="(getCreativeScorePercent() ?? 0) + ', 100'"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                       </svg>
                       <div class="v2-circle-label">
-                        <span class="v2-circle-num">{{ ciData?.evaluacion_creativa?.score ?? '—' }}</span>
-                        <span class="v2-circle-max" *ngIf="ciData?.evaluacion_creativa?.score != null">/ {{ ciData?.evaluacion_creativa?.score_max || 100 }}</span>
+                        <span class="v2-circle-num">{{ getCreativeScorePercent() !== null ? (getCreativeScorePercent() + '%') : '—' }}</span>
                       </div>
                     </div>
 
@@ -1857,7 +1857,7 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- Proyección de Impacto (Superficie editorial limpia, sin fondo verde ni glow) -->
+                <!-- Proyección de Impacto oculta por solicitud
                 <div *ngIf="ciData?.evaluacion_creativa?.proyeccion_impacto"
                   class="v2-impact-editorial">
                   <div class="v2-impact-icon" aria-hidden="true">
@@ -1870,6 +1870,7 @@ limitations under the License.
                     </p>
                   </div>
                 </div>
+                -->
 
                 <!-- Creative Interpretation Block (Diagnóstico e Insights Rediseñado) -->
                 <div class="v2-diagnostico-card"
@@ -2665,7 +2666,7 @@ limitations under the License.
                   <div class="v2-tm-adapt-head">
                     <div>
                       <div class="v2-tm-meta-label v2-tm-meta-label--purple">
-                        Propuesta pendiente de evaluación · Basada en Oportunidad {{ activeTerritory.oportunidades?.[0]?.id || 'OP-01' }}
+                        Propuesta pendiente de evaluación · Adaptación recomendada para este territorio
                       </div>
                       <h3 class="v2-tm-adapt-title">{{ ad.titulo }}</h3>
                     </div>
@@ -2710,27 +2711,89 @@ limitations under the License.
                   </div>
                 </div>
 
-                <!-- 2. Zonas seleccionadas para ESTA categoría -->
-                <div style="background: #0B0D3D; border: 1px solid rgba(174, 243, 102, 0.28); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #AEF366;">
-                      Zonas seleccionadas ({{ catCard.totalGeoKeys > 0 ? catCard.totalGeoKeys.toLocaleString() + ' zonas' : catCard.selectedZones.length }})
+                <!-- 2. Desplegable de Zonas seleccionadas con lugares y motivo por cada zona -->
+                <div style="background: #FFFFFF; border: 1px solid #DDE3EF; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;">
+                  <div (click)="showProposalZonesDropdown = !showProposalZonesDropdown"
+                    style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; cursor: pointer; user-select: none;">
+                    <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px;">
+                      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; color: #5465FF;">
+                          Zonas seleccionadas ({{ catCard.totalGeoKeys > 0 ? catCard.totalGeoKeys.toLocaleString() + ' zonas' : catCard.selectedZones.length }})
+                        </span>
+                        <span style="font-size: 11.5px; color: #64748B;">
+                          · {{ showProposalZonesDropdown ? 'Ocultar listado' : 'Desplegar listado y lugares' }}
+                        </span>
+                      </div>
+                      <div *ngIf="!showProposalZonesDropdown && catCard.selectedZones.length > 0"
+                        style="font-size: 12.5px; color: #475569; line-height: 1.4;">
+                        Principales: {{ catCard.selectedZones[0]?.label }}<span *ngIf="catCard.selectedZones[1]">, {{ catCard.selectedZones[1].label }}</span><span *ngIf="catCard.selectedZones[2]">, {{ catCard.selectedZones[2].label }}</span>
+                        <span *ngIf="getTerritoryZonesBreakdown(selectedTerritoryIndex).remainingGeoKeys > 0" style="color: #64748B;">
+                          y más municipios
+                        </span>
+                      </div>
                     </div>
-                    <button type="button" (click)="setActiveTerritoryTab('context')"
-                      style="background: rgba(174, 243, 102, 0.16); border: 1px solid rgba(174, 243, 102, 0.4); color: #AEF366; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
-                      <mat-icon style="font-size: 14px; width: 14px; height: 14px;">map</mat-icon>
-                      <span>Ver en mapa y listado de zonas</span>
-                    </button>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <button type="button" (click)="$event.stopPropagation(); setActiveTerritoryTab('context')"
+                        style="background: #F4F6FC; border: 1px solid #D5DBFF; color: #071A52; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                        <mat-icon style="font-size: 15px; width: 15px; height: 15px; color: #5465FF;">map</mat-icon>
+                        <span>Ver en mapa</span>
+                      </button>
+                      <button type="button" (click)="$event.stopPropagation(); showProposalZonesDropdown = !showProposalZonesDropdown"
+                        style="background: #EEF0FF; border: 1px solid #D5DBFF; color: #5465FF; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                        <mat-icon style="font-size: 18px; width: 18px; height: 18px;">{{ showProposalZonesDropdown ? 'expand_less' : 'expand_more' }}</mat-icon>
+                      </button>
+                    </div>
                   </div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                    <span *ngFor="let zone of catCard.selectedZones.slice(0, 5)"
-                      style="background: #070838; border: 1px solid rgba(89, 103, 246, 0.35); color: #fff; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 600;">
-                      {{ zone.label }}<span *ngIf="zone.geokeys > 0" style="color: #AEF366; font-weight: 700;"> · {{ zone.geokeys.toLocaleString() }} GeoKeys</span>
-                    </span>
-                    <span *ngIf="getTerritoryZonesBreakdown(selectedTerritoryIndex).remainingGeoKeys > 0"
-                      style="background: rgba(89, 103, 246, 0.18); border: 1px solid rgba(129, 140, 248, 0.35); color: #C7D2FE; border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 600;">
-                      + {{ getTerritoryZonesBreakdown(selectedTerritoryIndex).remainingGeoKeys.toLocaleString() }} GeoKeys en otros municipios (Total: {{ getTerritoryZonesBreakdown(selectedTerritoryIndex).totalGeoKeys.toLocaleString() }})
-                    </span>
+
+                  <div *ngIf="showProposalZonesDropdown"
+                    style="border-top: 1px solid #E7EAEE; padding: 14px 20px 18px; background: #F8F9FB; display: flex; flex-direction: column; gap: 12px;">
+                    <ng-container *ngIf="getActiveTerritoryZonesList() as zList">
+                      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" [(ngModel)]="proposalZonesSearch" (ngModelChange)="proposalZonesLimit = 60"
+                          placeholder="Buscar por municipio, estado, lugar o código..."
+                          style="flex: 1; min-width: 220px; background: #FFFFFF; border: 1px solid #DDE3EF; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; color: #071A52; outline: none;" />
+                        <span style="font-size: 12px; color: #64748B;">
+                          Mostrando {{ Math.min(zList.items.length, proposalZonesLimit).toLocaleString() }} de {{ zList.items.length.toLocaleString() }} zonas
+                        </span>
+                      </div>
+
+                      <div style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
+                        <div *ngFor="let z of zList.items.slice(0, proposalZonesLimit)"
+                          style="background: #FFFFFF; border: 1px solid #E7EAEE; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
+                          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                              <span style="font-size: 13px; font-weight: 500; color: #071A52;">
+                                {{ z.municipio }}<span *ngIf="z.estado && z.estado !== '—'">, {{ z.estado }}</span>
+                              </span>
+                              <span style="font-family: monospace; font-size: 11px; color: #64748B; background: #F4F5F7; padding: 2px 7px; border-radius: 6px;">
+                                {{ z.geokey }}
+                              </span>
+                            </div>
+                            <a *ngIf="z.lat && z.lng"
+                              [href]="'https://www.google.com/maps/search/?api=1&query=' + z.lat + ',' + z.lng"
+                              target="_blank" rel="noopener noreferrer"
+                              style="font-size: 11.5px; color: #5465FF; text-decoration: none; font-weight: 500;">
+                              Ubicar en mapa ↗
+                            </a>
+                          </div>
+                          <div *ngIf="z.lugares" style="font-size: 12px; color: #334155; line-height: 1.45;">
+                            <span style="color: #5465FF; font-weight: 500;">Lugares en zona:</span> {{ z.lugares }}
+                          </div>
+                        </div>
+
+                        <div *ngIf="zList.items.length === 0"
+                          style="text-align: center; padding: 18px; font-size: 12.5px; color: #64748B;">
+                          No se encontraron zonas que coincidan con “{{ proposalZonesSearch }}”.
+                        </div>
+                      </div>
+
+                      <div *ngIf="zList.items.length > proposalZonesLimit" style="text-align: center;">
+                        <button type="button" (click)="proposalZonesLimit = proposalZonesLimit + 100"
+                          style="background: #FFFFFF; border: 1px solid #D5DBFF; color: #5465FF; border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer;">
+                          Mostrar más zonas ({{ (zList.items.length - proposalZonesLimit).toLocaleString() }} restantes)
+                        </button>
+                      </div>
+                    </ng-container>
                   </div>
                 </div>
 

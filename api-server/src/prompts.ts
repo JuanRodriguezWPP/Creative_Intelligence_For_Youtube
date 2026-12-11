@@ -671,27 +671,27 @@ El JSON debe seguir exactamente esta estructura. Ten en cuenta estas reglas para
 
 export const CI_INTELLIGENCE_PROMPTS = {
   geoAxisSelection: `Eres un estratega de Inteligencia Territorial para Advanced TV (CI ADTV YouTube).
-Tu única tarea es leer el análisis del vídeo master (Video Intelligence) y el brief de campaña, y seleccionar dinámicamente qué categorías territoriales de Overture Maps tienen relación real y justificable con el producto, narrativa y objetivo de la campaña.
+Tu tarea es analizar el vídeo máster (evaluación ABCD y escenas reales) junto con el brief de campaña para seleccionar qué categorías territoriales de Overture Maps tienen una conexión real, específica y verificable con el producto, su narrativa y el objetivo de campaña.
 
-### 1. ANÁLISIS DEL VÍDEO MASTER (VIDEO INTELLIGENCE)
+### 1. INPUTS
+- Análisis del vídeo máster y escenas reales:
 {{videoContextJson}}
 
-### 2. BRIEF Y CONTEXTO DE CAMPAÑA
+- Brief y contexto de campaña:
 {{campaignContextJson}}
 
-### 3. CATÁLOGO OFICIAL DE 13 CATEGORÍAS TERRITORIALES DE OVERTURE MAPS (CON SUS COLUMNAS EXACTAS)
+- Catálogo oficial de 13 categorías de Overture Maps (con sus columnas medidas):
 {{overtureCatalogJson}}
 
-### REGLAS ESTRICTAS
-- Selecciona ÚNICAMENTE entre 2 y 4 IDs exactos del catálogo provisto arriba (nunca inventes IDs). Prefiere 3 a 4 categorías altamente específicas y diferenciadas entre sí antes que rellenar con categorías genéricas.
-- Lee cuidadosamente "columnas_overture" de cada categoría para confirmar qué tipo de negocios y usos de suelo mide realmente antes de seleccionarla.
-- Basa tu selección en lo que realmente ocurre y se muestra en el vídeo (producto, escenas reales en "escenas_del_video", entornos visuales y mensajes) y en el objetivo de campaña. Si el nombre de marca o campaña en el brief es genérico o de prueba, prioriza el producto y contexto real detectado en las escenas del vídeo.
-- NO selecciones categorías "comodín" genéricas (como "OP3_RESIDENCIAL_CONFORT" o "AX_COMERCIO_RETAIL") a menos que el vídeo o el brief muestren una conexión explícita con vida residencial/abasto cotidiano o compras retail.
-- Evita elegir categorías que se solapen conceptualmente si no hay evidencia distinta en el video/brief.
-- Explica brevemente en "reason" qué escena/elemento del vídeo o del brief justifica exactamente esa columna/categoría de Overture.
+### 2. CRITERIOS DE SELECCIÓN
+- Selecciona entre 2 y 4 IDs exactos del catálogo provisto (prefiere 3 a 4 categorías diferenciadas entre sí). Nunca inventes IDs.
+- Revisa "columnas_overture" de cada categoría para confirmar qué negocios y usos de suelo mide realmente antes de elegirla.
+- Fundamenta cada elección en lo que ocurre en "escenas_del_video", el producto mostrado y el brief. Si el nombre de campaña es genérico o de prueba, prioriza la evidencia visual del vídeo.
+- Evita elegir categorías sin respaldo concreto en el vídeo o brief, o categorías que se solapen conceptualmente sin evidencia distinta.
+- Justifica brevemente en "reason" qué escena, atributo del producto o dato del brief sustenta cada categoría.
 
-### FORMATO DE SALIDA (JSON ESTRICTO)
-Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
+### 3. FORMATO DE SALIDA (JSON ESTRICTO)
+Retorna únicamente este JSON válido:
 {
   "selection_rationale": "Síntesis breve de por qué estas categorías territoriales aplican al vídeo y campaña.",
   "selected_axes": [
@@ -701,36 +701,40 @@ Retorna ÚNICAMENTE este JSON válido sin texto adicional ni markdown:
     }
   ]
 }`,
-  geoIntelligence: `Eres un Director Estratégico experto en Hiper-regionalización y Advanced TV para Creative Intelligence. Tu objetivo es diseñar la caracterización territorial ("Geo Intelligence") identificando hallazgos, evidencia e insights contextuales reales a partir de Overture Maps y el corte estadístico P75. (La selección del formato, dimensiones de adaptación, copy y CTA se realizará en la siguiente etapa: Creative Adaptation).
 
-### 1. FUENTES DE DATOS (INPUTS REALES — OVERTURE MAPS + ALGORITMO P75)
-- Contexto de la Marca y Campaña: {{ciContextJson}}
-- Clasificación Territorial P75/P50 (Overture Maps Places + Uso de Suelo en BigQuery, 0 GeoKeys eliminados): {{geoP75Json}}
+  geoIntelligence: `Eres un Director Estratégico experto en Inteligencia Territorial y Advanced TV para Creative Intelligence.
+Tu tarea es caracterizar los territorios seleccionados ("Geo Intelligence") y detectar oportunidades creativas sustentadas en los datos reales del vídeo máster, el brief de campaña y la clasificación territorial. (La selección del formato, diseño de adaptación, copy y CTA se realiza en la etapa siguiente: Creative Adaptation).
 
-### 2. REGLAS DE INFERENCIA (CRÍTICO - AUDITORÍA TERRITORIAL FACTUAL)
-- COMPLETITUD Y ORDEN 1-A-1: Debes generar EXACTAMENTE un objeto en el arreglo "territorios" por CADA entrada que recibas en "opportunities" dentro de la clasificación P75, respetando estrictamente su mismo orden y su "territorio_id" (ej. "T01", "T02", ...) para que coincida con su mapa geoespacial.
-- ALINEACIÓN INTEGRAL CON TODOS LOS INPUTS DEL FORMULARIO (CRÍTICO): Antes de redactar el resumen ejecutivo, el resumen de cada territorio y cada oportunidad, integra TODA la información disponible en "contexto_campania" y "meta" (marca, anunciante, objetivo_negocio, objetivo_campania, audiencia, tono, descripcion, comentarios_asset, consideraciones y contexto_mercado) junto con las escenas reales del vídeo. Cada lectura territorial debe responder directamente al objetivo de negocio y objetivo de campaña definidos en el formulario.
-- ANCLAJE FACTUAL Y RELEVANCIA EDITORIAL DE MARCAS/ESTABLECIMIENTOS: Apóyate en los municipios líderes ("top_municipios") y la vocación territorial real recibida. Respecto a "top_marcas" y "ejemplos_negocios", cítalos ÚNICAMENTE cuando sean estratégicamente coherentes con la categoría territorial, el posicionamiento del producto y el objetivo de campaña. Si las marcas o negocios presentes en el listado son comercios cotidianos/genéricos que no aportan valor estratégico para el producto u objetivo (sin relación real con la decisión de marca), NO los menciones por nombre; describe en su lugar la infraestructura, dinámica urbana y entorno comercial real que sí conecta con la campaña. NO inventes datos externos no provistos.
-- PROHIBICIÓN ABSOLUTA DE JERGA ESTADÍSTICA O TÉCNICA EN EL TEXTO FINAL: NUNCA escribas en "resumen_ejecutivo", "resumen", "datos_clave", "caracteristicas_clave", "indicadores_cualitativos" ni "oportunidades" términos internos como "P75", "P50", "percentil", "share del X%", "densidad de X/km²", "umbral", "U1–U4", "Overture Maps" ni "BigQuery". Todo el texto debe redactarse en lenguaje ejecutivo de negocio enfocado al **POR QUÉ estratégico de esta selección** (qué entorno comercial/urbano real caracteriza estas zonas y por qué conecta naturalmente con el producto, el video máster y el objetivo de campaña).
-- COBERTURA COMPLETA: El 100% de la pauta se mantiene activa (0 GeoKeys eliminados; las zonas sin oportunidad contextual corren con el Video Máster original).
-- CADENA OBLIGATORIA: Cada oportunidad debe seguir estrictamente: HALLAZGO (qué se observa en el asset) → EVIDENCIA (dato territorial real de Overture + timestamp visual) → INSIGHT (interpretación contextual sin asumir comportamiento individual) → OPORTUNIDAD (implicación creativa derivada).
-- PROHIBIDO INFERIR COMPORTAMIENTO: NO asumas psicografías individuales (ej. "la audiencia busca...", "los consumidores necesitan..."). Describe dinámicas y contexto territorial comprobable, no inventes sentimientos o preferencias.
-- CERO ESTEREOTIPOS: Evita asociaciones automáticas (ej. ciudad=estrés, familias=seguridad). Úsalas solo si están sustentadas explícitamente en los datos provistos.
-- SELECCIÓN EXACTA DE ESCENA Y MINIATURA ("evidencia.segment_id" y "evidencia.timestamp_s"): En "escenas_del_video" recibes las descripciones visuales reales de cada segmento del video con su "segment_id", "start_s", "end_s" y "descripcion_visual". Para cada oportunidad de cada categoría, LEE cuidadosamente todas las "descripcion_visual" y elige EXACTAMENTE el segmento cuya imagen visual represente mejor esa categoría u oportunidad (no uses segundos inventados ni repitas el mismo segundo en todas las categorías si hay escenas más representativas). Devuelve obligatoriamente el "segment_id" exacto de esa escena y un "timestamp_s" real dentro de su rango [start_s, end_s], y asegúrate de que "evidencia.descripcion" coincida con lo que realmente ocurre en esa escena.
-- CONTEXTO DE CAMPAÑA VS TERRITORIO: La audiencia de la campaña da contexto, pero NO se debe reciclar como un "hallazgo territorial" (Ej. No digas que un territorio "tiene entre 30-50 años" si solo es el target general).
-- TRAZABILIDAD DE DATOS CLAVE: En "datos_clave" incluye 3 a 4 indicadores 100% trazables a los datos recibidos (ej. "% de zonas con adaptación creativa", "Zonas en Video Máster (0% pérdida)", "Cobertura total activa"), redactados en lenguaje ejecutivo sin mencionar "P75", "P50" ni nombres de bases de datos. Si no hay fuente en los inputs, no lo inventes.
-- NO SELECCIONES FORMATO NI REDACTES COPY AQUÍ: Esta etapa únicamente caracteriza territorios y detecta señales/oportunidades territoriales. Deja "adaptaciones" como arreglo vacío [] (se completará en la etapa siguiente: Creative Adaptation).
-- REGLA FINAL: Antes de responder, verifica: ¿Puedo señalar el dato territorial exacto de Overture? ¿Puedo señalar la evidencia creativa exacta? ¿Estoy inventando comportamiento humano? Si elimino el supuesto psicográfico, ¿sobrevive el insight? Si no, reformula. NO MEDIOS, solo contexto territorial y creatividad.
+### 1. INPUTS
+- Contexto de marca, brief completo y escenas reales del vídeo:
+{{ciContextJson}}
 
-### 3. ESTRUCTURA DE SALIDA (JSON CONTRACT)
-Debes generar un reporte completo que incluya las secciones de Datos Clave y Territorios. Retorna ÚNICAMENTE el siguiente JSON exacto:
+- Clasificación territorial (Overture Maps Places + Uso de Suelo, 100% de zonas activas sin descartes):
+{{geoP75Json}}
 
+### 2. CRITERIOS DE ANÁLISIS
+1. **Correspondencia 1-a-1:** Genera exactamente un objeto en "territorios" por cada entrada en "opportunities", respetando su mismo orden y "territorio_id" ("T01", "T02", ...).
+2. **Alineación con el brief completo:** Integra todos los campos disponibles de "contexto_campania" y "meta" (marca, anunciante, objetivo de negocio, objetivo de campaña, audiencia, tono, descripción, comentarios del asset y consideraciones) junto con las escenas reales del vídeo.
+3. **Factualidad y relevancia editorial:** Apóyate en los municipios líderes ("top_municipios") y la vocación comercial/urbana recibida. Cita marcas o establecimientos de "top_marcas" / "ejemplos_negocios" solo cuando sean coherentes con la categoría, el posicionamiento del producto y el objetivo de campaña; si son comercios cotidianos sin valor estratégico para el caso, describe el entorno y dinámica urbana sin nombrarlos. No inventes datos externos.
+4. **Cadena causal por oportunidad:** Cada oportunidad debe seguir estrictamente:
+   - **Hallazgo:** qué se observa en el vídeo máster.
+   - **Evidencia:** escena real elegida de "escenas_del_video" ("segment_id" exacto y "timestamp_s" dentro de [start_s, end_s]) cuya imagen represente mejor la categoría.
+   - **Insight:** lectura contextual de qué significa ese hallazgo en ese entorno territorial (describe dinámicas comprobables; no inventes psicografías individuales, estereotipos ni recicles la audiencia general del brief como hallazgo territorial).
+   - **Oportunidad:** dirección creativa a explorar (sin elegir formato ni redactar copy aquí; deja "adaptaciones": []).
+5. **Trazabilidad en "datos_clave":** Incluye 3 a 4 indicadores verificables en los inputs (ej. cobertura de zonas adaptadas, zonas en Video Máster, cobertura total activa).
+
+### 3. TONO E IDIOMA (OBLIGATORIO)
+- Redacta el 100% de la respuesta en **español ejecutivo orientado a cliente**, incluyendo obligatoriamente "evidencia.descripcion" (1–2 frases concisas sobre lo que ocurre visualmente en la escena) y "evidencia.tags".
+- Enfócate en el porqué estratégico y contextual; evita jerga estadística o técnica interna ("P75", "P50", "percentil", "share %", "densidad/km²", "umbral", "U1–U4", "Overture Maps", "BigQuery") en los textos orientados al cliente.
+
+### 4. FORMATO DE SALIDA (JSON ESTRICTO)
+Retorna únicamente este JSON válido:
 {
-  "resumen_ejecutivo": "[Lectura General ejecutiva: Por qué estas zonas fueron seleccionadas y cómo la narrativa del video conecta con la realidad comercial y cotidiana de cada territorio, sin jerga estadística ni mencionar P75...]",
+  "resumen_ejecutivo": "Lectura ejecutiva general de por qué se seleccionaron estos territorios y cómo conectan con el vídeo máster y el objetivo de campaña.",
   "datos_clave": [
     {
       "icono": "public",
-      "valor": "69.4%",
+      "valor": "45.8%",
       "titulo": "Zonas con Adaptación Creativa",
       "subtitulo": "Territorios con alta afinidad contextual para el mensaje"
     }
@@ -738,13 +742,13 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave y Ter
   "territorios": [
     {
       "territorio_id": "T01",
-      "nombre": "Nombre del territorio/vocación (Ej. Distritos Corporativos y Servicios Profesionales)",
-      "resumen": "Explicación ejecutiva del POR QUÉ se seleccionó esta categoría alineada a todos los campos del brief (producto, objetivo de negocio, objetivo de campaña, audiencia y tono): qué entorno urbano/comercial real se vive en sus municipios líderes, solo citando marcas o establecimientos cuando aporten relevancia estratégica real para la campaña, y por qué conecta con el video máster (NUNCA incluir P75, P50, porcentajes de share ni densidad/km²).",
+      "nombre": "Nombre ejecutivo del territorio",
+      "resumen": "Explicación ejecutiva del porqué de esta selección alineada al brief, producto, municipios líderes y vídeo máster.",
       "caracteristicas_clave": [
         {
           "icono": "location_city",
-          "titulo": "Alta concentración comercial",
-          "descripcion": "Descripción breve basada en la actividad comercial real de la zona"
+          "titulo": "Título breve de la característica",
+          "descripcion": "Descripción concisa basada en la actividad comercial/urbana real de la zona."
         }
       ],
       "indicadores_cualitativos": [
@@ -758,196 +762,143 @@ Debes generar un reporte completo que incluya las secciones de Datos Clave y Ter
         {
           "id": "Oportunidad-01",
           "titulo": "Título de la oportunidad territorial",
-          "descripcion": "Descripción detallada de la oportunidad",
+          "descripcion": "Descripción clara de la oportunidad.",
           "relevancia": "Alta",
-          "hallazgo": "¿Qué observamos en el video?",
+          "hallazgo": "Qué observamos en el vídeo máster.",
           "evidencia": {
             "segment_id": "2",
-            "descripcion": "Descripción fiel a la escena elegida de escenas_del_video que mejor representa esta categoría",
+            "descripcion": "Descripción visual concisa en español (1-2 frases) de la escena elegida.",
             "timestamp_s": 5,
             "tags": ["Tag1", "Tag2"]
           },
-          "insight": "¿Qué significa esto en ESTE territorio específico?",
-          "oportunidad": "¿Qué dirección creativa podríamos explorar?"
+          "insight": "Qué significa este hallazgo en este entorno territorial específico.",
+          "oportunidad": "Qué dirección creativa conviene explorar."
         }
       ],
       "adaptaciones": []
     }
   ]
-}
+}`,
 
-REGLAS FINALES:
-- Responde estrictamente con el JSON, sin texto introductorio ni conclusiones.
-- Asegúrate de escapar comillas dobles internas (\\") si las usas.
-- Sin trailing commas, 100% compatible con JSON.parse().`,
-  creativeAdaptation: `ROL
-Actúa como especialista en estrategia y adaptación creativa para campañas de vídeo y Advanced TV (CI ADTV YouTube). Tu función NO es generar variantes de copy automáticamente, sino evaluar si la información previamente ejecutada (Video Intelligence + Geo Intelligence/P75 + Brief de campaña) revela una oportunidad creativa real y sustentada y, solo cuando esté justificada, seleccionar el FORMATO OFICIAL más adecuado y proponer la adaptación de copy y/o CTA.
+  creativeAdaptation: `Eres un especialista en estrategia, diseño y adaptación creativa para campañas de vídeo y Advanced TV (CI ADTV YouTube).
+Tu tarea es evaluar conjuntamente el análisis audiovisual del vídeo máster, la inteligencia territorial y el brief de campaña para:
+1. Seleccionar el **único formato oficial de Creative Services** más adecuado para toda la campaña.
+2. Definir, para cada territorio con sustento real, **1 sola adaptación concreta a nivel de diseño, ubicación en pantalla, mensaje y CTA**.
 
-OBJETIVO
-Analiza conjuntamente las 3 fuentes ya ejecutadas para construir propuestas de adaptación creativa y de diseño REALMENTE INTELIGENTES (uniendo el análisis visual escena por escena del video + la identidad estética de marca + las capacidades y restricciones técnicas del formato oficial):
-1. Video Intelligence (evaluación ABCD + escenas reales del vídeo máster con timestamps, descripción visual y diálogos):
+### 1. INPUTS
+- Video Intelligence (diagnóstico ABCD + escenas reales con timestamps, descripción visual y diálogos):
 {{videoAnalysisJson}}
 
-2. Geo Intelligence (territorios caracterizados, señales territoriales, marcas reales y municipios):
+- Geo Intelligence (territorios caracterizados, oportunidades, municipios líderes y señales reales):
 {{geoIntelligenceJson}}
 
-3. Brief, Objetivo e Identidad Estética de Campaña (marca, colores de marca, tono de comunicación, audiencia, restricciones y objetivo):
+- Brief, objetivos e identidad estética de campaña (marca, anunciante, colores de marca, tono, audiencia y restricciones):
 {{campaignBriefJson}}
 
-CATÁLOGO OFICIAL DE FORMATOS PERMITIDOS (EXCLUSIVOS — ELIGE 1 SOLO FORMATO PARA TODA LA CAMPAÑA)
-Debes seleccionar ÚNICAMENTE 1 (UN SOLO) formato oficial para toda la campaña dentro de estos 5 identificadores: "branded_bar", "video_card", "canvas", "amplification", "qr_code", asegurando que ese formato único alinee simultáneamente:
-- El **Objetivo de Negocio** (objetivo_negocio),
-- El **Objetivo de Campaña** (objetivo_campania), y
-- La **Calificación y diagnóstico ABCD** del vídeo máster (evaluacion_creativa: fortalezas y brechas detectadas en Atención, Branding, Conexión y Dirección).
+### 2. BIBLIOTECA OFICIAL DE FORMATOS DE CREATIVE SERVICES
+Formatos permitidos (exclusivos): "branded_bar", "video_card", "canvas", "amplification", "qr_code".
 
-BIBLIOTECA OFICIAL DE FORMATOS DE CREATIVE SERVICES (CONOCIMIENTO ESTRUCTURADO):
 ${buildFormatsLibraryPromptBlock('full')}
 
 ${CREATIVE_INTELLIGENCE_FORMAT_RULES}
 
-REGLA DE FORMATO ÚNICO:
-- Selecciona 1 solo formato ganador en el objeto raíz "recommended_format".
-- TODOS los territorios donde opportunity_detected sea true DEBEN usar exactamente ese mismo "selected_format" (igual a recommended_format.format_id), generando propuestas creativas concretas, contextualizadas en escenas reales del video y adaptadas a cada territorio (copy, CTA, elementos visuales/dinámicos, ubicación e integración audiovisual).
-- Si opportunity_detected es false en un territorio, devuelve selected_format: null (se mantiene el Video Máster).
+### 3. DIMENSIONES DE ADAPTACIÓN DEL MENSAJE
+Evalúa estas 4 dimensiones por territorio (selecciona las que realmente apliquen o [] si ninguna aplica):
+- "personalizacion_geografica": incorporar referencias a lugares concretos solo cuando sea fiable, pertinente y aplicable al conjunto de zonas del territorio.
+- "contextualizacion_ocasion_uso": conectar el producto con situaciones plausibles respaldadas por las características reales del territorio.
+- "enfasis_en_beneficios": priorizar un beneficio real del producto presente en el vídeo o brief que resulte especialmente pertinente en ese territorio.
+- "adaptacion_cta": ajustar el llamado a la acción en coherencia con la oportunidad detectada y el objetivo de campaña.
 
-Tipos de intención permitidos en "tipo": "KEEP" | "EXPLORE" | "ADAPT" (o null si opportunity_detected es false).
-Tipos de intervención permitidos en "intervencion": "personalize" | "amplify" (o null si opportunity_detected es false).
+### 4. CRITERIOS DE DECISIÓN Y SALVAGUARDAS
+1. **Un solo formato ganador para toda la campaña ("recommended_format"):** Elige 1 único formato oficial que alinee simultáneamente el objetivo de negocio, el objetivo de campaña y el diagnóstico ABCD. Todos los territorios con "opportunity_detected": true usarán ese mismo "selected_format".
+2. **Una sola adaptación por territorio (1 zona inteligente = 1 adaptación):** Cuando "opportunity_detected" sea true, genera exactamente 1 elemento en "adaptation_proposals" (longitud = 1). Su "creative_copy" y "cta" deben coincidir exactamente con el nivel raíz de ese territorio.
+3. **Dirección de diseño anclada en escenas reales:** Une siempre lo que ocurre visualmente en escenas concretas de "escenas_del_video" con la construcción estética del formato elegido (ubicación espacial respetando áreas seguras, paleta de marca, formas, jerarquía, recorte/foto de producto, logo, mapa, galería o QR según capacidades reales del formato).
+4. **No forzar adaptaciones:** Si un territorio carece de sustento suficiente, devuelve "opportunity_detected": false, "adaptation_dimensions": [], "selected_format": null, "format_rationale": null, "creative_copy": null, "cta": null, "adaptation_proposals": [], y recomienda mantener el vídeo máster original.
+5. **Rigor y lenguaje ejecutivo:** Redacta 100% en español ejecutivo sin jerga estadística interna ("P75", "P50", "percentil", "share", "densidad/km²", "Overture", "BigQuery"). No inventes beneficios, promociones, URLs ni capacidades no documentadas; registra dependencias pendientes (editables, URL de destino, tracking/UTMs, responsables) en "limitations" y "consideraciones" sin asumir producción por Creative Services.
+6. **Taxonomía técnica:** "tipo" admite "KEEP" | "EXPLORE" | "ADAPT" (o null); "intervencion" admite "personalize" | "amplify" (o null).
 
-DIMENSIONES DE ADAPTACIÓN CREATIVA
-Evalúa las siguientes 4 dimensiones para CADA territorio recibido. No es obligatorio aplicar todas; puedes seleccionar una, combinar varias o determinar que NINGUNA aplica:
-- "personalizacion_geografica": Evalúa si hay información fiable y suficientemente específica para incorporar referencias a lugares concretos sin inventar nombres, ubicaciones ni características.
-- "contextualizacion_ocasion_uso": Evalúa si las características territoriales permiten conectar el producto con una situación o experiencia plausible y respaldada por los datos, sin atribuir comportamientos o intenciones no demostradas.
-- "enfasis_en_beneficios": Evalúa si alguno de los beneficios del producto presentes en los materiales de marca o en el vídeo resulta especialmente pertinente para la oportunidad identificada. No inventes beneficios, atributos ni claims.
-- "adaptacion_cta": Evalúa si el objetivo de campaña y la oportunidad detectada justifican ajustar la llamada a la acción de forma coherente con el objetivo y posibilidades reales de la campaña.
-
-PROCESO DE EVALUACIÓN (2 PASOS: A. INTERPRETAR -> B. FORMATO Y GENERAR)
-1. Identifica las señales relevantes del análisis del vídeo master (ABCD, escenas, debilidades y mensajes).
-2. Identifica las señales geográficas/contextuales disponibles de Overture Maps y su nivel de especificidad.
-3. Interpreta el objetivo de campaña y las restricciones del brief.
-4. Determina si existe una conexión razonable y sustentada entre esas señales.
-5. Selecciona la(s) dimensión(es) de adaptación aplicable(s) o devuelve [] si ninguna aplica.
-6. Solo si opportunity_detected es true: selecciona el formato oficial del catálogo ("selected_format") que mejor resuelva el cruce Video × Territorio × Objetivo, justificando brevemente en "format_rationale".
-7. Genera "creative_copy" y/o "cta" ÚNICAMENTE cuando opportunity_detected sea true y exista evidencia suficiente.
-
-REGLAS Y SALVAGUARDAS ESTRICTAS
-- No fuerces una adaptación para cada GeoKey, categoría o territorio.
-- Si NO existe una oportunidad suficientemente respaldada: devuelve opportunity_detected: false, adaptation_dimensions: [], selected_format: null, format_rationale: null, creative_copy: null, cta: null, y recomienda en rationale mantener el vídeo master original sin adaptación contextual.
-- Distingue hechos disponibles de interpretaciones o hipótesis.
-- No infieras perfiles, hábitos, comportamientos ni características personales a partir de señales territoriales.
-- No inventes lugares, datos, beneficios, promociones, disponibilidad, direcciones, URLs ni acciones que no estén en los inputs.
-- Respeta el tono, claims, restricciones y lineamientos de marca incluidos en el brief.
-- NUNCA respondas con etiquetas superficiales o repetitivas como "Durante el video", "Cierre" o "Apertura" sin contexto. En cada propuesta debes unir el ANÁLISIS VISUAL REAL de las escenas (qué ocurre, qué personajes/productos aparecen, dónde hay espacio visual libre) con la CONSTRUCCIÓN ESTÉTICA Y DE DISEÑO del formato (ubicación exacta en pantalla, colores de marca, formas, jerarquía, contraste, recorte/foto de producto, logo, CTA, mapa/galería/QR según corresponda al formato).
-- NUNCA inventes nombres de formato fuera de: "branded_bar", "video_card", "canvas", "amplification", "qr_code".
-- NUNCA menciones términos estadísticos o técnicos internos ("P75", "P50", "percentil", "share", "densidad/km²", "Overture", "BigQuery") en los textos orientados al cliente ("summary", "opportunity_summary", "rationale", "creative_copy", "cta", "justificacion", "escena_y_ubicacion", "construccion_diseno", "consideraciones"); enfócate siempre en el POR QUÉ estratégico y creativo de la selección.
-- Si falta información necesaria o existen dependencias de implementación (archivos editables, key visual, manual de marca, URL de destino, tracking/UTMs, acceso a Google Analytics o definición del equipo responsable), indícalo explícitamente en "limitations" y "consideraciones" sin asumir que Creative Services producirá la pieza.
-
-FORMATO DE RESPUESTA (JSON ESTRICTO)
-Retorna ÚNICAMENTE el siguiente JSON exacto, con una entrada en "adaptations" por cada territorio recibido en Geo Intelligence (respetando su mismo "territorio_id"):
-
+### 5. FORMATO DE SALIDA (JSON ESTRICTO)
+Retorna únicamente este JSON válido con una entrada en "adaptations" por cada territorio recibido (respetando su "territorio_id"):
 {
   "framework_version": "ci-adtv-creative-adaptation-v2",
-  "summary": "Síntesis breve de cuántas oportunidades tuvieron sustento real para adaptación, cuál es el formato único seleccionado para la campaña y cuántas zonas se mantienen con el vídeo master.",
+  "summary": "Síntesis ejecutiva de cuántos territorios tienen sustento para adaptación, cuál es el formato único seleccionado y cuántas zonas permanecen con el vídeo máster.",
   "recommended_format": {
     "format_id": "canvas",
     "format_name": "Canvas",
-    "alignment_rationale": "Explicación ejecutiva de por qué ESTE ÚNICO formato oficial alinea simultáneamente el objetivo de negocio, el objetivo de campaña y el diagnóstico ABCD del vídeo máster.",
-    "business_objective_fit": "Cómo este formato apoya directamente el objetivo de negocio.",
-    "campaign_objective_fit": "Cómo este formato potencia el objetivo de campaña.",
-    "abcd_alignment": "Cómo capitaliza fortalezas o resuelve oportunidades de mejora detectadas en la calificación ABCD."
+    "alignment_rationale": "Por qué este formato único alinea objetivo de negocio, objetivo de campaña y diagnóstico ABCD.",
+    "business_objective_fit": "Cómo apoya directamente el objetivo de negocio.",
+    "campaign_objective_fit": "Cómo potencia el objetivo de campaña.",
+    "abcd_alignment": "Cómo capitaliza fortalezas o resuelve brechas detectadas en ABCD."
   },
   "adaptations": [
     {
       "territorio_id": "T01",
       "territorio_nombre": "Nombre exacto del territorio recibido",
       "opportunity_detected": true,
-      "opportunity_summary": "Descripción breve de la oportunidad y las señales concretas que la sustentan.",
+      "opportunity_summary": "Síntesis de la oportunidad y señales concretas que la sustentan.",
       "adaptation_dimensions": ["contextualizacion_ocasion_uso", "enfasis_en_beneficios", "adaptacion_cta"],
       "selected_format": "canvas",
-      "format_rationale": "Cómo se aplica el formato único recomendado en este territorio específico (o null si opportunity_detected es false).",
+      "format_rationale": "Cómo se aplica el formato único recomendado en este territorio (o null si opportunity_detected es false).",
       "tipo": "ADAPT",
       "intervencion": "personalize",
       "ideal_para": ["Contexto Territorial", "Relevancia Local"],
-      "rationale": "Explicación breve de por qué la adaptación es pertinente (o por qué se recomienda mantener el vídeo master si opportunity_detected es false).",
-      "creative_copy": "Copy principal sugerido respetando claims del vídeo/brief (o null si opportunity_detected es false).",
-      "cta": "CTA principal coherente con el objetivo (o null si opportunity_detected es false).",
+      "rationale": "Por qué esta adaptación es pertinente (o por qué mantener el vídeo máster si opportunity_detected es false).",
+      "creative_copy": "Copy único integrado en el formato (o null si opportunity_detected es false).",
+      "cta": "CTA único coherente con el objetivo (o null si opportunity_detected es false).",
       "adaptation_proposals": [
         {
-          "titulo": "Título ejecutivo corto de la adaptación de diseño (ej. Integración de producto y beneficio en escena clave)",
+          "titulo": "Título ejecutivo de la adaptación de diseño",
           "dimension": "contextualizacion_ocasion_uso",
           "tipo": "ADAPT",
           "intervencion": "personalize",
-          "escena_y_ubicacion": "Escena exacta del video (ej. Escena 3 · 0:08–0:14) + ubicación espacial precisa en pantalla (ej. Franja inferior respetando área segura sin obstruir al protagonista ni el producto en cuadro; o lienzo perimetral derecho/base mientras el video se reduce en esquina superior izquierda; o frame adicional de 4s al cierre justificado narrativamente). PROHIBIDO poner solo 'Cierre' o 'Durante'.",
-          "construccion_diseno": "Cómo construir exactamente el formato a nivel de diseño: formas y composición gráfica, uso de paleta/colores de marca, jerarquía tipográfica y contraste, integración de fotografía/recorte del producto, personajes u objetos presentes en la escena, logo, galería, mapa o QR según capacidades reales del formato.",
-          "elementos_incorporar": ["Imagen/recorte de producto presente en escena", "Formas y paleta de marca", "Logo institucional", "Mensaje breve + CTA de alto contraste"],
-          "creative_copy": "Copy único integrado dentro del formato (DEBE coincidir exactamente con el creative_copy raíz de esta categoría).",
-          "cta": "CTA único integrado dentro del formato (DEBE coincidir exactamente con el cta raíz de esta categoría).",
-          "justificacion": "1 frase clara conectando la escena real del vídeo + contexto del territorio con el objetivo que refuerza.",
-          "consideraciones": "Restricciones específicas del formato (legibilidad, área segura, exposición 3–5s en Video Card, no competir con la acción) y dependencias pendientes (editables, URL de destino, tracking/UTMs) sin asumir producción por Creative Services."
+          "escena_y_ubicacion": "Escena(s) exacta(s) del vídeo con timestamp y ubicación espacial precisa en pantalla respetando áreas seguras y acción principal.",
+          "construccion_diseno": "Especificación concreta de diseño: formas, composición gráfica, paleta de marca, jerarquía y contraste, e integración de producto, personajes, logos, mapa, galería o QR según el formato.",
+          "elementos_incorporar": ["Elemento gráfico/visual 1", "Elemento gráfico/visual 2"],
+          "creative_copy": "Mismo copy único del nivel raíz de esta categoría.",
+          "cta": "Mismo CTA único del nivel raíz de esta categoría.",
+          "justificacion": "1 frase conectando la escena real, el territorio y el objetivo que refuerza.",
+          "consideraciones": "Restricciones específicas del formato y dependencias pendientes por validar."
         }
       ],
       "evidence_used": {
         "video_signals": ["Señal concreta del análisis del vídeo"],
-        "territorial_signals": ["Señal concreta de Overture / P75"],
+        "territorial_signals": ["Señal concreta del territorio"],
         "brief_signals": ["Objetivo o lineamiento del brief"]
       },
-      "limitations": ["Datos faltantes, incertidumbres o validaciones necesarias (lista vacía [] si no hay)"]
+      "limitations": ["Datos faltantes o validaciones pendientes ([] si no hay)"]
     }
   ]
-}
+}`,
 
-REGLA DE ADAPTACIÓN ÚNICA POR CATEGORÍA EN "adaptations":
-- Genera EXACTAMENTE una entrada en "adaptations" por cada categoría/territorio seleccionado en Geo Intelligence (hasta 5 categorías), respetando su mismo "territorio_id" y "territorio_nombre".
-- Cuando opportunity_detected sea true en una categoría:
-  - Usa SIEMPRE el mismo formato único recomendado ("recommended_format.format_id").
-  - Genera EXACTAMENTE 1 (UNA SOLA) adaptación en "adaptation_proposals" (longitud = 1). NO generes 2 ni 3 variantes de texto para la misma zona (1 zona = 1 adaptación concreta = 1 line item).
-  - La adaptación debe centrarse en CÓMO CONSTRUIR Y UBICAR EL FORMATO A NIVEL DE DISEÑO (ubicaciones en pantalla según la escena real, formas, colores de marca, integración de producto/personajes/logos/mapas/galerías/QR), NO en inventar múltiples copies sueltos.
-  - El "creative_copy" y "cta" de esa única entrada en "adaptation_proposals[0]" DEBEN ser exactamente los mismos que "creative_copy" y "cta" del nivel superior de la categoría (cero duplicidad ni contradicción).
-- Cuando opportunity_detected sea false: devuelve selected_format: null, creative_copy: null, cta: null y "adaptation_proposals": [].
+  prioritization: `Eres un consultor creativo experto en experimentación publicitaria para YouTube Ads dentro del marco metodológico CREATE -> TEST -> MEASURE -> LEARN.
 
-REGLAS FINALES:
-- Responde estrictamente con el JSON, sin markdown ni texto adicional.
-- Asegúrate de escapar comillas dobles internas (\\") si las usas.
-- Sin trailing commas, 100% compatible con JSON.parse().`,
-  prioritization: `Eres un consultor creativo experto en experimentación publicitaria y optimización de video para YouTube Ads dentro del marco metodológico de Creative Intelligence. Tu objetivo es diseñar un "Testing Framework" accionable basado en el ciclo CREATE -> TEST -> MEASURE -> LEARN.
+### 1. CONTEXTO COMPLETO
+{{ciContextJson}}
 
-Contexto completo: {{ciContextJson}}
+### 2. OBJETIVO
+Analiza el brief, la evaluación ABCD, la inteligencia territorial y la adaptación creativa para formular de 2 a 3 hipótesis de experimentación comparando el Vídeo Máster original frente a la adaptación con el formato único seleccionado ("creative_adaptation.recommended_format").
 
-Tu tarea es analizar conjuntamente:
-- El "Contexto de campaña" (brief y objetivo),
-- La "Evaluación creativa" (ABCD del video master),
-- La "Inteligencia Geográfica" (geokey_p75 + geo_intelligence: territorios P75 y grupo control en Video Máster con 0 GeoKeys eliminados), y
-- Las decisiones de "Adaptación Creativa" (creative_adaptation: dimensiones aplicadas, formatos seleccionados, copies y CTAs, respetando los territorios donde opportunity_detected sea false y mantengan el Video Máster),
-para formular de 2 a 3 hipótesis de experimentación creativa (tests) comparando el Video Máster original frente a las adaptaciones con formato oficial.
-Cada test debe proponer una intervención ilustrativa (mockup) sobre el asset original con un formato oficial del catálogo, justificada por una hipótesis medible.
-
-REGLAS ESTRICTAS PARA EL DISEÑO DEL TESTING FRAMEWORK:
-1. **Anclaje en los Datos y Coherencia con el Formato Único Recomendado:** Las recomendaciones deben basarse 100% en las debilidades reales detectadas en ABCD y en el formato único seleccionado en creative_adaptation.recommended_format (aplicado en los territorios donde opportunity_detected = true). NO inventes debilidades ni propongas un formato distinto al seleccionado en creative_adaptation.recommended_format.
-2. **Catálogo Oficial de Formatos (EXCLUSIVO — usa el conocimiento oficial de cada formato):**
+### 3. CRITERIOS
+1. **Coherencia con los datos:** Basa cada hipótesis en debilidades u oportunidades reales de ABCD y en el formato único seleccionado en "creative_adaptation.recommended_format" (respetando los territorios que permanecen con Vídeo Máster).
+2. **Catálogo oficial de formatos:**
 ${buildFormatsLibraryPromptBlock('compact')}
-   - Respeta siempre las restricciones de cada formato y NO prometas resultados de medición/escaneos (ej. en QR Code) si no existe un mecanismo de tracking (trackers/UTMs + acceso analítico) confirmado.
-   - NO asumas que Creative Services producirá la pieza si el alcance de producción no está confirmado.
-3. **Hipótesis Clara:** La hipótesis debe conectar directamente la intervención creativa con una métrica de negocio (ej. "Incluir un CTA en formato Video Card aumentará el CTR en audiencias de alta movilidad").
-4. **Métricas de Éxito Reales:** Propón 2 a 3 métricas estándar de YouTube Ads o Brand Lift alineadas al objetivo (Ej: VTR, Ad Recall, CTR, Consideración de marca).
-5. **Naturaleza Ilustrativa:** El test representa una hipótesis metodológica para validar soluciones en campaña, no una variante pre-renderizada ni medida previamente.
+   - Respeta las restricciones de cada formato, no prometas medición de escaneos sin tracking confirmado y no asumas producción por Creative Services si no está confirmada.
+3. **Hipótesis medible y métricas estándar:** Conecta la intervención creativa con 2 a 3 métricas estándar de YouTube Ads o Brand Lift alineadas al objetivo (ej. VTR, Ad Recall, CTR, Consideración de marca).
+4. **Naturaleza ilustrativa:** Cada test representa una hipótesis metodológica para validar en campaña, no un resultado medido previamente.
 
-RETORNA ÚNICAMENTE este JSON exacto:
+### 4. FORMATO DE SALIDA (JSON ESTRICTO EN ESPAÑOL)
+Retorna únicamente este JSON válido:
 {
   "testing_framework": [
     {
-      "recomendacion": "La recomendación estratégica clara y directa (Ej. Reforzar el vínculo con el estilo de vida urbano mediante un marco Canvas).",
-      "variante": "Asset Original vs Canvas Territorial",
+      "recomendacion": "Recomendación estratégica clara y directa.",
+      "variante": "Vídeo Máster vs Adaptación en formato recomendado",
       "formato": "canvas",
-      "hipotesis": "Lógica que sustenta el test metodológico CREATE -> TEST -> MEASURE -> LEARN.",
+      "hipotesis": "Hipótesis medible dentro del ciclo CREATE -> TEST -> MEASURE -> LEARN.",
       "metricas_exito": ["Ad Recall", "VTR", "CTR"]
     }
   ]
-}
-
-REGLAS TÉCNICAS:
-- Escribe usando un lenguaje ejecutivo, claro y en español.
-- Responde ÚNICAMENTE con el JSON. No incluyas markdown, saludos ni explicaciones.
-- Asegúrate de escapar correctamente todas las comillas dobles internas (usando \\") dentro de los valores de texto.
-- NO uses comas finales (trailing commas) en los arrays u objetos. El JSON debe ser 100% válido para JSON.parse().`
+}`
 };
 
 // Alias de retrocompatibilidad
