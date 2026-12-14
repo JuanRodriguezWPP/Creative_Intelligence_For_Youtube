@@ -493,7 +493,7 @@ export class GenerationHelper {
       const parsed = JSON.parse(cleanGeoP75);
       if (parsed?.opportunities && Array.isArray(parsed.opportunities)) {
         parsed.opportunities = parsed.opportunities.slice(0, 5).map((op: any) => {
-          const { hexagons, ...rest } = op;
+          const { hexagons, zone_details, ...rest } = op;
           return {
             ...rest,
             total_hexagonos_primarios: Array.isArray(hexagons) ? hexagons.length : op.total_geokeys_principal,

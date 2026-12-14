@@ -40,7 +40,7 @@ export const CREATIVE_FORMATS_CATALOG: Record<CreativeFormatId, CreativeFormatDe
   canvas: {
     id: 'canvas',
     name: 'Canvas',
-    description: 'Formato en el que el video original se reduce mientras aparece un lienzo gráfico de marca a su alrededor para integrar mensajes, ofertas, productos, galerías o QR sin ocultar el contenido.',
+    description: 'Formato en el que el video original se reduce mientras aparece un marco gráfico de marca a su alrededor para integrar mensajes, ofertas, productos, galerías o QR sin ocultar el contenido.',
     defaultPreviewUrl: 'assets/formats/Formats Gifs/Canvas.gif',
     idealFor: ['Brand Awareness', 'Intención de compra', 'Ad Recall', 'Comunicación Ampliada'],
     capabilities: ['personalize', 'amplify'],

@@ -264,6 +264,8 @@ export interface V2CreativeAdaptationDetail {
     creative_copy: string;
     cta?: string | null;
     momento_sugerido?: string;
+    segment_id?: string;
+    timestamp_s?: number;
     escena_y_ubicacion?: string;
     construccion_diseno?: string;
     propuesta_creativa?: string;

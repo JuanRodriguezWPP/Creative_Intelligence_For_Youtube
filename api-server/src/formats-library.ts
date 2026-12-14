@@ -145,7 +145,7 @@ export const CREATIVE_FORMATS_LIBRARY: Record<CreativeFormatId, FormatKnowledgeE
     id: 'canvas',
     name: 'Canvas',
     description:
-      'Formato en el que el video original se reduce mientras aparece un lienzo gráfico de marca a su alrededor. Este espacio adicional permite incorporar mensajes, ofertas, elementos visuales, galerías y QR sin ocultar el contenido principal.',
+      'Formato en el que el video original se reduce mientras aparece un marco gráfico de marca a su alrededor. Este espacio adicional permite incorporar mensajes, ofertas, elementos visuales, galerías y QR sin ocultar el contenido principal.',
     objectives: ['Brand Awareness', 'Intención de compra', 'Ad Recall'],
     technicalSpecs: [
       'El video original reduce su tamaño para generar un espacio gráfico adicional a su alrededor.',
@@ -169,12 +169,12 @@ export const CREATIVE_FORMATS_LIBRARY: Record<CreativeFormatId, FormatKnowledgeE
       'Compatible con galerías visuales, fotografías de producto, precios/promociones e información geográfica.',
     ],
     creativePossibilities: [
-      'Enmarcar el video con un lienzo de marca que amplíe la comunicación sin intervenir ni tapar la narrativa principal.',
+      'Enmarcar el video con un marco gráfico de marca que amplíe la comunicación sin intervenir ni tapar la narrativa principal.',
       'Mostrar en el perímetro ofertas, precios, galerías de producto, referencias geográficas o un QR accionable.',
     ],
     restrictions: [
       'El contenido principal del video debe seguir siendo claramente visible.',
-      'Evitar que el lienzo compita visualmente con la reproducción del video.',
+      'Evitar que el marco gráfico compita visualmente con la reproducción del video.',
       'Evitar convertir el espacio adicional en una acumulación desordenada de información.',
     ],
     legibilityCriteria: [
