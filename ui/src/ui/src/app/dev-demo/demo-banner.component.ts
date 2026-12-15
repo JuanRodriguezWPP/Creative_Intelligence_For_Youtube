@@ -20,7 +20,14 @@ import { DemoScenarioId } from './report-demo.fixtures';
             class="ci-demo-pill"
             [class.active]="activeScenario === 'full'"
             (click)="scenarioChange.emit('full')">
-            Completo
+            Aura Mobility (DEMO)
+          </button>
+          <button
+            type="button"
+            class="ci-demo-pill"
+            [class.active]="activeScenario === 'ford_explorer_mx'"
+            (click)="scenarioChange.emit('ford_explorer_mx')">
+            Ford Explorer MX (DEMO · Real)
           </button>
           <button
             type="button"

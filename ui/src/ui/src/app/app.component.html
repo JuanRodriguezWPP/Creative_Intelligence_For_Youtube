@@ -1076,7 +1076,7 @@ limitations under the License.
             <ci-report-nav
               [stage]="reportStage"
               [isEditMode]="isReportEditMode"
-              [isSharedClientView]="isSharedClientView"
+              [isSharedClientView]="showClientReportExperience"
               [hasReportData]="!!ciData"
               (stageChange)="setReportStage($event)"
               (toggleEdit)="toggleReportEditMode()"
@@ -1087,9 +1087,9 @@ limitations under the License.
 
           <!-- Contenedor independiente del espacio de trabajo (Editor + Reporte alineados) -->
           <div class="v2-report-workspace">
-            <div class="v2-report-layout" [style.grid-template-columns]="(!isReportEditMode || isReportSidebarHidden || isSharedClientView) ? '1fr' : null">
-            <!-- ── STICKY SIDEBAR EDITOR (oculto en modo lectura y en URL de cliente; activo al editar textos) ── -->
-            <aside *ngIf="isReportEditMode && !isReportSidebarHidden && !isSharedClientView" class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
+            <div class="v2-report-layout" [style.grid-template-columns]="(!isReportEditMode || isReportSidebarHidden || isSharedClientView || showClientReportExperience) ? '1fr' : null">
+            <!-- ── STICKY SIDEBAR EDITOR (oculto en modo lectura, Vista previa Cliente y URL de cliente) ── -->
+            <aside *ngIf="isReportEditMode && !isReportSidebarHidden && !isSharedClientView && !showClientReportExperience" class="v2-report-sidebar" [class.v2-report-sidebar--editing]="isReportEditMode" aria-label="Navegación y Edición del Reporte">
               <!-- MODO LECTURA NORMAL -->
               <ng-container *ngIf="!isReportEditMode">
                 <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
@@ -1195,6 +1195,64 @@ limitations under the License.
                 </div>
 
                 <div class="v2-editor-content">
+                  <!-- ── CURADURÍA DEL REPORTE CLIENTE (RC-2) ── -->
+                  <div class="v2-curation-box" aria-label="Curaduría del Reporte Cliente">
+                    <div class="v2-curation-mode-switch" role="tablist" aria-label="Modo de visualización">
+                      <button
+                        type="button"
+                        role="tab"
+                        class="v2-curation-mode-btn"
+                        [class.active]="editorialConfig.viewMode === 'edit'"
+                        [attr.aria-selected]="editorialConfig.viewMode === 'edit'"
+                        (click)="setPrepareViewMode('edit')">
+                        Modo Edición
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="v2-curation-mode-btn"
+                        [class.active]="editorialConfig.viewMode === 'preview'"
+                        [attr.aria-selected]="editorialConfig.viewMode === 'preview'"
+                        (click)="setPrepareViewMode('preview')">
+                        Vista previa Cliente
+                      </button>
+                    </div>
+
+                    <div class="v2-curation-group" *ngIf="ciData?.geo_intelligence?.territorios?.length">
+                      <span class="v2-curation-label">Territorios visibles</span>
+                      <div class="v2-curation-checks">
+                        <label
+                          class="v2-curation-check"
+                          *ngFor="let ter of ciData!.geo_intelligence!.territorios; let cIdx = index">
+                          <input
+                            type="checkbox"
+                            [checked]="isTerritorySelected(getTerritoryEditorId(ter, cIdx))"
+                            (change)="toggleTerritorySelection(getTerritoryEditorId(ter, cIdx))" />
+                          <span>{{ ter.nombre || ('Territorio 0' + (cIdx + 1)) }}</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="v2-curation-group">
+                      <span class="v2-curation-label">Diagnóstico ABCD</span>
+                      <div class="v2-curation-pills">
+                        <button type="button" class="v2-curation-pill" [class.active]="editorialConfig.abcdDisplayMode === 'full'" (click)="setAbcdDisplayMode('full')">Completo</button>
+                        <button type="button" class="v2-curation-pill" [class.active]="editorialConfig.abcdDisplayMode === 'summary'" (click)="setAbcdDisplayMode('summary')">Resumen</button>
+                        <button type="button" class="v2-curation-pill" [class.active]="editorialConfig.abcdDisplayMode === 'hidden'" (click)="setAbcdDisplayMode('hidden')">Oculto</button>
+                      </div>
+                    </div>
+
+                    <label class="v2-curation-check">
+                      <input
+                        type="checkbox"
+                        [checked]="editorialConfig.showTestingFramework"
+                        (change)="toggleTestingFrameworkVisibility()" />
+                      <span>Incluir Plan de validación (Testing Framework)</span>
+                    </label>
+
+                    <span class="v2-curation-note">Los puntajes ABCD y datos originales permanecen protegidos.</span>
+                  </div>
+
                   <!-- ── BLOQUE 00: PORTADA & METADATOS ── -->
                   <div class="v2-editor-accordion" [class.open]="openEditorAccordion === 'hero'">
                     <button type="button" class="v2-editor-accordion-header" (click)="toggleEditorAccordion('hero')">
@@ -1235,6 +1293,23 @@ limitations under the License.
                           <span class="v2-editor-target-pill">Lead</span>
                         </div>
                         <textarea class="v2-editor-textarea" [(ngModel)]="reportHeroDesc" (focus)="selectEditField('hero-desc')"></textarea>
+                      </div>
+
+                      <div class="v2-editor-field">
+                        <div class="v2-editor-field-header">
+                          <label class="v2-editor-label">Encuadre del video (Punto focal)</label>
+                          <span class="v2-editor-target-pill">{{ editorialConfig.coverFocalX ?? 50 }}% · {{ editorialConfig.coverFocalY ?? 40 }}%</span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+                          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#475569;">
+                            <span>Horizontal (X)</span>
+                            <input type="range" min="0" max="100" [(ngModel)]="editorialConfig.coverFocalX" style="flex:1; accent-color:#071A52;" />
+                          </label>
+                          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#475569;">
+                            <span>Vertical (Y)</span>
+                            <input type="range" min="0" max="100" [(ngModel)]="editorialConfig.coverFocalY" style="flex:1; accent-color:#071A52;" />
+                          </label>
+                        </div>
                       </div>
 
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'meta-campaign'" (click)="selectEditField('meta-campaign')">
@@ -1593,129 +1668,52 @@ limitations under the License.
 
             <!-- ── MAIN REPORT CONTENT ────────────────────────────────── -->
             <main class="v2-report-main">
-
+              <!-- Barra compacta exclusiva de Vista previa Cliente (NUNCA en Shared Client Report) -->
+              @if (showClientReportExperience && !isSharedClientView) {
+                <div class="v2-preview-return-bar" role="region" aria-label="Vista previa Cliente">
+                  <div class="v2-preview-return-left">
+                    <span class="v2-preview-return-pill">Vista previa Cliente</span>
+                    <span class="v2-preview-return-copy">Visualizando la versión curada de solo lectura tal como la verá el cliente.</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="ci-btn-pill ci-btn-ghost v2-preview-return-btn"
+                    (click)="returnToEditMode()">
+                    ← Volver a Modo Edición
+                  </button>
+                </div>
+              }
 
               <!-- ── REPORT HERO ─────────────────────────────────────── -->
               <header class="v2-hero">
-                <!-- 00 · Portada Ejecutiva (55/45, sin Creative Score) -->
+                <!-- 00 · Portada Audiovisual Editorial -->
                 <ci-report-hero
-                  [title]="reportHeroTitle"
+                  [title]="reportHeroTitle || campaignName"
                   [subtitle]="reportHeroSubtitle"
                   [description]="reportHeroDesc"
-                  [territorialSummary]="ciData?.geo_intelligence?.resumen_ejecutivo || ''"
+                  [territorialSummary]="displayedTerritorialSummary"
                   [brandName]="brandName"
                   [campaignName]="campaignName"
                   [objective]="campaignObjective"
                   [market]="country"
-                  [territoriesCount]="ciData?.geo_intelligence?.territorios?.length || 0"
+                  [audience]="reportAudienceLabel"
+                  [duration]="ciData?.meta?.video_duration || selectedFileDurationStr || ''"
+                  [territoriesCount]="displayedTerritories.length"
+                  [opportunitiesCount]="displayedOpportunitiesCount"
                   [videoPath]="videoPath || ''"
-                  [thumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''">
+                  [thumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''"
+                  [coverFrameUrl]="editorialConfig.coverFrameUrl || ''"
+                  [coverFocalX]="editorialConfig.coverFocalX ?? 50"
+                  [coverFocalY]="editorialConfig.coverFocalY ?? 40">
                 </ci-report-hero>
 
                 <!-- Timeline audiovisual oculto temporalmente por solicitud
                 <ci-video-timeline [segments]="avSegments || []"></ci-video-timeline>
                 -->
-
-                <!-- Bottom: Campaign Metadata (Full Width 2-Row Card) -->
-                <div class="v2-card-light v2-meta-card">
-                  <!-- Fila 1: Campaña (50%) | Objetivo (50%) -->
-                  <div class="v2-meta-row-top">
-                    <div class="v2-meta-item v2-meta-item--top"
-                      [attr.data-edit-id]="'meta-campaign'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-campaign'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">campaign</mat-icon>
-                        <span class="v2-meta-label">Campaña</span>
-                      </div>
-                      <div class="v2-meta-val-wrap">
-                        <span class="v2-meta-val v2-meta-val--primary">{{ campaignName || '—' }}</span>
-                        <span class="v2-meta-sub" *ngIf="campaignDescription">{{ campaignDescription }}</span>
-                      </div>
-                    </div>
-
-                    <div class="v2-meta-col-divider" aria-hidden="true"></div>
-
-                    <div class="v2-meta-item v2-meta-item--top"
-                      [attr.data-edit-id]="'meta-objective'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-objective'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">ads_click</mat-icon>
-                        <span class="v2-meta-label">Objetivo</span>
-                      </div>
-                      <div class="v2-meta-val-wrap">
-                        <span class="v2-meta-val v2-meta-val--primary">{{ campaignObjective || '—' }}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Divisor Horizontal Sutil -->
-                  <div class="v2-meta-row-divider" aria-hidden="true"></div>
-
-                  <!-- Fila 2: Cliente (20%) | Mercado (20%) | Período (20%) | Formato (20%) | Duración (20%) -->
-                  <div class="v2-meta-row-bottom">
-                    <div class="v2-meta-item"
-                      [attr.data-edit-id]="'meta-brand'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-brand'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">business</mat-icon>
-                        <span class="v2-meta-label">Cliente</span>
-                      </div>
-                      <span class="v2-meta-val">{{ brandName || '—' }}</span>
-                    </div>
-
-                    <div class="v2-meta-col-divider" aria-hidden="true"></div>
-
-                    <div class="v2-meta-item"
-                      [attr.data-edit-id]="'meta-country'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-country'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">public</mat-icon>
-                        <span class="v2-meta-label">Mercado</span>
-                      </div>
-                      <span class="v2-meta-val">{{ country || '—' }}</span>
-                    </div>
-
-                    <div class="v2-meta-col-divider" aria-hidden="true"></div>
-
-                    <div class="v2-meta-item"
-                      [attr.data-edit-id]="'meta-date'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-date'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">calendar_today</mat-icon>
-                        <span class="v2-meta-label">Período</span>
-                      </div>
-                      <span class="v2-meta-val">{{ activationDate || '—' }}</span>
-                    </div>
-
-                    <div class="v2-meta-col-divider" aria-hidden="true"></div>
-
-                    <div class="v2-meta-item"
-                      [attr.data-edit-id]="'meta-format'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-format'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">smart_display</mat-icon>
-                        <span class="v2-meta-label">Formato</span>
-                      </div>
-                      <span class="v2-meta-val">{{ reportMetaFormat || 'Video' }}</span>
-                    </div>
-
-                    <div class="v2-meta-col-divider" aria-hidden="true"></div>
-
-                    <div class="v2-meta-item"
-                      [attr.data-edit-id]="'meta-duration'"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'meta-duration'">
-                      <div class="v2-meta-header">
-                        <mat-icon class="v2-meta-icon">schedule</mat-icon>
-                        <span class="v2-meta-label">Duración</span>
-                      </div>
-                      <span class="v2-meta-val">{{ selectedFileDurationStr || '—' }}</span>
-                    </div>
-                  </div>
-                </div>
               </header>
 
               <!-- ── 02/03  DIAGNÓSTICO BASE DE LA PIEZA (ABCD) ────────────────────────── -->
-              <section id="report-creative-overview" class="v2-section">
+              <section id="report-creative-overview" class="v2-section" *ngIf="showAbcdSectionInReport">
                 <header class="v2-section-head"
                   [attr.data-edit-id]="'sec01-header'"
                   [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'sec01-header'">
@@ -1752,7 +1750,7 @@ limitations under the License.
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                       </svg>
                       <div class="v2-circle-label">
-                        <span class="v2-circle-num">{{ getCreativeScorePercent() !== null ? (getCreativeScorePercent() + '%') : '—' }}</span>
+                        <span class="v2-circle-num">{{ clientReportVm.abcdSection.scoreDisplay || '—' }}</span>
                       </div>
                     </div>
 
@@ -1763,7 +1761,7 @@ limitations under the License.
                   </div>
 
                   <!-- Right: 4 Dimension Cards (A, B, C, D) -->
-                  <div class="v2-card-light v2-dim-card" (click)="openAbcdModal('attention')"
+                  <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('attention')"
                     [attr.data-edit-id]="'abcd-dim-attention'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-attention'"
                     style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
@@ -1786,7 +1784,7 @@ limitations under the License.
                     </div>
                     <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
-                  <div class="v2-card-light v2-dim-card" (click)="openAbcdModal('branding')"
+                  <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('branding')"
                     [attr.data-edit-id]="'abcd-dim-branding'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-branding'"
                     style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
@@ -1809,7 +1807,7 @@ limitations under the License.
                     </div>
                     <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
-                  <div class="v2-card-light v2-dim-card" (click)="openAbcdModal('connection')"
+                  <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('connection')"
                     [attr.data-edit-id]="'abcd-dim-connection'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-connection'"
                     style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
@@ -1832,7 +1830,7 @@ limitations under the License.
                     </div>
                     <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
-                  <div class="v2-card-light v2-dim-card" (click)="openAbcdModal('direction')"
+                  <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('direction')"
                     [attr.data-edit-id]="'abcd-dim-direction'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-direction'"
                     style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
@@ -1964,14 +1962,13 @@ limitations under the License.
 
                 @if (ciData?.geo_intelligence) {
                 <!-- Lectura territorial -->
-                <div class="v2-lectura-card" *ngIf="ciData?.geo_intelligence?.resumen_ejecutivo"
+                <div class="v2-lectura-card" *ngIf="displayedTerritorialSummary"
                   [attr.data-edit-id]="'geo-lectura'"
-                  [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'geo-lectura'">
+                  [class.ci-edit-highlight]="isReportEditMode && !showClientReportExperience && activeEditFieldId === 'geo-lectura'">
                   <div class="v2-lectura-left">
-                    <div class="v2-lectura-icon"><mat-icon>auto_awesome</mat-icon></div>
                     <div class="v2-lectura-text">
-                      <h3 class="v2-lectura-title">Lectura territorial</h3>
-                      <p class="v2-lectura-body">{{ ciData?.geo_intelligence?.resumen_ejecutivo }}</p>
+                      <h3 class="v2-lectura-title">Insight de campaña</h3>
+                      <p class="v2-lectura-body" style="white-space: pre-line;">{{ displayedTerritorialSummary }}</p>
                     </div>
                   </div>
                   <div class="v2-lectura-images" *ngIf="avSegments && avSegments.length >= 3">
@@ -1982,7 +1979,7 @@ limitations under the License.
                 </div>
 
                 <!-- Resumen Ejecutivo de Cobertura Territorial (Limpio, sin jerga técnica interna) -->
-                <div *ngIf="geoP75Result"
+                <div *ngIf="geoP75Result && !showClientReportExperience"
                   style="background: #F8F9FE; border: 1px solid rgba(89, 103, 246, 0.16); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 14px;">
                   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                     <div style="background: #fff; border: 1px solid rgba(0,0,80,0.08); border-radius: 12px; padding: 14px 16px;">
@@ -2021,10 +2018,9 @@ limitations under the License.
                       <mat-icon>public</mat-icon>
                     </div>
                     <div>
-                      <h3 class="v2-block-title">Contexto territorial</h3>
-                      <p class="v2-block-desc" *ngIf="!geoP75Result">Explora cómo el contexto territorial puede generar relevancia para tu
-                        creatividad.</p>
-                      <p class="v2-block-desc" *ngIf="geoP75Result">
+                      <h3 class="v2-block-title">Oportunidades por territorio</h3>
+                      <p class="v2-block-desc" *ngIf="!geoP75Result || showClientReportExperience">Explora los territorios identificados y descubre las oportunidades de adaptación para cada ubicación.</p>
+                      <p class="v2-block-desc" *ngIf="geoP75Result && !showClientReportExperience">
                         <strong>{{ geoP75Result.summary.total_geokeys.toLocaleString() }} GeoKeys</strong> ({{ geoP75Result.country_name }}) ·
                         <strong>{{ geoP75Result.summary.si_oportunidad.toLocaleString() }}</strong> con Adaptación Creativa ({{ geoP75Result.summary.si_oportunidad_pct }}%) ·
                         <strong>{{ geoP75Result.summary.video_master.toLocaleString() }}</strong> Video Máster ({{ geoP75Result.summary.video_master_pct }}%) ·
@@ -2032,118 +2028,188 @@ limitations under the License.
                       </p>
                     </div>
                   </div>
-                  <button *ngIf="geoP75Result?.csv_ad_server_content" type="button"
+                  <button *ngIf="geoP75Result?.csv_ad_server_content && !showClientReportExperience" type="button"
                     class="ciw-btn ciw-btn--outline ciw-btn--sm" (click)="downloadGeoAdServerCsv()">
                     <mat-icon aria-hidden="true">download</mat-icon> Descargar CSV Ad Server
                   </button>
                 </div>
 
-                <!-- Big Dark Map Wrapper -->
-                <div class="v2-dark-map-wrapper">
-                  <!-- Deck.GL / MapLibre container -->
-                  <div id="map-container" class="ca-deckgl-container"
-                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-                    <div id="deck-tooltip" class="ca-deck-tooltip"></div>
-                  </div>
-
-                  <div class="v2-map-legend"
-                    style="z-index: 2; position: absolute; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                      <div
-                        style="width: 18px; height: 18px; border-radius: 50%; background: rgba(174, 243, 102, 0.22); border: 2px solid #AEF366; display: flex; align-items: center; justify-content: center;">
-                        <div style="width: 7px; height: 7px; border-radius: 50%; background: #AEF366;"></div>
-                      </div>
-                      <span>{{ geoP75Result ? 'Zona con Adaptación' : 'GeoKey' }}</span>
-                    </div>
-                    <div *ngIf="geoP75Result" style="display: flex; align-items: center; gap: 8px;">
-                      <div
-                        style="width: 18px; height: 18px; border-radius: 50%; background: rgba(89, 103, 246, 0.25); border: 2px solid #5967F6; display: flex; align-items: center; justify-content: center;">
-                        <div style="width: 7px; height: 7px; border-radius: 50%; background: #5967F6;"></div>
-                      </div>
-                      <span>Video Máster (Control)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Territorial Opportunities Grid -->
-                <div class="v2-territories-section" *ngIf="ciData?.geo_intelligence?.territorios?.length">
-                  <div class="v2-block-head">
-                    <div class="v2-block-head-left">
-                      <div class="v2-block-icon">
-                        <mat-icon>lightbulb</mat-icon>
-                      </div>
-                      <div>
-                        <h3 class="v2-block-title">Oportunidades por territorio</h3>
-                        <p class="v2-block-desc">Explora los hallazgos, insights y oportunidades creativas identificados
-                          en cada territorio.</p>
-                      </div>
+                <!-- Lienzo principal: Mapa 100% + Columna vertical superpuesta a la derecha (~31%) -->
+                <div class="v2-geo-canvas">
+                  <div class="v2-dark-map-wrapper v2-geo-canvas-map">
+                    <!-- Deck.GL / MapLibre container -->
+                    <div id="map-container" class="ca-deckgl-container"
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
+                      <div id="deck-tooltip" class="ca-deck-tooltip"></div>
                     </div>
 
-                    <!-- Discrete Carousel Navigation -->
-                    <div class="v2-territory-carousel-nav"
-                      *ngIf="(ciData?.geo_intelligence?.territorios?.length || 0) > 1"
-                      aria-label="Navegación de territorios">
-                      <button type="button" class="v2-carousel-btn" (click)="scrollTerritories(-1)"
-                        [disabled]="isTerritoryAtStart" aria-label="Territorio anterior">
-                        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                    <!-- Capa cartográfica estilizada de demostración (solo activa cuando no cargan tiles externos) -->
+                    <div class="v2-geo-demo-map-layer" *ngIf="mapTilesFallbackActive" aria-label="Vista cartográfica de demostración">
+                      <svg class="v2-geo-demo-svg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                          <radialGradient id="ciGeoNavyGlow" cx="38%" cy="46%" r="58%">
+                            <stop offset="0%" stop-color="#132B6E" stop-opacity="0.78" />
+                            <stop offset="65%" stop-color="#09194A" stop-opacity="0.94" />
+                            <stop offset="100%" stop-color="#050F30" stop-opacity="1" />
+                          </radialGradient>
+                          <pattern id="ciGeoGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+                            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(148, 163, 224, 0.08)" stroke-width="1" />
+                          </pattern>
+                        </defs>
+                        <rect width="1200" height="680" fill="url(#ciGeoNavyGlow)" />
+                        <rect width="1200" height="680" fill="url(#ciGeoGrid)" />
+                        <!-- Red vial y corredores cartográficos estilizados (estética navy oscura) -->
+                        <g fill="none" stroke="rgba(126, 152, 232, 0.22)" stroke-width="1.35">
+                          <path d="M 40 165 Q 230 190 420 275 T 760 410 T 1140 520" />
+                          <path d="M 110 80 Q 290 210 380 360 T 620 620" />
+                          <path d="M 20 390 Q 260 340 510 375 T 960 280" />
+                          <path d="M 260 50 Q 430 170 590 260 T 920 460" />
+                          <path d="M 180 580 Q 380 465 560 390 T 860 150" />
+                        </g>
+                        <g fill="none" stroke="rgba(174, 243, 102, 0.14)" stroke-width="1" stroke-dasharray="5 7">
+                          <path d="M 150 220 C 310 260, 440 310, 620 420" />
+                          <path d="M 280 140 C 380 280, 490 360, 660 490" />
+                        </g>
+                        <!-- Límites territoriales sutiles -->
+                        <g fill="rgba(16, 39, 99, 0.42)" stroke="rgba(130, 156, 235, 0.2)" stroke-width="1.2">
+                          <polygon points="95,120 310,95 430,220 340,340 150,310" />
+                          <polygon points="340,340 540,260 680,390 560,540 310,510" />
+                          <polygon points="540,260 760,180 860,340 680,390" />
+                        </g>
+                      </svg>
+
+                      <!-- Zonas territoriales proyectadas desde coordenadas reales -->
+                      <button type="button"
+                        class="v2-geo-demo-pin"
+                        *ngFor="let m of geoDemoMapMarkers"
+                        [class.v2-geo-demo-pin--active]="m.active"
+                        [style.left.%]="m.xPct"
+                        [style.top.%]="m.yPct"
+                        (click)="selectTerritoryOnMap(m.origIdx)"
+                        [attr.aria-label]="'Seleccionar territorio ' + m.name">
+                        <span class="v2-geo-demo-pin-halo" aria-hidden="true"></span>
+                        <span class="v2-geo-demo-pin-core" aria-hidden="true"></span>
+                        <span class="v2-geo-demo-pin-label">
+                          <strong>{{ m.displayNum }}</strong>
+                          <span>{{ m.location || m.name }}</span>
+                        </span>
                       </button>
-                      <span class="v2-carousel-counter" aria-live="polite">{{ currentTerritoryCounterLabel }}</span>
-                      <button type="button" class="v2-carousel-btn" (click)="scrollTerritories(1)"
-                        [disabled]="isTerritoryAtEnd" aria-label="Siguiente territorio">
-                        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-                      </button>
+                    </div>
+
+                    <div class="v2-map-legend"
+                      style="z-index: 2; position: absolute; bottom: 20px; left: 20px; display: flex; flex-direction: column; gap: 8px;">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <div
+                          style="width: 16px; height: 16px; border-radius: 50%; background: rgba(174, 243, 102, 0.22); border: 2px solid #AEF366; display: flex; align-items: center; justify-content: center;">
+                          <div style="width: 6px; height: 6px; border-radius: 50%; background: #AEF366;"></div>
+                        </div>
+                        <span>{{ geoP75Result ? 'Zona con Adaptación' : 'Territorio identificado' }}</span>
+                      </div>
+                      <div *ngIf="geoP75Result && !showClientReportExperience" style="display: flex; align-items: center; gap: 8px;">
+                        <div
+                          style="width: 16px; height: 16px; border-radius: 50%; background: rgba(89, 103, 246, 0.25); border: 2px solid #5967F6; display: flex; align-items: center; justify-content: center;">
+                          <div style="width: 6px; height: 6px; border-radius: 50%; background: #5967F6;"></div>
+                        </div>
+                        <span>Video Máster (Control)</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div #territoriesTrack class="v2-territories-grid"
-                    [class.v2-territories-grid--count-1]="(ciData?.geo_intelligence?.territorios?.length || 0) === 1"
-                    [class.v2-territories-grid--count-2]="(ciData?.geo_intelligence?.territorios?.length || 0) === 2"
-                    [class.v2-territories-grid--count-3]="(ciData?.geo_intelligence?.territorios?.length || 0) === 3"
-                    (scroll)="onTerritoriesScroll()"
-                    (wheel)="onTerritoriesWheel($event)"
-                    tabindex="0" (keydown)="onTerritoriesKeydown($event)"
-                    aria-label="Carrusel de territorios">
-                    <article class="v2-territory-card"
-                      *ngFor="let ter of ciData?.geo_intelligence?.territorios; let idx = index"
-                      [attr.data-edit-id]="'geo-territory-' + idx"
-                      [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === ('geo-territory-' + idx)">
-                      <div [id]="'card-map-' + idx" class="v2-territory-map-bg"></div>
-                      <div class="v2-territory-scrim" aria-hidden="true"></div>
-                      <div class="v2-territory-card-content">
-                        <div class="v2-territory-top" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                          <span class="v2-territory-idx">0{{ idx + 1 }}</span>
-                          <span *ngIf="getTerritoryFormatLabel(ter) as fmtLabel"
-                            class="v2-territory-fmt-pill"
-                            [class.v2-territory-fmt-pill--master]="fmtLabel === 'Video Máster'">
-                            {{ fmtLabel }}
-                          </span>
-                        </div>
-                        <h4 class="v2-territory-title">{{ getTerritoryName(ter) }}</h4>
-                        <p class="v2-territory-geokeys" *ngIf="getTerritorySubtitle(ter, idx)">{{ getTerritorySubtitle(ter, idx)
-                          }}</p>
-
-                        <div class="v2-territory-metrics-row">
-                          <div class="v2-territory-metric">
-                            <mat-icon class="v2-metric-icon" aria-hidden="true">auto_awesome</mat-icon>
-                            <span class="v2-metric-num">{{ ter.oportunidades?.length ||
-                              ter.oportunidades_creativas?.length || 0 }}</span>
-                            <span class="v2-metric-label">oportunidades</span>
-                          </div>
-                          <div class="v2-metric-divider" aria-hidden="true"></div>
-                          <div class="v2-territory-metric">
-                            <mat-icon class="v2-metric-icon" aria-hidden="true">tune</mat-icon>
-                            <span class="v2-metric-num">{{ getTerritoryAdaptationCount(ter) }}</span>
-                            <span class="v2-metric-label">adaptaciones</span>
-                          </div>
-                        </div>
-
-                        <button type="button" class="v2-territory-btn" (click)="openTerritoryModal(idx)"
-                          [attr.aria-label]="'Ver oportunidades de ' + getTerritoryName(ter)">
-                          <span>Ver oportunidades</span>
-                          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  <!-- Columna superpuesta a la derecha (~30-32%) -->
+                  <div class="v2-geo-overlay-col" *ngIf="ciData?.geo_intelligence?.territorios?.length">
+                    @if (displayedTerritories.length > 0) {
+                    <!-- Controles de carrusel vertical (>3 territorios) y acceso "Ver todos" (>=7) -->
+                    <div class="v2-geo-carousel-bar" *ngIf="displayedTerritories.length > 3">
+                      <span class="v2-geo-carousel-pos" aria-live="polite">{{ geoCarouselPositionLabel }}</span>
+                      <div class="v2-geo-carousel-actions">
+                        <button type="button" class="v2-geo-all-btn"
+                          *ngIf="displayedTerritories.length >= 7"
+                          (click)="geoShowAllList = !geoShowAllList">
+                          {{ geoShowAllList ? 'Cerrar lista' : 'Ver todos' }}
+                        </button>
+                        <button type="button" class="v2-geo-nav-btn"
+                          [disabled]="!canStepGeoCardsUp"
+                          (click)="stepGeoCards(-1)"
+                          aria-label="Territorios anteriores">
+                          <mat-icon aria-hidden="true">keyboard_arrow_up</mat-icon>
+                        </button>
+                        <button type="button" class="v2-geo-nav-btn"
+                          [disabled]="!canStepGeoCardsDown"
+                          (click)="stepGeoCards(1)"
+                          aria-label="Territorios siguientes">
+                          <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
                         </button>
                       </div>
-                    </article>
+                    </div>
+
+                    <!-- Panel compacto "Ver todos" para volúmenes altos (>= 7) -->
+                    <div class="v2-geo-all-panel" *ngIf="geoShowAllList && displayedTerritories.length >= 7">
+                      <button type="button" class="v2-geo-all-item"
+                        *ngFor="let item of displayedTerritories; let allIdx = index"
+                        [class.v2-geo-all-item--active]="activeTerritoryOrigIdx === item.origIdx"
+                        (click)="selectTerritoryOnMap(item.origIdx)">
+                        <span class="v2-geo-all-idx">{{ allIdx + 1 < 10 ? '0' + (allIdx + 1) : (allIdx + 1) }}</span>
+                        <span class="v2-geo-all-name">{{ getTerritoryName(item.ter) }}</span>
+                      </button>
+                    </div>
+
+                    <!-- Tarjetas visibles (1 a 3 simultáneas, altura consistente) -->
+                    <div #territoriesTrack class="v2-geo-cards-stack"
+                      *ngIf="!geoShowAllList"
+                      aria-label="Adaptaciones identificadas por territorio">
+                      <article class="v2-geo-card"
+                        *ngFor="let item of visibleGeoTerritories"
+                        [attr.data-edit-id]="'geo-territory-' + item.origIdx"
+                        [attr.data-territory-orig-idx]="item.origIdx"
+                        [class.v2-geo-card--active]="activeTerritoryOrigIdx === item.origIdx"
+                        [class.ci-edit-highlight]="isReportEditMode && !showClientReportExperience && activeEditFieldId === ('geo-territory-' + item.origIdx)"
+                        (click)="selectTerritoryOnMap(item.origIdx)">
+                        <div class="v2-geo-card-top">
+                          <span class="v2-geo-card-kicker">
+                            <svg class="v2-geo-card-sparkle" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                            </svg>
+                            <span>ADAPTACIÓN IDENTIFICADA</span>
+                          </span>
+                          <span class="v2-geo-card-idx">{{ item.displayIdx + 1 < 10 ? '0' + (item.displayIdx + 1) : (item.displayIdx + 1) }}</span>
+                        </div>
+
+                        <h4 class="v2-geo-card-title">{{ getTerritoryName(item.ter) }}</h4>
+
+                        <p class="v2-geo-card-location" *ngIf="getTerritoryLocationLabel(item.ter, item.origIdx) as locLabel">
+                          <mat-icon class="v2-geo-card-loc-icon" aria-hidden="true">location_on</mat-icon>
+                          <span>{{ locLabel }}</span>
+                        </p>
+
+                        <div class="v2-geo-card-metrics">
+                          <span class="v2-geo-card-metric">
+                            <mat-icon class="v2-geo-card-metric-icon" aria-hidden="true">auto_awesome</mat-icon>
+                            <span>{{ getTerritoryOpportunityCount(item.ter) === 1 ? '1 oportunidad' : getTerritoryOpportunityCount(item.ter) + ' oportunidades' }}</span>
+                          </span>
+                          <span class="v2-geo-card-dot" aria-hidden="true">·</span>
+                          <span class="v2-geo-card-metric">
+                            <mat-icon class="v2-geo-card-metric-icon" aria-hidden="true">tune</mat-icon>
+                            <span>{{ getTerritoryAdaptationCount(item.ter) === 1 ? '1 variación recomendada' : getTerritoryAdaptationCount(item.ter) + ' variaciones recomendadas' }}</span>
+                          </span>
+                        </div>
+
+                        <button type="button" class="v2-geo-card-cta"
+                          (click)="$event.stopPropagation(); openTerritoryModal(item.origIdx)"
+                          [attr.aria-label]="'Ver variación de ' + getTerritoryName(item.ter)">
+                          <span>Ver variación</span>
+                          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                        </button>
+                      </article>
+                    </div>
+                    } @else {
+                    <div class="v2-section-state" style="pointer-events: auto; background: rgba(255,255,255,0.96);">
+                      <mat-icon aria-hidden="true" style="font-size: 28px; width: 28px; height: 28px; color: #5465FF;">info</mat-icon>
+                      <div>
+                        <strong style="display: block; font-size: 14.5px; color: #071A52; margin-bottom: 4px;">Sin territorios seleccionados</strong>
+                        <p style="margin: 0; font-size: 13px; color: #4B5568; line-height: 1.5;">No hay territorios seleccionados en la curaduría editorial actual.</p>
+                      </div>
+                    </div>
+                    }
                   </div>
                 </div>
                 } @else {
@@ -2166,8 +2232,9 @@ limitations under the License.
 
               <!-- ── 03/03  TESTING FRAMEWORK ────────────────────────────── -->
               <app-testing-framework-section id="report-testing-framework"
+                *ngIf="showTestingSectionInReport"
                 [section]="testingFrameworkSection"
-                [isEditMode]="isReportEditMode"
+                [isEditMode]="isReportEditMode && !showClientReportExperience"
                 [activeEditFieldId]="activeEditFieldId"
                 [customTitle]="sec04Title"
                 [customSubtitle]="sec04Subtitle"
@@ -2175,7 +2242,9 @@ limitations under the License.
                 [customHypothesis]="testingHypothesisText"
                 [customMeasureDesc]="testingMeasureDesc"
                 [customKpis]="testingKpiChips"
-                [customMethodologySteps]="methodologySteps">
+                [customMethodologySteps]="methodologySteps"
+                [hypothesisStatusLabel]="clientReportVm.testingFrameworkSection.hypothesisStatusLabel"
+                [mockupDisclaimer]="clientReportVm.testingFrameworkSection.mockupDisclaimer">
               </app-testing-framework-section>
 
 
@@ -2331,7 +2400,7 @@ limitations under the License.
           Abrir vista cliente
         </a>
         <div style="display: flex; gap: 8px;">
-          <button *ngIf="geoP75Result?.csv_ad_server_content" type="button" (click)="downloadGeoAdServerCsv()"
+          <button *ngIf="geoP75Result?.csv_ad_server_content && !showClientReportExperience" type="button" (click)="downloadGeoAdServerCsv()"
             style="background: rgba(174, 243, 102, 0.25); color: #000050; border: 1px solid #AEF366; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">
             Descargar CSV P75
           </button>
@@ -2464,8 +2533,24 @@ limitations under the License.
   </div>
 </div>
 
-<!-- ── TERRITORY MODAL (PIRÁMIDE INVERTIDA: ADAPTACIONES -> OPORTUNIDADES -> MAPA Y GEOKEYS) ── -->
-<div class="v2-territory-modal-overlay" *ngIf="isTerritoryModalOpen">
+<!-- ── NUEVO MODAL COMERCIAL DE ADAPTACIONES TERRITORIALES (01 · La adaptación | 02 · El respaldo) ── -->
+<ci-territory-adaptation-modal
+  *ngIf="isTerritoryModalOpen"
+  [territories]="territoryModalItems"
+  [selectedOrigIdx]="selectedTerritoryIndex"
+  [brandName]="brandName"
+  [campaignName]="campaignName"
+  [market]="country"
+  [objective]="campaignObjective"
+  [audience]="reportAudienceLabel"
+  [videoThumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''"
+  [mapMarkers]="geoDemoMapMarkers"
+  (selectTerritory)="selectTerritory($event)"
+  (close)="closeTerritoryModal()">
+</ci-territory-adaptation-modal>
+
+<!-- ── TERRITORY MODAL LEGACY (preservado inactivo) ── -->
+<div class="v2-territory-modal-overlay" *ngIf="false">
 
   <div class="v2-territory-modal-content"
     style="display: flex; flex-direction: column; overflow: hidden; height: 100vh; background: #05052F;">
@@ -2546,7 +2631,7 @@ limitations under the License.
               {{ getTerritoryName(activeTerritory) }}
             </h2>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #475569;">
-              <ng-container *ngIf="getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Head">
+              <ng-container *ngIf="!showClientReportExperience && getP75OpportunityForTerritory(selectedTerritoryIndex) as p75Head">
                 <span><strong style="color: #071A52;">{{ p75Head.total_geokeys_principal.toLocaleString() }}</strong> GeoKeys asignadas</span>
                 <span aria-hidden="true">·</span>
                 <span *ngIf="p75Head.audiencia_adultos > 0">

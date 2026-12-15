@@ -1,0 +1,2598 @@
+{
+  "metadata": {
+    "session_id": "VGR-20261214210105",
+    "generated_at": "2026-12-14T21:01:05.341Z",
+    "platform": "WPP Media Solutions Creative Services",
+    "version": "1.0.0"
+  },
+  "branding": {
+    "brand_name": "Ford ",
+    "advertiser_name": null,
+    "country": "México",
+    "colors": {
+      "primary": null,
+      "secondary": null,
+      "tertiary": null
+    },
+    "communication_tone": null
+  },
+  "video_analysis": {
+    "source_video": {
+      "gcs_bucket": "gen-lang-client-0679842990-vigenair",
+      "gcs_folder": null,
+      "filename": null,
+      "duration_seconds": 30.03,
+      "video_dimensions": {
+        "width": 1280,
+        "height": 720
+      }
+    },
+    "segments": [
+      {
+        "segment_id": "seg_01",
+        "index": 1,
+        "start_s": 0.041708,
+        "end_s": 2.377375,
+        "duration_s": 2.335667
+      },
+      {
+        "segment_id": "seg_02",
+        "index": 2,
+        "start_s": 2.419083,
+        "end_s": 3.75375,
+        "duration_s": 1.334667
+      },
+      {
+        "segment_id": "seg_03",
+        "index": 3,
+        "start_s": 3.795458,
+        "end_s": 9.175833,
+        "duration_s": 5.380375000000001
+      },
+      {
+        "segment_id": "seg_04",
+        "index": 4,
+        "start_s": 9.217541,
+        "end_s": 10.76075,
+        "duration_s": 1.5432089999999992
+      },
+      {
+        "segment_id": "seg_05",
+        "index": 5,
+        "start_s": 10.802458,
+        "end_s": 13.805458,
+        "duration_s": 3.003
+      },
+      {
+        "segment_id": "seg_06",
+        "index": 6,
+        "start_s": 13.847166,
+        "end_s": 15.015,
+        "duration_s": 1.167834000000001
+      },
+      {
+        "segment_id": "seg_07",
+        "index": 7,
+        "start_s": 15.056708,
+        "end_s": 16.850166,
+        "duration_s": 1.793458000000001
+      },
+      {
+        "segment_id": "seg_08",
+        "index": 8,
+        "start_s": 16.891875,
+        "end_s": 17.434083,
+        "duration_s": 0.5422080000000022
+      },
+      {
+        "segment_id": "seg_09",
+        "index": 9,
+        "start_s": 17.475791,
+        "end_s": 18.852166,
+        "duration_s": 1.3763749999999995
+      },
+      {
+        "segment_id": "seg_10",
+        "index": 10,
+        "start_s": 18.893875,
+        "end_s": 20.562208,
+        "duration_s": 1.668332999999997
+      },
+      {
+        "segment_id": "seg_11",
+        "index": 11,
+        "start_s": 20.603916,
+        "end_s": 23.481791,
+        "duration_s": 2.8778749999999995
+      },
+      {
+        "segment_id": "seg_12",
+        "index": 12,
+        "start_s": 23.5235,
+        "end_s": 28.737041,
+        "duration_s": 5.213541000000003
+      },
+      {
+        "segment_id": "seg_13",
+        "index": 13,
+        "start_s": 28.77875,
+        "end_s": 30.03,
+        "duration_s": 1.2512500000000024
+      }
+    ],
+    "video_objects": null
+  },
+  "variants": null,
+  "youtube_ideation": {
+    "mode": null,
+    "abcd_objective": "awareness",
+    "production_script": null
+  },
+  "geoKeysData": null,
+  "export_summary": {
+    "total_segments_analyzed": 13,
+    "total_variants_generated": 0,
+    "best_variant_id": null,
+    "best_variant_score": null,
+    "ideation_mode": null,
+    "total_geo_zones": null,
+    "total_ideas_generated": null,
+    "report_generated_at": "2026-12-14T21:01:05.341Z"
+  },
+  "report_sections": {
+    "creative_services": {
+      "state": "mock",
+      "data": {
+        "title": "Creative Solutions",
+        "subtitle": "De la oportunidad a la ejecución creativa.",
+        "description": "Formatos diseñados para activar las oportunidades identificadas en cada territorio. Todos los formatos pueden ser producidos con Creative Services.",
+        "formats": [
+          {
+            "id": "branded_bar",
+            "name": "Branded Bar",
+            "description": "Barra gráfica persistente (lateral, superior o inferior) superpuesta al video que refuerza la marca, promociones o mensajes clave sin interrumpir el contenido.",
+            "preview": {
+              "url": "assets/formats/Formats Gifs/BrandedBar.gif",
+              "type": "gif",
+              "alt": "Preview de Branded Bar"
+            },
+            "idealFor": [
+              "Branding Continuo",
+              "Ofertas y Precios",
+              "Consideración",
+              "CTA Claro"
+            ],
+            "relatedOpportunityType": "ADAPT",
+            "available": true,
+            "capabilities": [
+              "personalize",
+              "amplify"
+            ]
+          },
+          {
+            "id": "video_card",
+            "name": "Video Card",
+            "description": "Tarjeta o frame dinámico (3 a 5 segundos) insertado en apertura, intermedio o cierre del video para comunicar beneficios clave, información complementaria del producto o una llamada a la acción contundente.",
+            "preview": {
+              "url": "assets/formats/Formats Gifs/VideoCard.gif",
+              "type": "gif",
+              "alt": "Preview de Video Card"
+            },
+            "idealFor": [
+              "Educación de Producto",
+              "Storytelling",
+              "Cierres Contundentes",
+              "Dirección y Engagement"
+            ],
+            "relatedOpportunityType": "EXPLORE",
+            "available": true,
+            "capabilities": [
+              "personalize",
+              "amplify"
+            ]
+          },
+          {
+            "id": "canvas",
+            "name": "Canvas",
+            "description": "Lienzo perimetral de marca que enmarca el video y amplía el espacio visual alrededor del master para mostrar mensajes territoriales, datos contextuales o elementos gráficos inmersivos.",
+            "preview": {
+              "url": "assets/formats/Formats Gifs/Canvas.gif",
+              "type": "gif",
+              "alt": "Preview de Canvas"
+            },
+            "idealFor": [
+              "Contexto Territorial",
+              "Relevancia Local",
+              "Impacto Visual",
+              "Atención"
+            ],
+            "relatedOpportunityType": "EXPLORE",
+            "available": true,
+            "capabilities": [
+              "personalize",
+              "amplify"
+            ]
+          },
+          {
+            "id": "qr_code",
+            "name": "QR Code",
+            "description": "Integración estratégica de un código QR dinámico en pantalla que conecta la experiencia de video en CTV o YouTube directamente con una acción digital desde el celular.",
+            "preview": {
+              "url": "assets/formats/Formats Gifs/QR_Code.gif",
+              "type": "gif",
+              "alt": "Preview de QR Code"
+            },
+            "idealFor": [
+              "Conversión Directa",
+              "Tráfico a Landing",
+              "Conexión Omnicanal",
+              "Activación Móvil"
+            ],
+            "relatedOpportunityType": "ADAPT",
+            "available": true,
+            "capabilities": [
+              "personalize",
+              "amplify"
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    "testing_framework": {
+      "state": "ready",
+      "data": {
+        "tests": [
+          {
+            "id": "test-1",
+            "recommendation": "Evaluar el impacto del Canvas en la retención de marca y la consideración del producto en territorios de aventura.",
+            "original": {
+              "url": "assets/formats/testing/testing_original.png",
+              "type": "image",
+              "alt": "Original"
+            },
+            "variant": {
+              "url": "assets/formats/testing/testing_variant.png",
+              "type": "image",
+              "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01"
+            },
+            "variantLabel": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01",
+            "illustrativeVariant": {
+              "label": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01",
+              "preview": {
+                "url": "assets/formats/testing/testing_variant.png",
+                "type": "image",
+                "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01"
+              },
+              "isMockup": true
+            },
+            "hypothesis": "La adaptación Canvas 'Lienzo de Aventura Familiar' en el territorio 'Escapadas y Cultura al Aire Libre' (T01) incrementará el Ad Recall y la Consideración de marca en comparación con el Vídeo Máster, al reforzar la conexión emocional con la aventura familiar y el Ford Explorer de manera continua.",
+            "successMetrics": [
+              "Ad Recall",
+              "Consideración de marca",
+              "VTR"
+            ],
+            "status": "pending_measurement"
+          },
+          {
+            "id": "test-2",
+            "recommendation": "Medir la efectividad del Canvas para dirigir al usuario a la acción de búsqueda de concesionarios en zonas automotrices.",
+            "original": {
+              "url": "assets/formats/testing/testing_original.png",
+              "type": "image",
+              "alt": "Original"
+            },
+            "variant": {
+              "url": "assets/formats/testing/testing_variant.png",
+              "type": "image",
+              "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02"
+            },
+            "variantLabel": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02",
+            "illustrativeVariant": {
+              "label": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02",
+              "preview": {
+                "url": "assets/formats/testing/testing_variant.png",
+                "type": "image",
+                "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02"
+              },
+              "isMockup": true
+            },
+            "hypothesis": "La adaptación Canvas 'Lienzo de Marca y Concesionario' en el territorio 'Corredores Automotrices Estratégicos' (T02) resultará en un CTR más alto hacia la búsqueda de concesionarios y una mayor Intención de compra en comparación con el Vídeo Máster, al integrar el branding y un CTA directo de forma prominente y temprana.",
+            "successMetrics": [
+              "CTR",
+              "Intención de compra",
+              "VTR"
+            ],
+            "status": "pending_measurement"
+          },
+          {
+            "id": "test-3",
+            "recommendation": "Comparar el impacto del Canvas en la percepción de versatilidad del Ford Explorer en entornos residenciales.",
+            "original": {
+              "url": "assets/formats/testing/testing_original.png",
+              "type": "image",
+              "alt": "Original"
+            },
+            "variant": {
+              "url": "assets/formats/testing/testing_variant.png",
+              "type": "image",
+              "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03"
+            },
+            "variantLabel": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03",
+            "illustrativeVariant": {
+              "label": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03",
+              "preview": {
+                "url": "assets/formats/testing/testing_variant.png",
+                "type": "image",
+                "alt": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03"
+              },
+              "isMockup": true
+            },
+            "hypothesis": "La adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en el territorio 'Entornos Residenciales y de Abasto Diario' (T03) mejorará la Consideración de marca y la percepción de versatilidad del Ford Explorer para el uso diario y la aventura, en comparación con el Vídeo Máster, al destacar la comodidad y funcionalidad familiar de forma contextualizada.",
+            "successMetrics": [
+              "Consideración de marca",
+              "Ad Recall",
+              "VTR"
+            ],
+            "status": "pending_measurement"
+          }
+        ]
+      },
+      "issues": []
+    }
+  },
+  "ciData": {
+    "meta": {
+      "brand": "Ford ",
+      "campaign": "Ford Explorer",
+      "country": "México",
+      "objective": "awareness",
+      "date": "2026-12-07",
+      "video_name": "See the World _ Ford Explorer®.mp4--n--1785858366030--",
+      "video_duration": "00:30",
+      "video_url": "https://storage.googleapis.com/gen-lang-client-0679842990-vigenair/See%20the%20World%20_%20Ford%20Explorer%C2%AE.mp4--n--1785858366030--/input.mp4",
+      "internal_ref": ""
+    },
+    "contexto_campania": {
+      "anunciante": "Juan",
+      "marca": "Ford ",
+      "pais": "México",
+      "nombre_campania": "Ford Explorer",
+      "objetivo_campania": "Reconocimiento (Awareness)",
+      "formato_asset": "",
+      "comentarios_asset": "",
+      "objetivo_negocio": "Incrementar consideracion",
+      "audiencia": "Adultos 30 - 70 años",
+      "tono": "Cercano , Confiable ",
+      "descripcion": "Incrementar consideración a toda la audiencia de la marca ",
+      "lineamientos_marca": "",
+      "consideraciones": "",
+      "contexto_mercado": "",
+      "colores_marca": []
+    },
+    "evaluacion_creativa": {
+      "score": 10,
+      "score_max": 15,
+      "score_label": "Buen potencial",
+      "abcd_dimensiones": {
+        "attention_score": 0,
+        "branding_score": 3,
+        "connection_score": 5,
+        "direction_score": 2
+      },
+      "abcd": {
+        "attention": {
+          "hallazgo": "La apertura presenta un amplio paisaje sin elementos visuales intensos o el producto en primer plano en los primeros 5 segundos.",
+          "valor": "El inicio puede no capturar la atención rápidamente en un entorno competitivo.",
+          "accion": "Interno: Evaluar alternativas de apertura."
+        },
+        "branding": {
+          "hallazgo": "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+          "valor": "La identificación temprana de la marca podría ser menos efectiva para el reconocimiento.",
+          "accion": "Interno: Evaluar estrategias de early branding."
+        },
+        "connection": {
+          "hallazgo": "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+          "valor": "La presencia humana y escenarios relevantes fomentan la identificación de la audiencia.",
+          "accion": "Interno: Evaluar refuerzo de la conexión."
+        },
+        "direction": {
+          "hallazgo": "El video finaliza con un \"READY SET Ford\" y el logo de la marca, proporcionando una dirección clara para la consideración.",
+          "valor": "Una dirección clara refuerza el mensaje de marca y la acción deseada.",
+          "accion": "Interno: Evaluar la prominencia del CTA."
+        }
+      },
+      "strengths": [
+        "Narrativa de aventura y exploración familiar.",
+        "Conexión emocional a través de la gente.",
+        "Escenas diversas de paisajes de México.",
+        "Destaca el Ford Explorer en acción."
+      ],
+      "weaknesses": [
+        "La apertura no incorpora elementos impactantes o un call to action inmediato en los primeros segundos.",
+        "La visibilidad de la marca Ford es tardía y depende mayormente del vehículo en las escenas iniciales.",
+        "La diferenciación del producto se limita a la funcionalidad, sin destacar características únicas verbalmente o con texto en pantalla."
+      ],
+      "descripcion": "El video comunica la capacidad aventurera del Ford Explorer, destacando paisajes y experiencias familiares. Sin embargo, la integración de la marca y la llamada a la acción podrían ser más prominentes para maximizar el reconocimiento.",
+      "insight_principal": "El video comunica la capacidad aventurera del Ford Explorer, destacando paisajes y experiencias familiares. Sin embargo, la integración de la marca y la llamada a la acción podrían ser más prominentes para maximizar el reconocimiento.",
+      "proyeccion_impacto": "La campaña busca incrementar la consideración de la marca en la audiencia objetivo, utilizando un enfoque narrativo.",
+      "creative_signals": []
+    },
+    "geo_intelligence": {
+      "resumen_ejecutivo": "La selección territorial para la campaña Ford Explorer en México se centra en amplificar el mensaje de aventura, exploración familiar y la funcionalidad del vehículo en diversos entornos. Hemos identificado territorios que resuenan con la narrativa visual del video, que muestra paisajes naturales y experiencias familiares, así como puntos clave para la adquisición y mantenimiento del automóvil. Esto asegura que el mensaje de 'awareness' y 'consideración' llegue a una audiencia relevante en ubicaciones donde el Ford Explorer es tanto aspiracional como una solución práctica para su estilo de vida.",
+      "datos_clave": [
+        {
+          "icono": "public",
+          "valor": "25.49%",
+          "titulo": "Zonas con Adaptación Creativa",
+          "subtitulo": "Territorios con alta afinidad contextual para el mensaje"
+        },
+        {
+          "icono": "videocam",
+          "valor": "74.51%",
+          "titulo": "Zonas en Video Máster",
+          "subtitulo": "Cobertura de territorios alineados al contenido principal"
+        },
+        {
+          "icono": "location_on",
+          "valor": "13,180",
+          "titulo": "Cobertura Total Activa",
+          "subtitulo": "Geokeys activos en la campaña"
+        }
+      ],
+      "territorios": [
+        {
+          "territorio_id": "T01",
+          "nombre": "Escapadas y Cultura al Aire Libre",
+          "resumen": "Este territorio agrupa zonas con alta concentración de parques, clubes deportivos y entornos culturales, ideales para familias que buscan aventura y actividades al aire libre. La selección se alinea directamente con el objetivo de la campaña de Ford Explorer, que es posicionar el vehículo como el compañero perfecto para la exploración y las experiencias familiares, tal como se ilustra en el video con paisajes montañosos y desérticos. Municipios como Cozumel y Benito Juárez en Quintana Roo, así como Xochimilco en la Ciudad de México, son ejemplos de estas áreas donde la vida al aire libre y el esparcimiento son pilares.",
+          "caracteristicas_clave": [
+            {
+              "icono": "park",
+              "titulo": "Entornos Naturales y Recreativos",
+              "descripcion": "Zonas con presencia de parques, áreas verdes y espacios para actividades deportivas y de ocio, como jardines de eventos y viñedos."
+            },
+            {
+              "icono": "family_restroom",
+              "titulo": "Destinos Familiares",
+              "descripcion": "Áreas que atraen a familias para escapadas de fin de semana y vacaciones, con opciones de entretenimiento y cultura."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 4
+            },
+            {
+              "etiqueta": "Potencial de Conexión Emocional",
+              "nivel": 5
+            }
+          ],
+          "temas_mapa": [
+            "COZUMEL",
+            "BENITO JUAREZ",
+            "VICTORIA",
+            "XOCHIMILCO",
+            "NAUCALPAN DE JUAREZ",
+            "TEXCOCO",
+            "ACAPULCO DE JUAREZ",
+            "ECATEPEC DE MORELOS"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-01",
+              "titulo": "Conexión con la Aventura Familiar",
+              "descripcion": "Resaltar cómo el Ford Explorer facilita las experiencias de aventura y exploración para toda la familia en entornos naturales.",
+              "relevancia": "Alta",
+              "hallazgo": "El video muestra consistentemente paisajes naturales, montañas, desiertos y la interacción de una familia con estos entornos.",
+              "evidencia": {
+                "segment_id": "5",
+                "descripcion": "Un grupo de personas, que parecen ser la misma familia, haciendo senderismo en un paisaje desértico con grandes formaciones rocosas al fondo, con el SUV blanco visible.",
+                "timestamp_s": 12.3,
+                "tags": [
+                  "Familia",
+                  "Aventura",
+                  "Naturaleza",
+                  "Senderismo"
+                ]
+              },
+              "insight": "En estos territorios, la audiencia busca activamente experiencias que conecten con la naturaleza y la aventura, y el Ford Explorer se posiciona como el vehículo ideal para hacerlas realidad, ofreciendo comodidad y capacidad para toda la familia.",
+              "oportunidad": "Explorar creativamente cómo el Ford Explorer es el facilitador de memorables aventuras familiares y escapadas al aire libre."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-01",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Aventura Familiar",
+              "descripcion": "Copy: “Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.” · CTA: Explora tu próxima aventura · Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T01",
+            "territorio_nombre": "Escapadas y Cultura al Aire Libre",
+            "opportunity_detected": true,
+            "opportunity_summary": "Existe una alta afinidad entre la narrativa de aventura familiar del video y las características de este territorio, que agrupa zonas con parques y entornos culturales. La oportunidad es resaltar cómo el Ford Explorer facilita estas experiencias de aventura y exploración para toda la familia en entornos naturales.",
+            "adaptation_dimensions": [
+              "contextualizacion_ocasion_uso",
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite enmarcar la narrativa de aventura del video con un lienzo de marca que resalta la capacidad del Ford Explorer para las escapadas familiares y la exploración, sin oscurecer las escenas de paisajes y la interacción familiar. Esto refuerza el mensaje de 'aventura y exploración' de manera continua.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque conecta directamente las escenas de aventura y familia del video con el estilo de vida de la audiencia en este territorio, enfatizando el Ford Explorer como el vehículo ideal para sus actividades al aire libre.",
+            "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+            "cta": "Explora tu próxima aventura",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Aventura Familiar",
+                "dimension": "contextualizacion_ocasion_uso",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante las escenas 3, 4, 5, 8, 10, 11 y 12, que muestran el Ford Explorer en paisajes desérticos y montañosos, y la familia interactuando con la naturaleza. El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un fondo sutil que evoque texturas naturales (arena, montaña). En la parte superior, se integrará el logo de Ford. En el lateral izquierdo, una imagen recortada del Ford Explorer en acción (tomada de la escena 3 o 4) y un pequeño ícono de familia. El texto 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.' se ubicará en la parte inferior del lienzo, con el CTA 'Explora tu próxima aventura' en un botón visible en la esquina inferior derecha.",
+                "elementos_incorporar": [
+                  "Logo de Ford",
+                  "Imagen del Ford Explorer (escena 3 o 4)",
+                  "Texto: 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.'",
+                  "CTA: 'Explora tu próxima aventura'"
+                ],
+                "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+                "cta": "Explora tu próxima aventura",
+                "justificacion": "Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+                "consideraciones": "Asegurar que el fondo del lienzo no compita visualmente con el video y que los textos sean legibles en todo momento."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "Narrativa de aventura y exploración familiar.",
+                "Conexión emocional a través de la gente.",
+                "Escenas diversas de paisajes de México.",
+                "Destaca el Ford Explorer en acción."
+              ],
+              "territorial_signals": [
+                "Zonas con alta concentración de parques, clubes deportivos y entornos culturales.",
+                "Áreas que atraen a familias para escapadas de fin de semana y vacaciones."
+              ],
+              "brief_signals": [
+                "Objetivo de campaña: Reconocimiento (Awareness)",
+                "Audiencia: Adultos 30 - 70 años",
+                "Tono: Cercano, Confiable"
+              ]
+            },
+            "limitations": []
+          }
+        },
+        {
+          "territorio_id": "T02",
+          "nombre": "Corredores Automotrices Estratégicos",
+          "resumen": "Este territorio se enfoca en áreas con una alta concentración de agencias, talleres y estaciones automotrices, crucial para el objetivo de 'Incrementar consideración' y 'Reconocimiento (Awareness)' del Ford Explorer. Aunque el video enfatiza la aventura, la campaña busca traducir esa aspiración en acción, dirigiendo a los consumidores hacia los puntos de venta y servicio. Municipios como Mexicali en Baja California y Puebla, son ejemplos de estas zonas donde la infraestructura automotriz es robusta y esencial para la decisión de compra y mantenimiento del vehículo.",
+          "caracteristicas_clave": [
+            {
+              "icono": "car_repair",
+              "titulo": "Centros de Venta y Servicio Automotriz",
+              "descripcion": "Zonas con alta densidad de concesionarios, talleres especializados y gasolineras, facilitando la adquisición y el mantenimiento de vehículos."
+            },
+            {
+              "icono": "local_gas_station",
+              "titulo": "Infraestructura de Apoyo al Conductor",
+              "descripcion": "Presencia de servicios esenciales para vehículos, como estaciones de combustible y tiendas de autopartes, que respaldan la experiencia del propietario."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 3
+            },
+            {
+              "etiqueta": "Potencial de Conversión",
+              "nivel": 4
+            }
+          ],
+          "temas_mapa": [
+            "MEXICALI",
+            "SAN LUIS RIO COLORADO",
+            "PUEBLA",
+            "TIJUANA",
+            "SAN PEDRO TLAQUEPAQUE",
+            "LEON",
+            "QUERETARO",
+            "MERIDA"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-02",
+              "titulo": "Refuerzo de la Marca y Puntos de Venta",
+              "descripcion": "Asegurar que la visibilidad de la marca y la dirección hacia los puntos de venta sean claras y prominentes, conectando la aspiración con la acción.",
+              "relevancia": "Media",
+              "hallazgo": "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo. El video finaliza con un 'READY SET Ford' y el logo de la marca.",
+              "evidencia": {
+                "segment_id": "13",
+                "descripcion": "El icónico logotipo de Ford, un 'Ford' blanco en cursiva encerrado en un óvalo, sobre un fondo azul profundo.",
+                "timestamp_s": 29,
+                "tags": [
+                  "Branding",
+                  "Logotipo",
+                  "Marca"
+                ]
+              },
+              "insight": "En estos corredores automotrices, la audiencia está más predispuesta a la consideración de compra. Reforzar la marca y la ubicación de los concesionarios de manera temprana y clara puede capitalizar el interés generado por la narrativa de aventura del video, guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+              "oportunidad": "Explorar adaptaciones que integren el branding de Ford de manera más temprana y visible, y que dirijan de forma explícita a los puntos de venta o información adicional."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-02",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Marca y Concesionario",
+              "descripcion": "Copy: “Ford Explorer: La aventura te espera. Encuentra tu concesionario.” · CTA: Visita tu concesionario Ford · Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T02",
+            "territorio_nombre": "Corredores Automotrices Estratégicos",
+            "opportunity_detected": true,
+            "opportunity_summary": "En este territorio, la audiencia está predispuesta a la consideración de compra. La oportunidad es reforzar la marca y la dirección hacia los puntos de venta de manera clara y prominente, capitalizando el interés generado por la narrativa de aventura del video y guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+            "adaptation_dimensions": [
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite integrar el branding de Ford de manera temprana y visible en el perímetro del video, junto con un CTA explícito que dirija a los puntos de venta o información adicional, sin interrumpir la visualización del contenido aspiracional. Esto aborda la debilidad de la visibilidad tardía de la marca y la necesidad de una dirección clara para la consideración.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque en estos corredores automotrices, la audiencia busca información sobre dónde adquirir el vehículo. Reforzar la marca y proporcionar un CTA directo hacia los puntos de venta capitaliza el interés generado por el video.",
+            "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+            "cta": "Visita tu concesionario Ford",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Marca y Concesionario",
+                "dimension": "enfasis_en_beneficios",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante todo el video, especialmente en las escenas donde el Ford Explorer es protagonista (escenas 3, 4, 9, 10, 12). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco). En la parte superior, se mostrará el logo de Ford de manera prominente. En el lateral derecho, un pequeño mapa estilizado o un ícono de ubicación. El texto 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.' se ubicará en la parte inferior del lienzo, con el CTA 'Visita tu concesionario Ford' en un botón claro en la esquina inferior derecha. Se puede considerar un QR code en una esquina para dirigir a la web de concesionarios, sujeto a validación de URL y tracking.",
+                "elementos_incorporar": [
+                  "Logo de Ford (prominente)",
+                  "Texto: 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.'",
+                  "CTA: 'Visita tu concesionario Ford'",
+                  "Ícono de ubicación o mapa estilizado",
+                  "QR code (sujeto a validación de URL y tracking)"
+                ],
+                "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+                "cta": "Visita tu concesionario Ford",
+                "justificacion": "Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+                "consideraciones": "Si se incluye QR, se requiere URL de destino confirmada y definición del responsable del tracking. Asegurar que el CTA sea claro y visible sin competir con el video."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+                "El video finaliza con un 'READY SET Ford' y el logo de la marca."
+              ],
+              "territorial_signals": [
+                "Áreas con una alta concentración de agencias, talleres y estaciones automotrices.",
+                "Zonas con infraestructura automotriz robusta y esencial para la decisión de compra y mantenimiento del vehículo."
+              ],
+              "brief_signals": [
+                "Objetivo de negocio: Incrementar consideración",
+                "Objetivo de campaña: Reconocimiento (Awareness)"
+              ]
+            },
+            "limitations": []
+          }
+        },
+        {
+          "territorio_id": "T03",
+          "nombre": "Entornos Residenciales y de Abasto Diario",
+          "resumen": "Este territorio abarca zonas residenciales consolidadas y corredores de abasto cotidiano, donde las familias realizan sus actividades diarias. La inclusión de este territorio es fundamental porque el Ford Explorer, además de ser un vehículo para la aventura, es también un coche familiar para el día a día. La presencia de familias en el video utilizando el Explorer en un contexto de viaje, sugiere que el vehículo se integra en la vida hogareña y sus necesidades. Municipios como Juárez y Guadalupe en Nuevo León, o Papantla en Veracruz, representan estas áreas donde la vida familiar y las rutinas diarias son el foco.",
+          "caracteristicas_clave": [
+            {
+              "icono": "home",
+              "titulo": "Zonas Habitacionales Consolidadas",
+              "descripcion": "Áreas con una alta densidad de viviendas y una vida comunitaria activa, donde las familias residen y desarrollan su día a día."
+            },
+            {
+              "icono": "shopping_cart",
+              "titulo": "Corredores de Abasto Cotidiano",
+              "descripcion": "Presencia de supermercados, tiendas de conveniencia y otros servicios esenciales que forman parte de la rutina diaria de las familias."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 4
+            },
+            {
+              "etiqueta": "Relevancia para la Vida Diaria",
+              "nivel": 4
+            }
+          ],
+          "temas_mapa": [
+            "JUAREZ",
+            "GUADALUPE",
+            "PAPANTLA",
+            "GARCIA",
+            "KANASIN",
+            "CADEREYTA JIMENEZ",
+            "GENERAL ESCOBEDO",
+            "JUAREZ"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-03",
+              "titulo": "Integración del Explorer en la Vida Familiar",
+              "descripcion": "Mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades diarias de una familia, ofreciendo confort y funcionalidad.",
+              "relevancia": "Alta",
+              "hallazgo": "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura, y se observa a una familia dentro del coche.",
+              "evidencia": {
+                "segment_id": "7",
+                "descripcion": "Dos niñas pequeñas están sentadas en el asiento trasero del Ford Explorer rojo, mirando por la ventana con expresiones de asombro y emoción.",
+                "timestamp_s": 15.8,
+                "tags": [
+                  "Familia",
+                  "Niños",
+                  "Interior del coche",
+                  "Comodidad"
+                ]
+              },
+              "insight": "En estos entornos residenciales, la audiencia valora la versatilidad de un vehículo que no solo sirva para escapadas, sino que también ofrezca seguridad, espacio y confort para las rutinas familiares. El Ford Explorer puede ser presentado como el compañero ideal para ambos mundos.",
+              "oportunidad": "Explorar creativamente cómo el Ford Explorer se integra en la vida cotidiana de las familias, destacando su comodidad y funcionalidad para el transporte diario, además de sus capacidades para la aventura."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-03",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Confort Familiar y Versatilidad",
+              "descripcion": "Copy: “Ford Explorer: Comodidad y aventura para tu familia, cada día.” · CTA: Conoce tu Explorer · Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T03",
+            "territorio_nombre": "Entornos Residenciales y de Abasto Diario",
+            "opportunity_detected": true,
+            "opportunity_summary": "Este territorio abarca zonas residenciales donde las familias realizan sus actividades diarias. La oportunidad es mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades cotidianas de una familia, ofreciendo confort y funcionalidad para ambos mundos.",
+            "adaptation_dimensions": [
+              "contextualizacion_ocasion_uso",
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite contextualizar el Ford Explorer no solo como un vehículo de aventura, sino también como una solución práctica y cómoda para la vida diaria familiar. El lienzo perimetral puede destacar características de confort y seguridad relevantes para el uso cotidiano, sin distraer de las escenas de aventura que generan aspiración.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque resalta la versatilidad del Ford Explorer para las familias en su vida diaria, además de sus capacidades para la aventura, lo cual es un factor clave de decisión en entornos residenciales.",
+            "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+            "cta": "Conoce tu Explorer",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Confort Familiar y Versatilidad",
+                "dimension": "contextualizacion_ocasion_uso",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante las escenas que muestran a la familia dentro del vehículo (escenas 2 y 7), y aquellas que sugieren su uso tanto en aventura como en un contexto más amplio (escenas 5 y 11). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un diseño limpio y moderno. En la parte superior, se integrará el logo de Ford. En el lateral derecho, una imagen o ícono que represente confort interior o espacio (como la escena 7 de los niños en el asiento trasero). El texto 'Ford Explorer: Comodidad y aventura para tu familia, cada día.' se ubicará en la parte inferior del lienzo, con el CTA 'Conoce tu Explorer' en un botón visible en la esquina inferior derecha.",
+                "elementos_incorporar": [
+                  "Logo de Ford",
+                  "Imagen/ícono de confort interior o espacio (basado en escena 7)",
+                  "Texto: 'Ford Explorer: Comodidad y aventura para tu familia, cada día.'",
+                  "CTA: 'Conoce tu Explorer'"
+                ],
+                "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+                "cta": "Conoce tu Explorer",
+                "justificacion": "Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+                "consideraciones": "Asegurar que el diseño del lienzo sea coherente con el tono 'Cercano, Confiable' de la marca y que los elementos visuales no sobrecarguen el espacio."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+                "Se observa a una familia dentro del coche (escena 7)."
+              ],
+              "territorial_signals": [
+                "Zonas habitacionales consolidadas y corredores de abasto cotidiano.",
+                "Áreas donde las familias residen y desarrollan su día a día."
+              ],
+              "brief_signals": [
+                "Objetivo de negocio: Incrementar consideración",
+                "Audiencia: Adultos 30 - 70 años",
+                "Tono: Cercano, Confiable"
+              ]
+            },
+            "limitations": []
+          }
+        }
+      ]
+    },
+    "testing_framework": {
+      "testing_framework": [
+        {
+          "recomendacion": "Evaluar el impacto del Canvas en la retención de marca y la consideración del producto en territorios de aventura.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Aventura Familiar' en el territorio 'Escapadas y Cultura al Aire Libre' (T01) incrementará el Ad Recall y la Consideración de marca en comparación con el Vídeo Máster, al reforzar la conexión emocional con la aventura familiar y el Ford Explorer de manera continua.",
+          "metricas_exito": [
+            "Ad Recall",
+            "Consideración de marca",
+            "VTR"
+          ]
+        },
+        {
+          "recomendacion": "Medir la efectividad del Canvas para dirigir al usuario a la acción de búsqueda de concesionarios en zonas automotrices.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Marca y Concesionario' en el territorio 'Corredores Automotrices Estratégicos' (T02) resultará en un CTR más alto hacia la búsqueda de concesionarios y una mayor Intención de compra en comparación con el Vídeo Máster, al integrar el branding y un CTA directo de forma prominente y temprana.",
+          "metricas_exito": [
+            "CTR",
+            "Intención de compra",
+            "VTR"
+          ]
+        },
+        {
+          "recomendacion": "Comparar el impacto del Canvas en la percepción de versatilidad del Ford Explorer en entornos residenciales.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en el territorio 'Entornos Residenciales y de Abasto Diario' (T03) mejorará la Consideración de marca y la percepción de versatilidad del Ford Explorer para el uso diario y la aventura, en comparación con el Vídeo Máster, al destacar la comodidad y funcionalidad familiar de forma contextualizada.",
+          "metricas_exito": [
+            "Consideración de marca",
+            "Ad Recall",
+            "VTR"
+          ]
+        }
+      ]
+    },
+    "geokey_p75": {
+      "country_code": "MX",
+      "country_name": "México",
+      "selection_mode": "ai_video_context",
+      "selection_rationale": "Las categorías seleccionadas reflejan la narrativa de aventura, exploración y uso familiar del Ford Explorer, así como la necesidad de puntos de venta y servicio para el vehículo. Se priorizan los entornos naturales y de recreación que el vehículo permite explorar, junto con la infraestructura automotriz esencial.",
+      "selected_axes": [
+        {
+          "id": "OP4_ESCAPADA_CULTURA",
+          "shortLabel": "Aventura, Deporte y Cultura",
+          "displayName": "Parques, Clubes Deportivos y Entorno Cultural",
+          "reason": "El video muestra consistentemente paisajes naturales, montañas, desiertos y la interacción de una familia con estos entornos (escenas 1, 3, 4, 5, 6, 8, 10, 11, 12), lo que se alinea con 'Parques, Clubes Deportivos y Entorno Cultural' que incluye áreas verdes y recreación. El producto, Ford Explorer, está diseñado para este tipo de escapadas."
+        },
+        {
+          "id": "OP2_ADQUISICION_AUTO",
+          "shortLabel": "Corredor Automotriz",
+          "displayName": "Agencias, Talleres y Estaciones Automotrices",
+          "reason": "Aunque el video se centra en la aventura, el objetivo de la campaña es 'Incrementar consideración' y 'Reconocimiento (Awareness)' para el Ford Explorer. Para que la consideración se traduzca en acción, es fundamental que la audiencia sepa dónde adquirir y mantener el vehículo. Esta categoría representa los puntos de venta y servicio necesarios para un producto automotriz como el Ford Explorer."
+        },
+        {
+          "id": "OP3_RESIDENCIAL_CONFORT",
+          "shortLabel": "Residencial y Hogar",
+          "displayName": "Entorno Residencial Consolidado y Abasto Diario",
+          "reason": "El video presenta una familia (escenas 2, 5, 7, 11) utilizando el Ford Explorer, sugiriendo que es un vehículo para la vida cotidiana y las escapadas familiares. Esto conecta con 'Entorno Residencial Consolidado y Abasto Diario', ya que el vehículo se integra en la vida de los hogares y sus necesidades diarias, además de sus aventuras."
+        }
+      ],
+      "overture_release": "2026-10-21.0",
+      "quantile": 0.75,
+      "summary": {
+        "total_geokeys": 13180,
+        "geokeys_eliminados": 0,
+        "si_oportunidad": 3359,
+        "si_oportunidad_pct": 25.49,
+        "video_master": 9821,
+        "video_master_pct": 74.51,
+        "prioridad_estrato_en_oportunidad": 465,
+        "target_estratos": [
+          "AB",
+          "C+"
+        ],
+        "cobertura_db": {
+          "encontrados_en_db": 13180,
+          "faltantes_en_db": 0,
+          "cobertura_pct": 100
+        },
+        "desglose_master": {
+          "U1_SIN_COBERTURA_API": 733,
+          "U2_BAJA_DENSIDAD_MUESTRAL": 3611,
+          "U3_ENTORNO_RURAL_AGRICOLA": 1556,
+          "U4_URBANO_COMUN_SIN_PICO_P75": 3921
+        },
+        "conteo_por_oportunidad": {
+          "OP4_ESCAPADA_CULTURA": {
+            "total": 1569,
+            "principal": 1346
+          },
+          "OP2_ADQUISICION_AUTO": {
+            "total": 1348,
+            "principal": 1205
+          },
+          "OP3_RESIDENCIAL_CONFORT": {
+            "total": 961,
+            "principal": 808
+          }
+        }
+      },
+      "thresholds_p75_p50": {
+        "OP4_ESCAPADA_CULTURA_share_pct": {
+          "p75": 12.5,
+          "p50": 9.12
+        },
+        "OP4_ESCAPADA_CULTURA_dens_km2": {
+          "p75": 5.24,
+          "p50": 1.67
+        },
+        "OP4_ESCAPADA_CULTURA_land_use_km2": {
+          "p75": 2.69,
+          "p50": 0.98
+        },
+        "OP2_ADQUISICION_AUTO_share_pct": {
+          "p75": 5.56,
+          "p50": 3.49
+        },
+        "OP2_ADQUISICION_AUTO_dens_km2": {
+          "p75": 2.29,
+          "p50": 0.64
+        },
+        "OP3_RESIDENCIAL_CONFORT_share_pct": {
+          "p75": 8.7,
+          "p50": 5.95
+        },
+        "OP3_RESIDENCIAL_CONFORT_dens_km2": {
+          "p75": 3.68,
+          "p50": 1.15
+        },
+        "OP3_RESIDENCIAL_CONFORT_land_use_km2": {
+          "p75": 0.67,
+          "p50": 0.33
+        }
+      },
+      "opportunities": [
+        {
+          "territorio_id": "T01",
+          "opportunity_id": "OP4_ESCAPADA_CULTURA",
+          "nombre": "Parques, Clubes Deportivos y Entorno Cultural",
+          "descripcion": "Áreas verdes, clubes deportivos, museos y espacios de entretenimiento/fin de semana.",
+          "total_geokeys_total": 1569,
+          "total_geokeys_principal": 1346,
+          "geokeys_prioridad_estrato": 212,
+          "audiencia_adultos": 14141555,
+          "coordenada_central": "20.5592, -98.8419",
+          "top_municipios": [
+            {
+              "estado": "QUINTANA ROO",
+              "municipio": "COZUMEL",
+              "geokeys": 10,
+              "adultos": 83977,
+              "total_municipio_geokeys": 11,
+              "afinidad_pct": 90.9
+            },
+            {
+              "estado": "QUINTANA ROO",
+              "municipio": "BENITO JUAREZ",
+              "geokeys": 22,
+              "adultos": 427640,
+              "total_municipio_geokeys": 58,
+              "afinidad_pct": 37.9
+            },
+            {
+              "estado": "TAMAULIPAS",
+              "municipio": "VICTORIA",
+              "geokeys": 12,
+              "adultos": 165472,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 46.2
+            },
+            {
+              "estado": "CIUDAD DE MEXICO",
+              "municipio": "XOCHIMILCO",
+              "geokeys": 9,
+              "adultos": 217257,
+              "total_municipio_geokeys": 17,
+              "afinidad_pct": 52.9
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "NAUCALPAN DE JUAREZ",
+              "geokeys": 10,
+              "adultos": 534930,
+              "total_municipio_geokeys": 21,
+              "afinidad_pct": 47.6
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "TEXCOCO",
+              "geokeys": 12,
+              "adultos": 89869,
+              "total_municipio_geokeys": 31,
+              "afinidad_pct": 38.7
+            },
+            {
+              "estado": "GUERRERO",
+              "municipio": "ACAPULCO DE JUAREZ",
+              "geokeys": 17,
+              "adultos": 267763,
+              "total_municipio_geokeys": 67,
+              "afinidad_pct": 25.4
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "ECATEPEC DE MORELOS",
+              "geokeys": 10,
+              "adultos": 615803,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 38.5
+            }
+          ],
+          "top_marcas": [
+            "Condominio Villas Golf Diamante 1 Uno",
+            "Moto G Copainalá",
+            "Harmon Hall",
+            "Smart Fit Perú",
+            "Ancona Autopartes",
+            "GOmart",
+            "Dollar Car Rental",
+            "Sanborns",
+            "Tiendas 3B",
+            "Yastás"
+          ],
+          "ejemplos_negocios": [
+            "Hacienda de Letras",
+            "Jardín de fiestas  Retoño",
+            "Vinos Hacienda de Letras",
+            "Viña Las Cruces",
+            "Hacienda Ridvan",
+            "Shell",
+            "Farmacia La Santa Cruz",
+            "Mueblería Leo"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 12.50% (P50 9.12%) | Densidad >= 5.24/km²",
+          "total_hexagonos_primarios": 1346
+        },
+        {
+          "territorio_id": "T02",
+          "opportunity_id": "OP2_ADQUISICION_AUTO",
+          "nombre": "Agencias, Talleres y Estaciones Automotrices",
+          "descripcion": "Alta concentración de concesionarios, talleres especializados y gasolineras.",
+          "total_geokeys_total": 1348,
+          "total_geokeys_principal": 1205,
+          "geokeys_prioridad_estrato": 206,
+          "audiencia_adultos": 23799132,
+          "coordenada_central": "22.4352, -101.9269",
+          "top_municipios": [
+            {
+              "estado": "BAJA CALIFORNIA",
+              "municipio": "MEXICALI",
+              "geokeys": 41,
+              "adultos": 719337,
+              "total_municipio_geokeys": 108,
+              "afinidad_pct": 38
+            },
+            {
+              "estado": "SONORA",
+              "municipio": "SAN LUIS RIO COLORADO",
+              "geokeys": 16,
+              "adultos": 155542,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 61.5
+            },
+            {
+              "estado": "PUEBLA",
+              "municipio": "PUEBLA",
+              "geokeys": 23,
+              "adultos": 843802,
+              "total_municipio_geokeys": 66,
+              "afinidad_pct": 34.8
+            },
+            {
+              "estado": "BAJA CALIFORNIA",
+              "municipio": "TIJUANA",
+              "geokeys": 27,
+              "adultos": 775186,
+              "total_municipio_geokeys": 92,
+              "afinidad_pct": 29.3
+            },
+            {
+              "estado": "JALISCO",
+              "municipio": "SAN PEDRO TLAQUEPAQUE",
+              "geokeys": 11,
+              "adultos": 446007,
+              "total_municipio_geokeys": 18,
+              "afinidad_pct": 61.1
+            },
+            {
+              "estado": "GUANAJUATO",
+              "municipio": "LEON",
+              "geokeys": 20,
+              "adultos": 741726,
+              "total_municipio_geokeys": 76,
+              "afinidad_pct": 26.3
+            },
+            {
+              "estado": "QUERETARO",
+              "municipio": "QUERETARO",
+              "geokeys": 17,
+              "adultos": 562128,
+              "total_municipio_geokeys": 64,
+              "afinidad_pct": 26.6
+            },
+            {
+              "estado": "YUCATAN",
+              "municipio": "MERIDA",
+              "geokeys": 19,
+              "adultos": 390977,
+              "total_municipio_geokeys": 80,
+              "afinidad_pct": 23.8
+            }
+          ],
+          "top_marcas": [
+            "AutoZone",
+            "ARCO",
+            "Farmacon",
+            "OXXO",
+            "Farmacias Similares",
+            "Grupo Nitrogas",
+            "Alfonso R Bours SA de CV",
+            "Bajaj Atotonilco el Alto",
+            "Motel Capricho",
+            "Agua Toscana"
+          ],
+          "ejemplos_negocios": [
+            "Arechiga Tours",
+            "Shell",
+            "Base Drink Ags - Cajas de Bateo",
+            "Cyber Quetzaory",
+            "Cerrito de la Cruz",
+            "Cremería Aguascalientes",
+            "Barber Shop Los Buchones",
+            "Taqueria Pipe"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 5.56% (P50 3.49%) | Densidad >= 2.29/km²",
+          "total_hexagonos_primarios": 1205
+        },
+        {
+          "territorio_id": "T03",
+          "opportunity_id": "OP3_RESIDENCIAL_CONFORT",
+          "nombre": "Entorno Residencial Consolidado y Abasto Diario",
+          "descripcion": "Zonas habitacionales consolidadas y corredores de supermercados/abasto cotidiano.",
+          "total_geokeys_total": 961,
+          "total_geokeys_principal": 808,
+          "geokeys_prioridad_estrato": 47,
+          "audiencia_adultos": 10530474,
+          "coordenada_central": "24.1038, -102.0067",
+          "top_municipios": [
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "JUAREZ",
+              "geokeys": 12,
+              "adultos": 358678,
+              "total_municipio_geokeys": 20,
+              "afinidad_pct": 60
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GUADALUPE",
+              "geokeys": 10,
+              "adultos": 349564,
+              "total_municipio_geokeys": 18,
+              "afinidad_pct": 55.6
+            },
+            {
+              "estado": "VERACRUZ DE IGNACIO DE LA LLAVE",
+              "municipio": "PAPANTLA",
+              "geokeys": 8,
+              "adultos": 12583,
+              "total_municipio_geokeys": 13,
+              "afinidad_pct": 61.5
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GARCIA",
+              "geokeys": 11,
+              "adultos": 285570,
+              "total_municipio_geokeys": 25,
+              "afinidad_pct": 44
+            },
+            {
+              "estado": "YUCATAN",
+              "municipio": "KANASIN",
+              "geokeys": 5,
+              "adultos": 84405,
+              "total_municipio_geokeys": 9,
+              "afinidad_pct": 55.6
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "CADEREYTA JIMENEZ",
+              "geokeys": 6,
+              "adultos": 86689,
+              "total_municipio_geokeys": 13,
+              "afinidad_pct": 46.2
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GENERAL ESCOBEDO",
+              "geokeys": 7,
+              "adultos": 277456,
+              "total_municipio_geokeys": 20,
+              "afinidad_pct": 35
+            },
+            {
+              "estado": "CHIHUAHUA",
+              "municipio": "JUAREZ",
+              "geokeys": 15,
+              "adultos": 329756,
+              "total_municipio_geokeys": 93,
+              "afinidad_pct": 16.1
+            }
+          ],
+          "top_marcas": [
+            "Bodega Sumerca",
+            "Farmacia Santa María Ojuelos",
+            "Carniceria Maria Cristina",
+            "CHIPS",
+            "Funeraria Dávila",
+            "Pizza Deprizza",
+            "Super Gutiérrez",
+            "clip",
+            "Hello Sushi",
+            "Cardenas Alimentos SA de CV"
+          ],
+          "ejemplos_negocios": [
+            "Lina's Café Bar",
+            "MoneyGram",
+            "Dr.Yabal Oliva",
+            "Taqueria La Michoacana",
+            "Abarrotes Los Peques",
+            "Presidencia Municipal de Tepezalá",
+            "Observatorio - Planetario Hipatia de Tepezalá",
+            "El Minero"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 8.70% (P50 5.95%) | Densidad >= 3.68/km²",
+          "total_hexagonos_primarios": 808
+        }
+      ]
+    },
+    "creative_adaptation": {
+      "framework_version": "ci-adtv-creative-adaptation-v2",
+      "summary": "Se han identificado oportunidades de adaptación para 3 territorios, los cuales utilizarán el formato Canvas. Ningún territorio permanecerá con el video máster original, ya que las oportunidades detectadas permiten una adaptación relevante para todos.",
+      "recommended_format": {
+        "format_id": "canvas",
+        "format_name": "Canvas",
+        "alignment_rationale": "El formato Canvas es el más adecuado para esta campaña porque permite ampliar la comunicación visual sin interrumpir la narrativa principal del video, lo cual es crucial dado que el video máster tiene un buen potencial de conexión emocional y una narrativa de aventura que no debe ser fragmentada. Este formato se alinea con el objetivo de negocio de 'Incrementar consideración' y el objetivo de campaña de 'Reconocimiento (Awareness)' al ofrecer un espacio adicional para destacar información clave de manera contextualizada y sin competir con el contenido principal. Resuelve la debilidad de la visibilidad tardía de la marca y la falta de diferenciación del producto, permitiendo integrar estos elementos de forma continua y prominente.",
+        "business_objective_fit": "Permite integrar de manera constante y visible elementos de marca, características del producto y llamados a la acción sin interrumpir la experiencia de visualización, lo que contribuye directamente a incrementar la consideración del Ford Explorer al mantener la marca y sus beneficios presentes a lo largo del video.",
+        "campaign_objective_fit": "Al ofrecer un lienzo perimetral para el branding y mensajes clave, el formato Canvas refuerza el reconocimiento de la marca Ford y el modelo Explorer, asegurando que la audiencia asocie la narrativa de aventura con el vehículo de manera continua y no solo al final del video.",
+        "abcd_alignment": "Capitaliza la fortaleza de la 'Connection' al mantener la narrativa emocional del video intacta, mientras aborda las debilidades de 'Branding' y 'Direction' al permitir la integración temprana y continua del logo de Ford, mensajes de producto y CTAs claros en el espacio perimetral, sin distraer de la acción principal del video."
+      },
+      "adaptations": [
+        {
+          "territorio_id": "T01",
+          "territorio_nombre": "Escapadas y Cultura al Aire Libre",
+          "opportunity_detected": true,
+          "opportunity_summary": "Existe una alta afinidad entre la narrativa de aventura familiar del video y las características de este territorio, que agrupa zonas con parques y entornos culturales. La oportunidad es resaltar cómo el Ford Explorer facilita estas experiencias de aventura y exploración para toda la familia en entornos naturales.",
+          "adaptation_dimensions": [
+            "contextualizacion_ocasion_uso",
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite enmarcar la narrativa de aventura del video con un lienzo de marca que resalta la capacidad del Ford Explorer para las escapadas familiares y la exploración, sin oscurecer las escenas de paisajes y la interacción familiar. Esto refuerza el mensaje de 'aventura y exploración' de manera continua.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque conecta directamente las escenas de aventura y familia del video con el estilo de vida de la audiencia en este territorio, enfatizando el Ford Explorer como el vehículo ideal para sus actividades al aire libre.",
+          "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+          "cta": "Explora tu próxima aventura",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Aventura Familiar",
+              "dimension": "contextualizacion_ocasion_uso",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante las escenas 3, 4, 5, 8, 10, 11 y 12, que muestran el Ford Explorer en paisajes desérticos y montañosos, y la familia interactuando con la naturaleza. El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un fondo sutil que evoque texturas naturales (arena, montaña). En la parte superior, se integrará el logo de Ford. En el lateral izquierdo, una imagen recortada del Ford Explorer en acción (tomada de la escena 3 o 4) y un pequeño ícono de familia. El texto 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.' se ubicará en la parte inferior del lienzo, con el CTA 'Explora tu próxima aventura' en un botón visible en la esquina inferior derecha.",
+              "elementos_incorporar": [
+                "Logo de Ford",
+                "Imagen del Ford Explorer (escena 3 o 4)",
+                "Texto: 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.'",
+                "CTA: 'Explora tu próxima aventura'"
+              ],
+              "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+              "cta": "Explora tu próxima aventura",
+              "justificacion": "Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+              "consideraciones": "Asegurar que el fondo del lienzo no compita visualmente con el video y que los textos sean legibles en todo momento."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "Narrativa de aventura y exploración familiar.",
+              "Conexión emocional a través de la gente.",
+              "Escenas diversas de paisajes de México.",
+              "Destaca el Ford Explorer en acción."
+            ],
+            "territorial_signals": [
+              "Zonas con alta concentración de parques, clubes deportivos y entornos culturales.",
+              "Áreas que atraen a familias para escapadas de fin de semana y vacaciones."
+            ],
+            "brief_signals": [
+              "Objetivo de campaña: Reconocimiento (Awareness)",
+              "Audiencia: Adultos 30 - 70 años",
+              "Tono: Cercano, Confiable"
+            ]
+          },
+          "limitations": []
+        },
+        {
+          "territorio_id": "T02",
+          "territorio_nombre": "Corredores Automotrices Estratégicos",
+          "opportunity_detected": true,
+          "opportunity_summary": "En este territorio, la audiencia está predispuesta a la consideración de compra. La oportunidad es reforzar la marca y la dirección hacia los puntos de venta de manera clara y prominente, capitalizando el interés generado por la narrativa de aventura del video y guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+          "adaptation_dimensions": [
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite integrar el branding de Ford de manera temprana y visible en el perímetro del video, junto con un CTA explícito que dirija a los puntos de venta o información adicional, sin interrumpir la visualización del contenido aspiracional. Esto aborda la debilidad de la visibilidad tardía de la marca y la necesidad de una dirección clara para la consideración.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque en estos corredores automotrices, la audiencia busca información sobre dónde adquirir el vehículo. Reforzar la marca y proporcionar un CTA directo hacia los puntos de venta capitaliza el interés generado por el video.",
+          "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+          "cta": "Visita tu concesionario Ford",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Marca y Concesionario",
+              "dimension": "enfasis_en_beneficios",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante todo el video, especialmente en las escenas donde el Ford Explorer es protagonista (escenas 3, 4, 9, 10, 12). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco). En la parte superior, se mostrará el logo de Ford de manera prominente. En el lateral derecho, un pequeño mapa estilizado o un ícono de ubicación. El texto 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.' se ubicará en la parte inferior del lienzo, con el CTA 'Visita tu concesionario Ford' en un botón claro en la esquina inferior derecha. Se puede considerar un QR code en una esquina para dirigir a la web de concesionarios, sujeto a validación de URL y tracking.",
+              "elementos_incorporar": [
+                "Logo de Ford (prominente)",
+                "Texto: 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.'",
+                "CTA: 'Visita tu concesionario Ford'",
+                "Ícono de ubicación o mapa estilizado",
+                "QR code (sujeto a validación de URL y tracking)"
+              ],
+              "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+              "cta": "Visita tu concesionario Ford",
+              "justificacion": "Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+              "consideraciones": "Si se incluye QR, se requiere URL de destino confirmada y definición del responsable del tracking. Asegurar que el CTA sea claro y visible sin competir con el video."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+              "El video finaliza con un 'READY SET Ford' y el logo de la marca."
+            ],
+            "territorial_signals": [
+              "Áreas con una alta concentración de agencias, talleres y estaciones automotrices.",
+              "Zonas con infraestructura automotriz robusta y esencial para la decisión de compra y mantenimiento del vehículo."
+            ],
+            "brief_signals": [
+              "Objetivo de negocio: Incrementar consideración",
+              "Objetivo de campaña: Reconocimiento (Awareness)"
+            ]
+          },
+          "limitations": []
+        },
+        {
+          "territorio_id": "T03",
+          "territorio_nombre": "Entornos Residenciales y de Abasto Diario",
+          "opportunity_detected": true,
+          "opportunity_summary": "Este territorio abarca zonas residenciales donde las familias realizan sus actividades diarias. La oportunidad es mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades cotidianas de una familia, ofreciendo confort y funcionalidad para ambos mundos.",
+          "adaptation_dimensions": [
+            "contextualizacion_ocasion_uso",
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite contextualizar el Ford Explorer no solo como un vehículo de aventura, sino también como una solución práctica y cómoda para la vida diaria familiar. El lienzo perimetral puede destacar características de confort y seguridad relevantes para el uso cotidiano, sin distraer de las escenas de aventura que generan aspiración.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque resalta la versatilidad del Ford Explorer para las familias en su vida diaria, además de sus capacidades para la aventura, lo cual es un factor clave de decisión en entornos residenciales.",
+          "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+          "cta": "Conoce tu Explorer",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Confort Familiar y Versatilidad",
+              "dimension": "contextualizacion_ocasion_uso",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante las escenas que muestran a la familia dentro del vehículo (escenas 2 y 7), y aquellas que sugieren su uso tanto en aventura como en un contexto más amplio (escenas 5 y 11). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un diseño limpio y moderno. En la parte superior, se integrará el logo de Ford. En el lateral derecho, una imagen o ícono que represente confort interior o espacio (como la escena 7 de los niños en el asiento trasero). El texto 'Ford Explorer: Comodidad y aventura para tu familia, cada día.' se ubicará en la parte inferior del lienzo, con el CTA 'Conoce tu Explorer' en un botón visible en la esquina inferior derecha.",
+              "elementos_incorporar": [
+                "Logo de Ford",
+                "Imagen/ícono de confort interior o espacio (basado en escena 7)",
+                "Texto: 'Ford Explorer: Comodidad y aventura para tu familia, cada día.'",
+                "CTA: 'Conoce tu Explorer'"
+              ],
+              "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+              "cta": "Conoce tu Explorer",
+              "justificacion": "Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+              "consideraciones": "Asegurar que el diseño del lienzo sea coherente con el tono 'Cercano, Confiable' de la marca y que los elementos visuales no sobrecarguen el espacio."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+              "Se observa a una familia dentro del coche (escena 7)."
+            ],
+            "territorial_signals": [
+              "Zonas habitacionales consolidadas y corredores de abasto cotidiano.",
+              "Áreas donde las familias residen y desarrollan su día a día."
+            ],
+            "brief_signals": [
+              "Objetivo de negocio: Incrementar consideración",
+              "Audiencia: Adultos 30 - 70 años",
+              "Tono: Cercano, Confiable"
+            ]
+          },
+          "limitations": []
+        }
+      ]
+    }
+  },
+  "compassData": {
+    "meta": {
+      "brand": "Ford ",
+      "campaign": "Ford Explorer",
+      "country": "México",
+      "objective": "awareness",
+      "date": "2026-12-07",
+      "video_name": "See the World _ Ford Explorer®.mp4--n--1785858366030--",
+      "video_duration": "00:30",
+      "video_url": "https://storage.googleapis.com/gen-lang-client-0679842990-vigenair/See%20the%20World%20_%20Ford%20Explorer%C2%AE.mp4--n--1785858366030--/input.mp4",
+      "internal_ref": ""
+    },
+    "contexto_campania": {
+      "anunciante": "Juan",
+      "marca": "Ford ",
+      "pais": "México",
+      "nombre_campania": "Ford Explorer",
+      "objetivo_campania": "Reconocimiento (Awareness)",
+      "formato_asset": "",
+      "comentarios_asset": "",
+      "objetivo_negocio": "Incrementar consideracion",
+      "audiencia": "Adultos 30 - 70 años",
+      "tono": "Cercano , Confiable ",
+      "descripcion": "Incrementar consideración a toda la audiencia de la marca ",
+      "lineamientos_marca": "",
+      "consideraciones": "",
+      "contexto_mercado": "",
+      "colores_marca": []
+    },
+    "evaluacion_creativa": {
+      "score": 10,
+      "score_max": 15,
+      "score_label": "Buen potencial",
+      "abcd_dimensiones": {
+        "attention_score": 0,
+        "branding_score": 3,
+        "connection_score": 5,
+        "direction_score": 2
+      },
+      "abcd": {
+        "attention": {
+          "hallazgo": "La apertura presenta un amplio paisaje sin elementos visuales intensos o el producto en primer plano en los primeros 5 segundos.",
+          "valor": "El inicio puede no capturar la atención rápidamente en un entorno competitivo.",
+          "accion": "Interno: Evaluar alternativas de apertura."
+        },
+        "branding": {
+          "hallazgo": "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+          "valor": "La identificación temprana de la marca podría ser menos efectiva para el reconocimiento.",
+          "accion": "Interno: Evaluar estrategias de early branding."
+        },
+        "connection": {
+          "hallazgo": "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+          "valor": "La presencia humana y escenarios relevantes fomentan la identificación de la audiencia.",
+          "accion": "Interno: Evaluar refuerzo de la conexión."
+        },
+        "direction": {
+          "hallazgo": "El video finaliza con un \"READY SET Ford\" y el logo de la marca, proporcionando una dirección clara para la consideración.",
+          "valor": "Una dirección clara refuerza el mensaje de marca y la acción deseada.",
+          "accion": "Interno: Evaluar la prominencia del CTA."
+        }
+      },
+      "strengths": [
+        "Narrativa de aventura y exploración familiar.",
+        "Conexión emocional a través de la gente.",
+        "Escenas diversas de paisajes de México.",
+        "Destaca el Ford Explorer en acción."
+      ],
+      "weaknesses": [
+        "La apertura no incorpora elementos impactantes o un call to action inmediato en los primeros segundos.",
+        "La visibilidad de la marca Ford es tardía y depende mayormente del vehículo en las escenas iniciales.",
+        "La diferenciación del producto se limita a la funcionalidad, sin destacar características únicas verbalmente o con texto en pantalla."
+      ],
+      "descripcion": "El video comunica la capacidad aventurera del Ford Explorer, destacando paisajes y experiencias familiares. Sin embargo, la integración de la marca y la llamada a la acción podrían ser más prominentes para maximizar el reconocimiento.",
+      "insight_principal": "El video comunica la capacidad aventurera del Ford Explorer, destacando paisajes y experiencias familiares. Sin embargo, la integración de la marca y la llamada a la acción podrían ser más prominentes para maximizar el reconocimiento.",
+      "proyeccion_impacto": "La campaña busca incrementar la consideración de la marca en la audiencia objetivo, utilizando un enfoque narrativo.",
+      "creative_signals": []
+    },
+    "geo_intelligence": {
+      "resumen_ejecutivo": "La selección territorial para la campaña Ford Explorer en México se centra en amplificar el mensaje de aventura, exploración familiar y la funcionalidad del vehículo en diversos entornos. Hemos identificado territorios que resuenan con la narrativa visual del video, que muestra paisajes naturales y experiencias familiares, así como puntos clave para la adquisición y mantenimiento del automóvil. Esto asegura que el mensaje de 'awareness' y 'consideración' llegue a una audiencia relevante en ubicaciones donde el Ford Explorer es tanto aspiracional como una solución práctica para su estilo de vida.",
+      "datos_clave": [
+        {
+          "icono": "public",
+          "valor": "25.49%",
+          "titulo": "Zonas con Adaptación Creativa",
+          "subtitulo": "Territorios con alta afinidad contextual para el mensaje"
+        },
+        {
+          "icono": "videocam",
+          "valor": "74.51%",
+          "titulo": "Zonas en Video Máster",
+          "subtitulo": "Cobertura de territorios alineados al contenido principal"
+        },
+        {
+          "icono": "location_on",
+          "valor": "13,180",
+          "titulo": "Cobertura Total Activa",
+          "subtitulo": "Geokeys activos en la campaña"
+        }
+      ],
+      "territorios": [
+        {
+          "territorio_id": "T01",
+          "nombre": "Escapadas y Cultura al Aire Libre",
+          "resumen": "Este territorio agrupa zonas con alta concentración de parques, clubes deportivos y entornos culturales, ideales para familias que buscan aventura y actividades al aire libre. La selección se alinea directamente con el objetivo de la campaña de Ford Explorer, que es posicionar el vehículo como el compañero perfecto para la exploración y las experiencias familiares, tal como se ilustra en el video con paisajes montañosos y desérticos. Municipios como Cozumel y Benito Juárez en Quintana Roo, así como Xochimilco en la Ciudad de México, son ejemplos de estas áreas donde la vida al aire libre y el esparcimiento son pilares.",
+          "caracteristicas_clave": [
+            {
+              "icono": "park",
+              "titulo": "Entornos Naturales y Recreativos",
+              "descripcion": "Zonas con presencia de parques, áreas verdes y espacios para actividades deportivas y de ocio, como jardines de eventos y viñedos."
+            },
+            {
+              "icono": "family_restroom",
+              "titulo": "Destinos Familiares",
+              "descripcion": "Áreas que atraen a familias para escapadas de fin de semana y vacaciones, con opciones de entretenimiento y cultura."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 4
+            },
+            {
+              "etiqueta": "Potencial de Conexión Emocional",
+              "nivel": 5
+            }
+          ],
+          "temas_mapa": [
+            "COZUMEL",
+            "BENITO JUAREZ",
+            "VICTORIA",
+            "XOCHIMILCO",
+            "NAUCALPAN DE JUAREZ",
+            "TEXCOCO",
+            "ACAPULCO DE JUAREZ",
+            "ECATEPEC DE MORELOS"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-01",
+              "titulo": "Conexión con la Aventura Familiar",
+              "descripcion": "Resaltar cómo el Ford Explorer facilita las experiencias de aventura y exploración para toda la familia en entornos naturales.",
+              "relevancia": "Alta",
+              "hallazgo": "El video muestra consistentemente paisajes naturales, montañas, desiertos y la interacción de una familia con estos entornos.",
+              "evidencia": {
+                "segment_id": "5",
+                "descripcion": "Un grupo de personas, que parecen ser la misma familia, haciendo senderismo en un paisaje desértico con grandes formaciones rocosas al fondo, con el SUV blanco visible.",
+                "timestamp_s": 12.3,
+                "tags": [
+                  "Familia",
+                  "Aventura",
+                  "Naturaleza",
+                  "Senderismo"
+                ]
+              },
+              "insight": "En estos territorios, la audiencia busca activamente experiencias que conecten con la naturaleza y la aventura, y el Ford Explorer se posiciona como el vehículo ideal para hacerlas realidad, ofreciendo comodidad y capacidad para toda la familia.",
+              "oportunidad": "Explorar creativamente cómo el Ford Explorer es el facilitador de memorables aventuras familiares y escapadas al aire libre."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-01",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Aventura Familiar",
+              "descripcion": "Copy: “Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.” · CTA: Explora tu próxima aventura · Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T01",
+            "territorio_nombre": "Escapadas y Cultura al Aire Libre",
+            "opportunity_detected": true,
+            "opportunity_summary": "Existe una alta afinidad entre la narrativa de aventura familiar del video y las características de este territorio, que agrupa zonas con parques y entornos culturales. La oportunidad es resaltar cómo el Ford Explorer facilita estas experiencias de aventura y exploración para toda la familia en entornos naturales.",
+            "adaptation_dimensions": [
+              "contextualizacion_ocasion_uso",
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite enmarcar la narrativa de aventura del video con un lienzo de marca que resalta la capacidad del Ford Explorer para las escapadas familiares y la exploración, sin oscurecer las escenas de paisajes y la interacción familiar. Esto refuerza el mensaje de 'aventura y exploración' de manera continua.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque conecta directamente las escenas de aventura y familia del video con el estilo de vida de la audiencia en este territorio, enfatizando el Ford Explorer como el vehículo ideal para sus actividades al aire libre.",
+            "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+            "cta": "Explora tu próxima aventura",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Aventura Familiar",
+                "dimension": "contextualizacion_ocasion_uso",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante las escenas 3, 4, 5, 8, 10, 11 y 12, que muestran el Ford Explorer en paisajes desérticos y montañosos, y la familia interactuando con la naturaleza. El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un fondo sutil que evoque texturas naturales (arena, montaña). En la parte superior, se integrará el logo de Ford. En el lateral izquierdo, una imagen recortada del Ford Explorer en acción (tomada de la escena 3 o 4) y un pequeño ícono de familia. El texto 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.' se ubicará en la parte inferior del lienzo, con el CTA 'Explora tu próxima aventura' en un botón visible en la esquina inferior derecha.",
+                "elementos_incorporar": [
+                  "Logo de Ford",
+                  "Imagen del Ford Explorer (escena 3 o 4)",
+                  "Texto: 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.'",
+                  "CTA: 'Explora tu próxima aventura'"
+                ],
+                "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+                "cta": "Explora tu próxima aventura",
+                "justificacion": "Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+                "consideraciones": "Asegurar que el fondo del lienzo no compita visualmente con el video y que los textos sean legibles en todo momento."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "Narrativa de aventura y exploración familiar.",
+                "Conexión emocional a través de la gente.",
+                "Escenas diversas de paisajes de México.",
+                "Destaca el Ford Explorer en acción."
+              ],
+              "territorial_signals": [
+                "Zonas con alta concentración de parques, clubes deportivos y entornos culturales.",
+                "Áreas que atraen a familias para escapadas de fin de semana y vacaciones."
+              ],
+              "brief_signals": [
+                "Objetivo de campaña: Reconocimiento (Awareness)",
+                "Audiencia: Adultos 30 - 70 años",
+                "Tono: Cercano, Confiable"
+              ]
+            },
+            "limitations": []
+          }
+        },
+        {
+          "territorio_id": "T02",
+          "nombre": "Corredores Automotrices Estratégicos",
+          "resumen": "Este territorio se enfoca en áreas con una alta concentración de agencias, talleres y estaciones automotrices, crucial para el objetivo de 'Incrementar consideración' y 'Reconocimiento (Awareness)' del Ford Explorer. Aunque el video enfatiza la aventura, la campaña busca traducir esa aspiración en acción, dirigiendo a los consumidores hacia los puntos de venta y servicio. Municipios como Mexicali en Baja California y Puebla, son ejemplos de estas zonas donde la infraestructura automotriz es robusta y esencial para la decisión de compra y mantenimiento del vehículo.",
+          "caracteristicas_clave": [
+            {
+              "icono": "car_repair",
+              "titulo": "Centros de Venta y Servicio Automotriz",
+              "descripcion": "Zonas con alta densidad de concesionarios, talleres especializados y gasolineras, facilitando la adquisición y el mantenimiento de vehículos."
+            },
+            {
+              "icono": "local_gas_station",
+              "titulo": "Infraestructura de Apoyo al Conductor",
+              "descripcion": "Presencia de servicios esenciales para vehículos, como estaciones de combustible y tiendas de autopartes, que respaldan la experiencia del propietario."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 3
+            },
+            {
+              "etiqueta": "Potencial de Conversión",
+              "nivel": 4
+            }
+          ],
+          "temas_mapa": [
+            "MEXICALI",
+            "SAN LUIS RIO COLORADO",
+            "PUEBLA",
+            "TIJUANA",
+            "SAN PEDRO TLAQUEPAQUE",
+            "LEON",
+            "QUERETARO",
+            "MERIDA"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-02",
+              "titulo": "Refuerzo de la Marca y Puntos de Venta",
+              "descripcion": "Asegurar que la visibilidad de la marca y la dirección hacia los puntos de venta sean claras y prominentes, conectando la aspiración con la acción.",
+              "relevancia": "Media",
+              "hallazgo": "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo. El video finaliza con un 'READY SET Ford' y el logo de la marca.",
+              "evidencia": {
+                "segment_id": "13",
+                "descripcion": "El icónico logotipo de Ford, un 'Ford' blanco en cursiva encerrado en un óvalo, sobre un fondo azul profundo.",
+                "timestamp_s": 29,
+                "tags": [
+                  "Branding",
+                  "Logotipo",
+                  "Marca"
+                ]
+              },
+              "insight": "En estos corredores automotrices, la audiencia está más predispuesta a la consideración de compra. Reforzar la marca y la ubicación de los concesionarios de manera temprana y clara puede capitalizar el interés generado por la narrativa de aventura del video, guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+              "oportunidad": "Explorar adaptaciones que integren el branding de Ford de manera más temprana y visible, y que dirijan de forma explícita a los puntos de venta o información adicional."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-02",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Marca y Concesionario",
+              "descripcion": "Copy: “Ford Explorer: La aventura te espera. Encuentra tu concesionario.” · CTA: Visita tu concesionario Ford · Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T02",
+            "territorio_nombre": "Corredores Automotrices Estratégicos",
+            "opportunity_detected": true,
+            "opportunity_summary": "En este territorio, la audiencia está predispuesta a la consideración de compra. La oportunidad es reforzar la marca y la dirección hacia los puntos de venta de manera clara y prominente, capitalizando el interés generado por la narrativa de aventura del video y guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+            "adaptation_dimensions": [
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite integrar el branding de Ford de manera temprana y visible en el perímetro del video, junto con un CTA explícito que dirija a los puntos de venta o información adicional, sin interrumpir la visualización del contenido aspiracional. Esto aborda la debilidad de la visibilidad tardía de la marca y la necesidad de una dirección clara para la consideración.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque en estos corredores automotrices, la audiencia busca información sobre dónde adquirir el vehículo. Reforzar la marca y proporcionar un CTA directo hacia los puntos de venta capitaliza el interés generado por el video.",
+            "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+            "cta": "Visita tu concesionario Ford",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Marca y Concesionario",
+                "dimension": "enfasis_en_beneficios",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante todo el video, especialmente en las escenas donde el Ford Explorer es protagonista (escenas 3, 4, 9, 10, 12). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco). En la parte superior, se mostrará el logo de Ford de manera prominente. En el lateral derecho, un pequeño mapa estilizado o un ícono de ubicación. El texto 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.' se ubicará en la parte inferior del lienzo, con el CTA 'Visita tu concesionario Ford' en un botón claro en la esquina inferior derecha. Se puede considerar un QR code en una esquina para dirigir a la web de concesionarios, sujeto a validación de URL y tracking.",
+                "elementos_incorporar": [
+                  "Logo de Ford (prominente)",
+                  "Texto: 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.'",
+                  "CTA: 'Visita tu concesionario Ford'",
+                  "Ícono de ubicación o mapa estilizado",
+                  "QR code (sujeto a validación de URL y tracking)"
+                ],
+                "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+                "cta": "Visita tu concesionario Ford",
+                "justificacion": "Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+                "consideraciones": "Si se incluye QR, se requiere URL de destino confirmada y definición del responsable del tracking. Asegurar que el CTA sea claro y visible sin competir con el video."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+                "El video finaliza con un 'READY SET Ford' y el logo de la marca."
+              ],
+              "territorial_signals": [
+                "Áreas con una alta concentración de agencias, talleres y estaciones automotrices.",
+                "Zonas con infraestructura automotriz robusta y esencial para la decisión de compra y mantenimiento del vehículo."
+              ],
+              "brief_signals": [
+                "Objetivo de negocio: Incrementar consideración",
+                "Objetivo de campaña: Reconocimiento (Awareness)"
+              ]
+            },
+            "limitations": []
+          }
+        },
+        {
+          "territorio_id": "T03",
+          "nombre": "Entornos Residenciales y de Abasto Diario",
+          "resumen": "Este territorio abarca zonas residenciales consolidadas y corredores de abasto cotidiano, donde las familias realizan sus actividades diarias. La inclusión de este territorio es fundamental porque el Ford Explorer, además de ser un vehículo para la aventura, es también un coche familiar para el día a día. La presencia de familias en el video utilizando el Explorer en un contexto de viaje, sugiere que el vehículo se integra en la vida hogareña y sus necesidades. Municipios como Juárez y Guadalupe en Nuevo León, o Papantla en Veracruz, representan estas áreas donde la vida familiar y las rutinas diarias son el foco.",
+          "caracteristicas_clave": [
+            {
+              "icono": "home",
+              "titulo": "Zonas Habitacionales Consolidadas",
+              "descripcion": "Áreas con una alta densidad de viviendas y una vida comunitaria activa, donde las familias residen y desarrollan su día a día."
+            },
+            {
+              "icono": "shopping_cart",
+              "titulo": "Corredores de Abasto Cotidiano",
+              "descripcion": "Presencia de supermercados, tiendas de conveniencia y otros servicios esenciales que forman parte de la rutina diaria de las familias."
+            }
+          ],
+          "indicadores_cualitativos": [
+            {
+              "etiqueta": "Afinidad con la categoría",
+              "nivel": 4
+            },
+            {
+              "etiqueta": "Relevancia para la Vida Diaria",
+              "nivel": 4
+            }
+          ],
+          "temas_mapa": [
+            "JUAREZ",
+            "GUADALUPE",
+            "PAPANTLA",
+            "GARCIA",
+            "KANASIN",
+            "CADEREYTA JIMENEZ",
+            "GENERAL ESCOBEDO",
+            "JUAREZ"
+          ],
+          "oportunidades": [
+            {
+              "id": "Oportunidad-03",
+              "titulo": "Integración del Explorer en la Vida Familiar",
+              "descripcion": "Mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades diarias de una familia, ofreciendo confort y funcionalidad.",
+              "relevancia": "Alta",
+              "hallazgo": "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura, y se observa a una familia dentro del coche.",
+              "evidencia": {
+                "segment_id": "7",
+                "descripcion": "Dos niñas pequeñas están sentadas en el asiento trasero del Ford Explorer rojo, mirando por la ventana con expresiones de asombro y emoción.",
+                "timestamp_s": 15.8,
+                "tags": [
+                  "Familia",
+                  "Niños",
+                  "Interior del coche",
+                  "Comodidad"
+                ]
+              },
+              "insight": "En estos entornos residenciales, la audiencia valora la versatilidad de un vehículo que no solo sirva para escapadas, sino que también ofrezca seguridad, espacio y confort para las rutinas familiares. El Ford Explorer puede ser presentado como el compañero ideal para ambos mundos.",
+              "oportunidad": "Explorar creativamente cómo el Ford Explorer se integra en la vida cotidiana de las familias, destacando su comodidad y funcionalidad para el transporte diario, además de sus capacidades para la aventura."
+            }
+          ],
+          "adaptaciones": [
+            {
+              "oportunidad_id": "Oportunidad-03",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "titulo": "Lienzo de Confort Familiar y Versatilidad",
+              "descripcion": "Copy: “Ford Explorer: Comodidad y aventura para tu familia, cada día.” · CTA: Conoce tu Explorer · Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+              "formato": "canvas",
+              "ideal_para": [
+                "Contexto Territorial",
+                "Relevancia Local"
+              ]
+            }
+          ],
+          "creative_adaptation": {
+            "territorio_id": "T03",
+            "territorio_nombre": "Entornos Residenciales y de Abasto Diario",
+            "opportunity_detected": true,
+            "opportunity_summary": "Este territorio abarca zonas residenciales donde las familias realizan sus actividades diarias. La oportunidad es mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades cotidianas de una familia, ofreciendo confort y funcionalidad para ambos mundos.",
+            "adaptation_dimensions": [
+              "contextualizacion_ocasion_uso",
+              "enfasis_en_beneficios",
+              "adaptacion_cta"
+            ],
+            "selected_format": "canvas",
+            "format_rationale": "El formato Canvas es ideal para este territorio porque permite contextualizar el Ford Explorer no solo como un vehículo de aventura, sino también como una solución práctica y cómoda para la vida diaria familiar. El lienzo perimetral puede destacar características de confort y seguridad relevantes para el uso cotidiano, sin distraer de las escenas de aventura que generan aspiración.",
+            "tipo": "ADAPT",
+            "intervencion": "personalize",
+            "ideal_para": [
+              "Contexto Territorial",
+              "Relevancia Local"
+            ],
+            "rationale": "La adaptación es pertinente porque resalta la versatilidad del Ford Explorer para las familias en su vida diaria, además de sus capacidades para la aventura, lo cual es un factor clave de decisión en entornos residenciales.",
+            "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+            "cta": "Conoce tu Explorer",
+            "adaptation_proposals": [
+              {
+                "titulo": "Lienzo de Confort Familiar y Versatilidad",
+                "dimension": "contextualizacion_ocasion_uso",
+                "tipo": "ADAPT",
+                "intervencion": "personalize",
+                "escena_y_ubicacion": "Durante las escenas que muestran a la familia dentro del vehículo (escenas 2 y 7), y aquellas que sugieren su uso tanto en aventura como en un contexto más amplio (escenas 5 y 11). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+                "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un diseño limpio y moderno. En la parte superior, se integrará el logo de Ford. En el lateral derecho, una imagen o ícono que represente confort interior o espacio (como la escena 7 de los niños en el asiento trasero). El texto 'Ford Explorer: Comodidad y aventura para tu familia, cada día.' se ubicará en la parte inferior del lienzo, con el CTA 'Conoce tu Explorer' en un botón visible en la esquina inferior derecha.",
+                "elementos_incorporar": [
+                  "Logo de Ford",
+                  "Imagen/ícono de confort interior o espacio (basado en escena 7)",
+                  "Texto: 'Ford Explorer: Comodidad y aventura para tu familia, cada día.'",
+                  "CTA: 'Conoce tu Explorer'"
+                ],
+                "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+                "cta": "Conoce tu Explorer",
+                "justificacion": "Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+                "consideraciones": "Asegurar que el diseño del lienzo sea coherente con el tono 'Cercano, Confiable' de la marca y que los elementos visuales no sobrecarguen el espacio."
+              }
+            ],
+            "evidence_used": {
+              "video_signals": [
+                "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+                "Se observa a una familia dentro del coche (escena 7)."
+              ],
+              "territorial_signals": [
+                "Zonas habitacionales consolidadas y corredores de abasto cotidiano.",
+                "Áreas donde las familias residen y desarrollan su día a día."
+              ],
+              "brief_signals": [
+                "Objetivo de negocio: Incrementar consideración",
+                "Audiencia: Adultos 30 - 70 años",
+                "Tono: Cercano, Confiable"
+              ]
+            },
+            "limitations": []
+          }
+        }
+      ]
+    },
+    "testing_framework": {
+      "testing_framework": [
+        {
+          "recomendacion": "Evaluar el impacto del Canvas en la retención de marca y la consideración del producto en territorios de aventura.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Aventura Familiar' en T01",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Aventura Familiar' en el territorio 'Escapadas y Cultura al Aire Libre' (T01) incrementará el Ad Recall y la Consideración de marca en comparación con el Vídeo Máster, al reforzar la conexión emocional con la aventura familiar y el Ford Explorer de manera continua.",
+          "metricas_exito": [
+            "Ad Recall",
+            "Consideración de marca",
+            "VTR"
+          ]
+        },
+        {
+          "recomendacion": "Medir la efectividad del Canvas para dirigir al usuario a la acción de búsqueda de concesionarios en zonas automotrices.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Marca y Concesionario' en T02",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Marca y Concesionario' en el territorio 'Corredores Automotrices Estratégicos' (T02) resultará en un CTR más alto hacia la búsqueda de concesionarios y una mayor Intención de compra en comparación con el Vídeo Máster, al integrar el branding y un CTA directo de forma prominente y temprana.",
+          "metricas_exito": [
+            "CTR",
+            "Intención de compra",
+            "VTR"
+          ]
+        },
+        {
+          "recomendacion": "Comparar el impacto del Canvas en la percepción de versatilidad del Ford Explorer en entornos residenciales.",
+          "variante": "Vídeo Máster vs Adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en T03",
+          "formato": "canvas",
+          "hipotesis": "La adaptación Canvas 'Lienzo de Confort Familiar y Versatilidad' en el territorio 'Entornos Residenciales y de Abasto Diario' (T03) mejorará la Consideración de marca y la percepción de versatilidad del Ford Explorer para el uso diario y la aventura, en comparación con el Vídeo Máster, al destacar la comodidad y funcionalidad familiar de forma contextualizada.",
+          "metricas_exito": [
+            "Consideración de marca",
+            "Ad Recall",
+            "VTR"
+          ]
+        }
+      ]
+    },
+    "geokey_p75": {
+      "country_code": "MX",
+      "country_name": "México",
+      "selection_mode": "ai_video_context",
+      "selection_rationale": "Las categorías seleccionadas reflejan la narrativa de aventura, exploración y uso familiar del Ford Explorer, así como la necesidad de puntos de venta y servicio para el vehículo. Se priorizan los entornos naturales y de recreación que el vehículo permite explorar, junto con la infraestructura automotriz esencial.",
+      "selected_axes": [
+        {
+          "id": "OP4_ESCAPADA_CULTURA",
+          "shortLabel": "Aventura, Deporte y Cultura",
+          "displayName": "Parques, Clubes Deportivos y Entorno Cultural",
+          "reason": "El video muestra consistentemente paisajes naturales, montañas, desiertos y la interacción de una familia con estos entornos (escenas 1, 3, 4, 5, 6, 8, 10, 11, 12), lo que se alinea con 'Parques, Clubes Deportivos y Entorno Cultural' que incluye áreas verdes y recreación. El producto, Ford Explorer, está diseñado para este tipo de escapadas."
+        },
+        {
+          "id": "OP2_ADQUISICION_AUTO",
+          "shortLabel": "Corredor Automotriz",
+          "displayName": "Agencias, Talleres y Estaciones Automotrices",
+          "reason": "Aunque el video se centra en la aventura, el objetivo de la campaña es 'Incrementar consideración' y 'Reconocimiento (Awareness)' para el Ford Explorer. Para que la consideración se traduzca en acción, es fundamental que la audiencia sepa dónde adquirir y mantener el vehículo. Esta categoría representa los puntos de venta y servicio necesarios para un producto automotriz como el Ford Explorer."
+        },
+        {
+          "id": "OP3_RESIDENCIAL_CONFORT",
+          "shortLabel": "Residencial y Hogar",
+          "displayName": "Entorno Residencial Consolidado y Abasto Diario",
+          "reason": "El video presenta una familia (escenas 2, 5, 7, 11) utilizando el Ford Explorer, sugiriendo que es un vehículo para la vida cotidiana y las escapadas familiares. Esto conecta con 'Entorno Residencial Consolidado y Abasto Diario', ya que el vehículo se integra en la vida de los hogares y sus necesidades diarias, además de sus aventuras."
+        }
+      ],
+      "overture_release": "2026-10-21.0",
+      "quantile": 0.75,
+      "summary": {
+        "total_geokeys": 13180,
+        "geokeys_eliminados": 0,
+        "si_oportunidad": 3359,
+        "si_oportunidad_pct": 25.49,
+        "video_master": 9821,
+        "video_master_pct": 74.51,
+        "prioridad_estrato_en_oportunidad": 465,
+        "target_estratos": [
+          "AB",
+          "C+"
+        ],
+        "cobertura_db": {
+          "encontrados_en_db": 13180,
+          "faltantes_en_db": 0,
+          "cobertura_pct": 100
+        },
+        "desglose_master": {
+          "U1_SIN_COBERTURA_API": 733,
+          "U2_BAJA_DENSIDAD_MUESTRAL": 3611,
+          "U3_ENTORNO_RURAL_AGRICOLA": 1556,
+          "U4_URBANO_COMUN_SIN_PICO_P75": 3921
+        },
+        "conteo_por_oportunidad": {
+          "OP4_ESCAPADA_CULTURA": {
+            "total": 1569,
+            "principal": 1346
+          },
+          "OP2_ADQUISICION_AUTO": {
+            "total": 1348,
+            "principal": 1205
+          },
+          "OP3_RESIDENCIAL_CONFORT": {
+            "total": 961,
+            "principal": 808
+          }
+        }
+      },
+      "thresholds_p75_p50": {
+        "OP4_ESCAPADA_CULTURA_share_pct": {
+          "p75": 12.5,
+          "p50": 9.12
+        },
+        "OP4_ESCAPADA_CULTURA_dens_km2": {
+          "p75": 5.24,
+          "p50": 1.67
+        },
+        "OP4_ESCAPADA_CULTURA_land_use_km2": {
+          "p75": 2.69,
+          "p50": 0.98
+        },
+        "OP2_ADQUISICION_AUTO_share_pct": {
+          "p75": 5.56,
+          "p50": 3.49
+        },
+        "OP2_ADQUISICION_AUTO_dens_km2": {
+          "p75": 2.29,
+          "p50": 0.64
+        },
+        "OP3_RESIDENCIAL_CONFORT_share_pct": {
+          "p75": 8.7,
+          "p50": 5.95
+        },
+        "OP3_RESIDENCIAL_CONFORT_dens_km2": {
+          "p75": 3.68,
+          "p50": 1.15
+        },
+        "OP3_RESIDENCIAL_CONFORT_land_use_km2": {
+          "p75": 0.67,
+          "p50": 0.33
+        }
+      },
+      "opportunities": [
+        {
+          "territorio_id": "T01",
+          "opportunity_id": "OP4_ESCAPADA_CULTURA",
+          "nombre": "Parques, Clubes Deportivos y Entorno Cultural",
+          "descripcion": "Áreas verdes, clubes deportivos, museos y espacios de entretenimiento/fin de semana.",
+          "total_geokeys_total": 1569,
+          "total_geokeys_principal": 1346,
+          "geokeys_prioridad_estrato": 212,
+          "audiencia_adultos": 14141555,
+          "coordenada_central": "20.5592, -98.8419",
+          "top_municipios": [
+            {
+              "estado": "QUINTANA ROO",
+              "municipio": "COZUMEL",
+              "geokeys": 10,
+              "adultos": 83977,
+              "total_municipio_geokeys": 11,
+              "afinidad_pct": 90.9
+            },
+            {
+              "estado": "QUINTANA ROO",
+              "municipio": "BENITO JUAREZ",
+              "geokeys": 22,
+              "adultos": 427640,
+              "total_municipio_geokeys": 58,
+              "afinidad_pct": 37.9
+            },
+            {
+              "estado": "TAMAULIPAS",
+              "municipio": "VICTORIA",
+              "geokeys": 12,
+              "adultos": 165472,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 46.2
+            },
+            {
+              "estado": "CIUDAD DE MEXICO",
+              "municipio": "XOCHIMILCO",
+              "geokeys": 9,
+              "adultos": 217257,
+              "total_municipio_geokeys": 17,
+              "afinidad_pct": 52.9
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "NAUCALPAN DE JUAREZ",
+              "geokeys": 10,
+              "adultos": 534930,
+              "total_municipio_geokeys": 21,
+              "afinidad_pct": 47.6
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "TEXCOCO",
+              "geokeys": 12,
+              "adultos": 89869,
+              "total_municipio_geokeys": 31,
+              "afinidad_pct": 38.7
+            },
+            {
+              "estado": "GUERRERO",
+              "municipio": "ACAPULCO DE JUAREZ",
+              "geokeys": 17,
+              "adultos": 267763,
+              "total_municipio_geokeys": 67,
+              "afinidad_pct": 25.4
+            },
+            {
+              "estado": "MEXICO",
+              "municipio": "ECATEPEC DE MORELOS",
+              "geokeys": 10,
+              "adultos": 615803,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 38.5
+            }
+          ],
+          "top_marcas": [
+            "Condominio Villas Golf Diamante 1 Uno",
+            "Moto G Copainalá",
+            "Harmon Hall",
+            "Smart Fit Perú",
+            "Ancona Autopartes",
+            "GOmart",
+            "Dollar Car Rental",
+            "Sanborns",
+            "Tiendas 3B",
+            "Yastás"
+          ],
+          "ejemplos_negocios": [
+            "Hacienda de Letras",
+            "Jardín de fiestas  Retoño",
+            "Vinos Hacienda de Letras",
+            "Viña Las Cruces",
+            "Hacienda Ridvan",
+            "Shell",
+            "Farmacia La Santa Cruz",
+            "Mueblería Leo"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 12.50% (P50 9.12%) | Densidad >= 5.24/km²",
+          "total_hexagonos_primarios": 1346
+        },
+        {
+          "territorio_id": "T02",
+          "opportunity_id": "OP2_ADQUISICION_AUTO",
+          "nombre": "Agencias, Talleres y Estaciones Automotrices",
+          "descripcion": "Alta concentración de concesionarios, talleres especializados y gasolineras.",
+          "total_geokeys_total": 1348,
+          "total_geokeys_principal": 1205,
+          "geokeys_prioridad_estrato": 206,
+          "audiencia_adultos": 23799132,
+          "coordenada_central": "22.4352, -101.9269",
+          "top_municipios": [
+            {
+              "estado": "BAJA CALIFORNIA",
+              "municipio": "MEXICALI",
+              "geokeys": 41,
+              "adultos": 719337,
+              "total_municipio_geokeys": 108,
+              "afinidad_pct": 38
+            },
+            {
+              "estado": "SONORA",
+              "municipio": "SAN LUIS RIO COLORADO",
+              "geokeys": 16,
+              "adultos": 155542,
+              "total_municipio_geokeys": 26,
+              "afinidad_pct": 61.5
+            },
+            {
+              "estado": "PUEBLA",
+              "municipio": "PUEBLA",
+              "geokeys": 23,
+              "adultos": 843802,
+              "total_municipio_geokeys": 66,
+              "afinidad_pct": 34.8
+            },
+            {
+              "estado": "BAJA CALIFORNIA",
+              "municipio": "TIJUANA",
+              "geokeys": 27,
+              "adultos": 775186,
+              "total_municipio_geokeys": 92,
+              "afinidad_pct": 29.3
+            },
+            {
+              "estado": "JALISCO",
+              "municipio": "SAN PEDRO TLAQUEPAQUE",
+              "geokeys": 11,
+              "adultos": 446007,
+              "total_municipio_geokeys": 18,
+              "afinidad_pct": 61.1
+            },
+            {
+              "estado": "GUANAJUATO",
+              "municipio": "LEON",
+              "geokeys": 20,
+              "adultos": 741726,
+              "total_municipio_geokeys": 76,
+              "afinidad_pct": 26.3
+            },
+            {
+              "estado": "QUERETARO",
+              "municipio": "QUERETARO",
+              "geokeys": 17,
+              "adultos": 562128,
+              "total_municipio_geokeys": 64,
+              "afinidad_pct": 26.6
+            },
+            {
+              "estado": "YUCATAN",
+              "municipio": "MERIDA",
+              "geokeys": 19,
+              "adultos": 390977,
+              "total_municipio_geokeys": 80,
+              "afinidad_pct": 23.8
+            }
+          ],
+          "top_marcas": [
+            "AutoZone",
+            "ARCO",
+            "Farmacon",
+            "OXXO",
+            "Farmacias Similares",
+            "Grupo Nitrogas",
+            "Alfonso R Bours SA de CV",
+            "Bajaj Atotonilco el Alto",
+            "Motel Capricho",
+            "Agua Toscana"
+          ],
+          "ejemplos_negocios": [
+            "Arechiga Tours",
+            "Shell",
+            "Base Drink Ags - Cajas de Bateo",
+            "Cyber Quetzaory",
+            "Cerrito de la Cruz",
+            "Cremería Aguascalientes",
+            "Barber Shop Los Buchones",
+            "Taqueria Pipe"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 5.56% (P50 3.49%) | Densidad >= 2.29/km²",
+          "total_hexagonos_primarios": 1205
+        },
+        {
+          "territorio_id": "T03",
+          "opportunity_id": "OP3_RESIDENCIAL_CONFORT",
+          "nombre": "Entorno Residencial Consolidado y Abasto Diario",
+          "descripcion": "Zonas habitacionales consolidadas y corredores de supermercados/abasto cotidiano.",
+          "total_geokeys_total": 961,
+          "total_geokeys_principal": 808,
+          "geokeys_prioridad_estrato": 47,
+          "audiencia_adultos": 10530474,
+          "coordenada_central": "24.1038, -102.0067",
+          "top_municipios": [
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "JUAREZ",
+              "geokeys": 12,
+              "adultos": 358678,
+              "total_municipio_geokeys": 20,
+              "afinidad_pct": 60
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GUADALUPE",
+              "geokeys": 10,
+              "adultos": 349564,
+              "total_municipio_geokeys": 18,
+              "afinidad_pct": 55.6
+            },
+            {
+              "estado": "VERACRUZ DE IGNACIO DE LA LLAVE",
+              "municipio": "PAPANTLA",
+              "geokeys": 8,
+              "adultos": 12583,
+              "total_municipio_geokeys": 13,
+              "afinidad_pct": 61.5
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GARCIA",
+              "geokeys": 11,
+              "adultos": 285570,
+              "total_municipio_geokeys": 25,
+              "afinidad_pct": 44
+            },
+            {
+              "estado": "YUCATAN",
+              "municipio": "KANASIN",
+              "geokeys": 5,
+              "adultos": 84405,
+              "total_municipio_geokeys": 9,
+              "afinidad_pct": 55.6
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "CADEREYTA JIMENEZ",
+              "geokeys": 6,
+              "adultos": 86689,
+              "total_municipio_geokeys": 13,
+              "afinidad_pct": 46.2
+            },
+            {
+              "estado": "NUEVO LEON",
+              "municipio": "GENERAL ESCOBEDO",
+              "geokeys": 7,
+              "adultos": 277456,
+              "total_municipio_geokeys": 20,
+              "afinidad_pct": 35
+            },
+            {
+              "estado": "CHIHUAHUA",
+              "municipio": "JUAREZ",
+              "geokeys": 15,
+              "adultos": 329756,
+              "total_municipio_geokeys": 93,
+              "afinidad_pct": 16.1
+            }
+          ],
+          "top_marcas": [
+            "Bodega Sumerca",
+            "Farmacia Santa María Ojuelos",
+            "Carniceria Maria Cristina",
+            "CHIPS",
+            "Funeraria Dávila",
+            "Pizza Deprizza",
+            "Super Gutiérrez",
+            "clip",
+            "Hello Sushi",
+            "Cardenas Alimentos SA de CV"
+          ],
+          "ejemplos_negocios": [
+            "Lina's Café Bar",
+            "MoneyGram",
+            "Dr.Yabal Oliva",
+            "Taqueria La Michoacana",
+            "Abarrotes Los Peques",
+            "Presidencia Municipal de Tepezalá",
+            "Observatorio - Planetario Hipatia de Tepezalá",
+            "El Minero"
+          ],
+          "umbral_p75_resumen": "P75 Share >= 8.70% (P50 5.95%) | Densidad >= 3.68/km²",
+          "total_hexagonos_primarios": 808
+        }
+      ]
+    },
+    "creative_adaptation": {
+      "framework_version": "ci-adtv-creative-adaptation-v2",
+      "summary": "Se han identificado oportunidades de adaptación para 3 territorios, los cuales utilizarán el formato Canvas. Ningún territorio permanecerá con el video máster original, ya que las oportunidades detectadas permiten una adaptación relevante para todos.",
+      "recommended_format": {
+        "format_id": "canvas",
+        "format_name": "Canvas",
+        "alignment_rationale": "El formato Canvas es el más adecuado para esta campaña porque permite ampliar la comunicación visual sin interrumpir la narrativa principal del video, lo cual es crucial dado que el video máster tiene un buen potencial de conexión emocional y una narrativa de aventura que no debe ser fragmentada. Este formato se alinea con el objetivo de negocio de 'Incrementar consideración' y el objetivo de campaña de 'Reconocimiento (Awareness)' al ofrecer un espacio adicional para destacar información clave de manera contextualizada y sin competir con el contenido principal. Resuelve la debilidad de la visibilidad tardía de la marca y la falta de diferenciación del producto, permitiendo integrar estos elementos de forma continua y prominente.",
+        "business_objective_fit": "Permite integrar de manera constante y visible elementos de marca, características del producto y llamados a la acción sin interrumpir la experiencia de visualización, lo que contribuye directamente a incrementar la consideración del Ford Explorer al mantener la marca y sus beneficios presentes a lo largo del video.",
+        "campaign_objective_fit": "Al ofrecer un lienzo perimetral para el branding y mensajes clave, el formato Canvas refuerza el reconocimiento de la marca Ford y el modelo Explorer, asegurando que la audiencia asocie la narrativa de aventura con el vehículo de manera continua y no solo al final del video.",
+        "abcd_alignment": "Capitaliza la fortaleza de la 'Connection' al mantener la narrativa emocional del video intacta, mientras aborda las debilidades de 'Branding' y 'Direction' al permitir la integración temprana y continua del logo de Ford, mensajes de producto y CTAs claros en el espacio perimetral, sin distraer de la acción principal del video."
+      },
+      "adaptations": [
+        {
+          "territorio_id": "T01",
+          "territorio_nombre": "Escapadas y Cultura al Aire Libre",
+          "opportunity_detected": true,
+          "opportunity_summary": "Existe una alta afinidad entre la narrativa de aventura familiar del video y las características de este territorio, que agrupa zonas con parques y entornos culturales. La oportunidad es resaltar cómo el Ford Explorer facilita estas experiencias de aventura y exploración para toda la familia en entornos naturales.",
+          "adaptation_dimensions": [
+            "contextualizacion_ocasion_uso",
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite enmarcar la narrativa de aventura del video con un lienzo de marca que resalta la capacidad del Ford Explorer para las escapadas familiares y la exploración, sin oscurecer las escenas de paisajes y la interacción familiar. Esto refuerza el mensaje de 'aventura y exploración' de manera continua.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque conecta directamente las escenas de aventura y familia del video con el estilo de vida de la audiencia en este territorio, enfatizando el Ford Explorer como el vehículo ideal para sus actividades al aire libre.",
+          "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+          "cta": "Explora tu próxima aventura",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Aventura Familiar",
+              "dimension": "contextualizacion_ocasion_uso",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante las escenas 3, 4, 5, 8, 10, 11 y 12, que muestran el Ford Explorer en paisajes desérticos y montañosos, y la familia interactuando con la naturaleza. El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un fondo sutil que evoque texturas naturales (arena, montaña). En la parte superior, se integrará el logo de Ford. En el lateral izquierdo, una imagen recortada del Ford Explorer en acción (tomada de la escena 3 o 4) y un pequeño ícono de familia. El texto 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.' se ubicará en la parte inferior del lienzo, con el CTA 'Explora tu próxima aventura' en un botón visible en la esquina inferior derecha.",
+              "elementos_incorporar": [
+                "Logo de Ford",
+                "Imagen del Ford Explorer (escena 3 o 4)",
+                "Texto: 'Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.'",
+                "CTA: 'Explora tu próxima aventura'"
+              ],
+              "creative_copy": "Ford Explorer: Tu compañero ideal para cada aventura familiar. Descubre más.",
+              "cta": "Explora tu próxima aventura",
+              "justificacion": "Conecta la capacidad aventurera del Ford Explorer con las actividades al aire libre que la audiencia de este territorio valora, utilizando imágenes del vehículo en entornos naturales y un mensaje que resalta la experiencia familiar.",
+              "consideraciones": "Asegurar que el fondo del lienzo no compita visualmente con el video y que los textos sean legibles en todo momento."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "Narrativa de aventura y exploración familiar.",
+              "Conexión emocional a través de la gente.",
+              "Escenas diversas de paisajes de México.",
+              "Destaca el Ford Explorer en acción."
+            ],
+            "territorial_signals": [
+              "Zonas con alta concentración de parques, clubes deportivos y entornos culturales.",
+              "Áreas que atraen a familias para escapadas de fin de semana y vacaciones."
+            ],
+            "brief_signals": [
+              "Objetivo de campaña: Reconocimiento (Awareness)",
+              "Audiencia: Adultos 30 - 70 años",
+              "Tono: Cercano, Confiable"
+            ]
+          },
+          "limitations": []
+        },
+        {
+          "territorio_id": "T02",
+          "territorio_nombre": "Corredores Automotrices Estratégicos",
+          "opportunity_detected": true,
+          "opportunity_summary": "En este territorio, la audiencia está predispuesta a la consideración de compra. La oportunidad es reforzar la marca y la dirección hacia los puntos de venta de manera clara y prominente, capitalizando el interés generado por la narrativa de aventura del video y guiando al consumidor hacia el siguiente paso en su viaje de compra.",
+          "adaptation_dimensions": [
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite integrar el branding de Ford de manera temprana y visible en el perímetro del video, junto con un CTA explícito que dirija a los puntos de venta o información adicional, sin interrumpir la visualización del contenido aspiracional. Esto aborda la debilidad de la visibilidad tardía de la marca y la necesidad de una dirección clara para la consideración.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque en estos corredores automotrices, la audiencia busca información sobre dónde adquirir el vehículo. Reforzar la marca y proporcionar un CTA directo hacia los puntos de venta capitaliza el interés generado por el video.",
+          "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+          "cta": "Visita tu concesionario Ford",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Marca y Concesionario",
+              "dimension": "enfasis_en_beneficios",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante todo el video, especialmente en las escenas donde el Ford Explorer es protagonista (escenas 3, 4, 9, 10, 12). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco). En la parte superior, se mostrará el logo de Ford de manera prominente. En el lateral derecho, un pequeño mapa estilizado o un ícono de ubicación. El texto 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.' se ubicará en la parte inferior del lienzo, con el CTA 'Visita tu concesionario Ford' en un botón claro en la esquina inferior derecha. Se puede considerar un QR code en una esquina para dirigir a la web de concesionarios, sujeto a validación de URL y tracking.",
+              "elementos_incorporar": [
+                "Logo de Ford (prominente)",
+                "Texto: 'Ford Explorer: La aventura te espera. Encuentra tu concesionario.'",
+                "CTA: 'Visita tu concesionario Ford'",
+                "Ícono de ubicación o mapa estilizado",
+                "QR code (sujeto a validación de URL y tracking)"
+              ],
+              "creative_copy": "Ford Explorer: La aventura te espera. Encuentra tu concesionario.",
+              "cta": "Visita tu concesionario Ford",
+              "justificacion": "Refuerza la visibilidad de la marca y guía al usuario hacia el siguiente paso en la consideración de compra, aprovechando el interés generado por la narrativa de aventura del video.",
+              "consideraciones": "Si se incluye QR, se requiere URL de destino confirmada y definición del responsable del tracking. Asegurar que el CTA sea claro y visible sin competir con el video."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "El branding de Ford no aparece prominentemente dentro de los primeros 5 segundos y se basa principalmente en la visualización del vehículo.",
+              "El video finaliza con un 'READY SET Ford' y el logo de la marca."
+            ],
+            "territorial_signals": [
+              "Áreas con una alta concentración de agencias, talleres y estaciones automotrices.",
+              "Zonas con infraestructura automotriz robusta y esencial para la decisión de compra y mantenimiento del vehículo."
+            ],
+            "brief_signals": [
+              "Objetivo de negocio: Incrementar consideración",
+              "Objetivo de campaña: Reconocimiento (Awareness)"
+            ]
+          },
+          "limitations": []
+        },
+        {
+          "territorio_id": "T03",
+          "territorio_nombre": "Entornos Residenciales y de Abasto Diario",
+          "opportunity_detected": true,
+          "opportunity_summary": "Este territorio abarca zonas residenciales donde las familias realizan sus actividades diarias. La oportunidad es mostrar cómo el Ford Explorer se adapta tanto a las aventuras como a las necesidades cotidianas de una familia, ofreciendo confort y funcionalidad para ambos mundos.",
+          "adaptation_dimensions": [
+            "contextualizacion_ocasion_uso",
+            "enfasis_en_beneficios",
+            "adaptacion_cta"
+          ],
+          "selected_format": "canvas",
+          "format_rationale": "El formato Canvas es ideal para este territorio porque permite contextualizar el Ford Explorer no solo como un vehículo de aventura, sino también como una solución práctica y cómoda para la vida diaria familiar. El lienzo perimetral puede destacar características de confort y seguridad relevantes para el uso cotidiano, sin distraer de las escenas de aventura que generan aspiración.",
+          "tipo": "ADAPT",
+          "intervencion": "personalize",
+          "ideal_para": [
+            "Contexto Territorial",
+            "Relevancia Local"
+          ],
+          "rationale": "La adaptación es pertinente porque resalta la versatilidad del Ford Explorer para las familias en su vida diaria, además de sus capacidades para la aventura, lo cual es un factor clave de decisión en entornos residenciales.",
+          "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+          "cta": "Conoce tu Explorer",
+          "adaptation_proposals": [
+            {
+              "titulo": "Lienzo de Confort Familiar y Versatilidad",
+              "dimension": "contextualizacion_ocasion_uso",
+              "tipo": "ADAPT",
+              "intervencion": "personalize",
+              "escena_y_ubicacion": "Durante las escenas que muestran a la familia dentro del vehículo (escenas 2 y 7), y aquellas que sugieren su uso tanto en aventura como en un contexto más amplio (escenas 5 y 11). El lienzo de Canvas se ubicará en el perímetro del video, respetando las áreas seguras y la acción principal.",
+              "construccion_diseno": "El lienzo perimetral del Canvas utilizará la paleta de colores de Ford (azul y blanco) con un diseño limpio y moderno. En la parte superior, se integrará el logo de Ford. En el lateral derecho, una imagen o ícono que represente confort interior o espacio (como la escena 7 de los niños en el asiento trasero). El texto 'Ford Explorer: Comodidad y aventura para tu familia, cada día.' se ubicará en la parte inferior del lienzo, con el CTA 'Conoce tu Explorer' en un botón visible en la esquina inferior derecha.",
+              "elementos_incorporar": [
+                "Logo de Ford",
+                "Imagen/ícono de confort interior o espacio (basado en escena 7)",
+                "Texto: 'Ford Explorer: Comodidad y aventura para tu familia, cada día.'",
+                "CTA: 'Conoce tu Explorer'"
+              ],
+              "creative_copy": "Ford Explorer: Comodidad y aventura para tu familia, cada día.",
+              "cta": "Conoce tu Explorer",
+              "justificacion": "Destaca la funcionalidad del Ford Explorer para las rutinas diarias y el confort familiar, complementando la narrativa de aventura y haciéndolo relevante para la audiencia en entornos residenciales.",
+              "consideraciones": "Asegurar que el diseño del lienzo sea coherente con el tono 'Cercano, Confiable' de la marca y que los elementos visuales no sobrecarguen el espacio."
+            }
+          ],
+          "evidence_used": {
+            "video_signals": [
+              "El video presenta personas interactuando con el vehículo y la naturaleza, generando un vínculo emocional con la aventura.",
+              "Se observa a una familia dentro del coche (escena 7)."
+            ],
+            "territorial_signals": [
+              "Zonas habitacionales consolidadas y corredores de abasto cotidiano.",
+              "Áreas donde las familias residen y desarrollan su día a día."
+            ],
+            "brief_signals": [
+              "Objetivo de negocio: Incrementar consideración",
+              "Audiencia: Adultos 30 - 70 años",
+              "Tono: Cercano, Confiable"
+            ]
+          },
+          "limitations": []
+        }
+      ]
+    }
+  }
+}

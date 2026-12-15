@@ -42,6 +42,8 @@ export class TestingFrameworkSectionComponent {
   @Input() customMeasureDesc?: string;
   @Input() customKpis?: string[];
   @Input() customMethodologySteps?: MethodologyStepItem[];
+  @Input() hypothesisStatusLabel?: string;
+  @Input() mockupDisclaimer?: string | null;
 
   failedPreviews = new Set<string>();
 
