@@ -1589,6 +1589,10 @@ export class AppComponent {
       copy: string;
       cta: string;
       escenaYUbicacion?: string;
+      segmentId?: string;
+      timestampS?: number;
+      sceneThumbnailUrl?: string;
+      sceneTimeLabel?: string;
       construccionDiseno?: string;
       elementosIncorporar?: string[];
       justificacion: string;
@@ -4172,6 +4176,10 @@ export class AppComponent {
       copy: string;
       cta: string;
       escenaYUbicacion?: string;
+      segmentId?: string;
+      timestampS?: number;
+      sceneThumbnailUrl?: string;
+      sceneTimeLabel?: string;
       construccionDiseno?: string;
       elementosIncorporar?: string[];
       justificacion: string;
@@ -4215,6 +4223,10 @@ export class AppComponent {
         copy: string;
         cta: string;
         escenaYUbicacion?: string;
+        segmentId?: string;
+        timestampS?: number;
+        sceneThumbnailUrl?: string;
+        sceneTimeLabel?: string;
         construccionDiseno?: string;
         elementosIncorporar?: string[];
         justificacion: string;
@@ -4224,6 +4236,13 @@ export class AppComponent {
       if (opportunityDetected) {
         if (ca?.adaptation_proposals && ca.adaptation_proposals.length > 0) {
           const p = ca.adaptation_proposals[0];
+          const segId = p.segment_id != null && String(p.segment_id).trim() ? String(p.segment_id).trim() : undefined;
+          const ts = p.timestamp_s != null && !isNaN(Number(p.timestamp_s)) ? Number(p.timestamp_s) : undefined;
+          const sceneThumbnailUrl =
+            segId !== undefined || ts !== undefined
+              ? this.getScreenshotForTimestamp(ts ?? 0, segId ? { segment_id: segId } : undefined)
+              : '';
+          const sceneTimeLabel = ts !== undefined ? this.formatSeconds(ts) : '';
           possibleAdaptations = [
             {
               numberLabel: '01',
@@ -4233,6 +4252,10 @@ export class AppComponent {
               copy: p.creative_copy || ca.creative_copy || '',
               cta: p.cta || ca.cta || '',
               escenaYUbicacion: p.escena_y_ubicacion || p.integracion_audiovisual || p.momento_sugerido || '',
+              segmentId: segId,
+              timestampS: ts,
+              sceneThumbnailUrl: sceneThumbnailUrl || undefined,
+              sceneTimeLabel: sceneTimeLabel || undefined,
               construccionDiseno: p.construccion_diseno || p.propuesta_creativa || ca.format_rationale || '',
               elementosIncorporar: Array.isArray(p.elementos_incorporar) ? p.elementos_incorporar : [],
               justificacion: p.justificacion || ca.rationale || '',
@@ -5453,15 +5476,20 @@ export class AppComponent {
               new Promise<void>(resolve => setTimeout(resolve, 6000)),
             ]);
           }
-          const escenasParaGeo = (this.avSegments || []).map((seg: any) => ({
-            segment_id: String(seg.av_segment_id ?? ''),
-            start_s: Number(seg.start_s ?? 0),
-            end_s: Number(seg.end_s ?? 0),
-            descripcion_visual: String(seg.description || '').trim(),
-            dialogo: Array.isArray(seg.transcript)
-              ? seg.transcript.join(' ').trim()
-              : String(seg.transcript || '').trim(),
-          }));
+          const escenasParaGeo = (this.avSegments || []).map((seg: any) => {
+            const startS = Number(seg.start_s ?? 0);
+            const endS = Number(seg.end_s ?? 0);
+            return {
+              segment_id: String(seg.av_segment_id ?? ''),
+              start_s: Number(startS.toFixed(1)),
+              end_s: Number(endS.toFixed(1)),
+              rango_tiempo: `${this.formatSeconds(startS)}-${this.formatSeconds(endS)}`,
+              descripcion_visual: String(seg.description || '').trim(),
+              dialogo: Array.isArray(seg.transcript)
+                ? seg.transcript.join(' ').trim()
+                : String(seg.transcript || '').trim(),
+            };
+          });
           const p75Result = await firstValueFrom(
             this.apiCallsService.classifyGeokeys({
               country: this.country || 'México',
@@ -5513,15 +5541,20 @@ export class AppComponent {
           this.geoP75PayloadJson = JSON.stringify(geoP75SummaryPayload, null, 2);
 
           // 4.2 Enviar contexto real + descripciones exactas de cada escena del video a Vertex AI
-          const escenasDelVideo = (this.avSegments || []).map((seg: any) => ({
-            segment_id: String(seg.av_segment_id ?? ''),
-            start_s: Number(seg.start_s ?? 0),
-            end_s: Number(seg.end_s ?? 0),
-            descripcion_visual: String(seg.description || '').trim(),
-            dialogo: Array.isArray(seg.transcript)
-              ? seg.transcript.join(' ').trim()
-              : String(seg.transcript || '').trim(),
-          }));
+          const escenasDelVideo = (this.avSegments || []).map((seg: any) => {
+            const startS = Number(seg.start_s ?? 0);
+            const endS = Number(seg.end_s ?? 0);
+            return {
+              segment_id: String(seg.av_segment_id ?? ''),
+              start_s: Number(startS.toFixed(1)),
+              end_s: Number(endS.toFixed(1)),
+              rango_tiempo: `${this.formatSeconds(startS)}-${this.formatSeconds(endS)}`,
+              descripcion_visual: String(seg.description || '').trim(),
+              dialogo: Array.isArray(seg.transcript)
+                ? seg.transcript.join(' ').trim()
+                : String(seg.transcript || '').trim(),
+            };
+          });
           const contextParcial = JSON.stringify({
             meta: this.compassData!.meta,
             contexto_campania: this.compassData!.contexto_campania,
