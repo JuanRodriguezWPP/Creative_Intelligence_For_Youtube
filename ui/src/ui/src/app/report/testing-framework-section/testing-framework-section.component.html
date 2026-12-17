@@ -8,6 +8,10 @@
       <h2 id="testing-framework-title" class="v2-section-title">{{ customTitle || 'Testing Framework' }}</h2>
       <p class="v2-section-sub">{{ customSubtitle || 'De la decisión al aprendizaje.' }}</p>
       <p class="v2-section-desc">{{ customDesc || 'Metodología transversal para validar las oportunidades creativas identificadas por Creative Intelligence mediante experimentación, medición y aprendizaje.' }}</p>
+      <div *ngIf="hypothesisStatusLabel || mockupDisclaimer" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+        <span *ngIf="hypothesisStatusLabel" style="padding: 4px 10px; border-radius: 9999px; background: #EEF0FF; color: #5465FF; font-size: 11.5px; font-weight: 500;">{{ hypothesisStatusLabel }}</span>
+        <span *ngIf="mockupDisclaimer" style="padding: 4px 10px; border-radius: 9999px; background: #F4F6FC; color: #475569; font-size: 11.5px; font-weight: 500;">{{ mockupDisclaimer }}</span>
+      </div>
     </div>
   </header>
 
@@ -41,7 +45,7 @@
         {{ section.data?.tests?.length }} hipótesis prioritarias (Video Máster vs. Adaptación)
       </h3>
       <p style="margin: 0; font-size: 13.5px; color: rgba(0,0,80,0.68);">
-        Alineadas con el diagnóstico ABCD, la clasificación GeoKey P75 y las decisiones de Adaptación Creativa.
+        Alineadas con el diagnóstico ABCD, la inteligencia territorial y las decisiones de Adaptación Creativa.
       </p>
     </div>
 

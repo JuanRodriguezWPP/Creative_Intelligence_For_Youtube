@@ -1,6 +1,7 @@
 import { AvSegment, CreativeIntelligenceData } from '../api-calls/api-calls.service.interface';
+import fordExplorerRaw from './creative_intelligence_report.json';
 
-export type DemoScenarioId = 'full' | 'partial' | 'long_copy';
+export type DemoScenarioId = 'full' | 'ford_explorer_mx' | 'partial' | 'long_copy';
 
 export interface DemoScenarioBundle {
   id: DemoScenarioId;
@@ -54,7 +55,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
     campaignObjective: 'Reconocimiento (Awareness)',
     country: 'MX',
     videoPath: LOCAL_VIDEO,
-    thumbnail: `${THUMB_BASE}/1.jpg`,
+    thumbnail: `${THUMB_BASE}/4.jpg`,
     avSegments: [
       makeSegment('1', 0, 4, 1, 'Apertura urbana en movimiento con plano cerrado del vehículo y titular inicial.', 'La ciudad no se detiene, tu forma de moverte tampoco.'),
       makeSegment('2', 4, 10, 2, 'Transición al interior del vehículo destacando conectividad y confort silencioso.', 'Tecnología híbrida diseñada para cada trayecto diario.'),
@@ -120,7 +121,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
         ],
       },
       geo_intelligence: {
-        resumen_ejecutivo: 'El motor determinista P75/P50 identificó 3 clusters metropolitanos de alta concentración corporativa y residencial AB/C+ con fuerte afinidad a movilidad urbana.',
+        resumen_ejecutivo: 'Se identificaron oportunidades de adaptación contextual en tres áreas metropolitanas clave para conectar la propuesta de movilidad urbana con el entorno de cada territorio.',
         datos_clave: [
           { etiqueta: 'GeoKeys analizados', valor: '142 H3 (L7)' },
           { etiqueta: 'Oportunidades P75', valor: '3 territorios' },
@@ -130,7 +131,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
           {
             nombre: 'CDMX — Corredor Corporativo',
             estado: 'Ciudad de México',
-            resumen: 'Cluster metropolitano de demostración con alta densidad de oficinas, servicios corporativos y traslados diarios en ejes Reforma–Polanco–Santa Fe. Los valores de GeoKeys y audiencia potencial estimada corresponden exclusivamente a datos ficticios DEMO.',
+            resumen_ejecutivo: 'Cluster metropolitano de demostración con alta densidad de oficinas, servicios corporativos y traslados diarios en ejes Reforma–Polanco–Santa Fe. Los valores de GeoKeys y audiencia potencial estimada corresponden exclusivamente a datos ficticios DEMO.',
             descripcion: 'Alta densidad de oficinas, servicios financieros y traslados diarios de larga duración en ejes Reforma–Polanco–Santa Fe.',
             oportunidades: [
               {
@@ -206,7 +207,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
           {
             nombre: 'Monterrey — Zona Valle',
             estado: 'Nuevo León',
-            resumen: 'Cluster demostrativo que agrupa zonas residenciales y ejes comerciales de alto poder adquisitivo en San Pedro y Monterrey Sur. Datos de GeoKeys y audiencia potencial estimada son ficticios (DEMO).',
+            resumen_ejecutivo: 'Cluster demostrativo que agrupa zonas residenciales y ejes comerciales de alto poder adquisitivo en San Pedro y Monterrey Sur. Datos de GeoKeys y audiencia potencial estimada son ficticios (DEMO).',
             descripcion: 'Concentración de agencias automotrices, centros comerciales premium y zonas residenciales de alto gasto estimado.',
             oportunidades: [
               {
@@ -282,7 +283,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
           {
             nombre: 'Guadalajara — Zapopan Residencial',
             estado: 'Jalisco',
-            resumen: 'Cluster demostrativo enfocado en corredores residenciales y comerciales de Zapopan Norte y Andares. Todas las cifras y ejemplos de establecimientos son ficticios para fines de demostración.',
+            resumen_ejecutivo: 'Cluster demostrativo enfocado en corredores residenciales y comerciales de Zapopan Norte y Andares. Todas las cifras y ejemplos de establecimientos son ficticios para fines de demostración.',
             descripcion: 'Entorno residencial familiar con alta afinidad a actividades de fin de semana y centros educativos.',
             oportunidades: [
               {
@@ -536,4 +537,42 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
       },
     } as unknown as CreativeIntelligenceData,
   },
+
+  ford_explorer_mx: (() => {
+    const rawCi = (fordExplorerRaw as any).ciData as CreativeIntelligenceData;
+    const oppTitleMap: Record<string, string> = {
+      'Escapadas y Cultura al Aire Libre': 'Escapadas y actividades al aire libre',
+      'Corredores Automotrices Estratégicos': 'Corredores de movilidad y actividad automotriz',
+      'Entornos Residenciales y de Abasto Diario': 'Zonas residenciales y de consumo cotidiano',
+    };
+    const updatedTerritorios = (rawCi?.geo_intelligence?.territorios || []).map((t: any) => {
+      const baseName = (t?.nombre || '').split(' + ')[0].trim();
+      const mapped = oppTitleMap[baseName];
+      return mapped ? { ...t, nombre: mapped } : t;
+    });
+    const fordCiData: CreativeIntelligenceData = {
+      ...rawCi,
+      geo_intelligence: rawCi?.geo_intelligence
+        ? {
+            ...rawCi.geo_intelligence,
+            resumen_ejecutivo:
+              'Para Ford Explorer en México, analizamos cómo los distintos entornos y dinámicas territoriales se relacionan con el mensaje de aventura, exploración familiar y funcionalidad del vehículo.\n\nIdentificamos territorios donde esta propuesta puede conectar con las audiencias, desde destinos de naturaleza y espacios recreativos hasta zonas residenciales y corredores de movilidad.\n\nEstos hallazgos permiten orientar las oportunidades de adaptación creativa según el contexto de cada ubicación.',
+            territorios: updatedTerritorios,
+          }
+        : rawCi?.geo_intelligence,
+    };
+    return {
+      id: 'ford_explorer_mx' as DemoScenarioId,
+      label: 'Ford Explorer · México (DEMO · JSON real)',
+      brandName: ((fordExplorerRaw as any)?.ciData?.meta?.brand || 'Ford').trim(),
+      campaignName: (fordExplorerRaw as any)?.ciData?.meta?.campaign || 'Ford Explorer',
+      campaignObjective: (fordExplorerRaw as any)?.ciData?.meta?.objective || 'awareness',
+      country: (fordExplorerRaw as any)?.ciData?.meta?.country || 'México',
+      videoPath: LOCAL_VIDEO,
+      thumbnail: `${THUMB_BASE}/4.jpg`,
+      avSegments: [],
+      ciData: fordCiData,
+      geoP75Result: (fordExplorerRaw as any)?.ciData?.geokey_p75 || null,
+    };
+  })(),
 };

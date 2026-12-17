@@ -335,7 +335,7 @@ interface KnowledgeCategoryCard {
                   </div>
                   <div class="ci-know-format-body">
                     <span class="ci-know-format-tag">Formato oficial</span>
-                    <h3>Branded Bar</h3>
+                    <h3>Formato Branded Bar</h3>
                     <p>Barra inferior o lateral integrada sobre el video máster que incorpora mensaje contextualizado por territorio, identidad de marca y llamado a la acción sin interrumpir la narrativa principal.</p>
                     <span class="ci-know-format-use">Aplicación: mensajes locales de alta legibilidad, beneficios territoriales y recordación de marca.</span>
                   </div>

@@ -16,10 +16,13 @@ export interface EditorialConfig {
   abcdDisplayMode: AbcdDisplayMode;
   showTestingFramework: boolean;
   viewMode: PrepareViewMode;
+  coverFrameUrl?: string;
+  coverFocalX?: number;
+  coverFocalY?: number;
 }
 
 export function getStableTerritoryId(territory: any, index: number): string {
-  const raw = territory?.id || territory?.nombre || territory?.categoria;
+  const raw = territory?.territorio_id || territory?.id || territory?.nombre || territory?.categoria;
   return raw ? String(raw).trim() : `territory-${index}`;
 }
 
@@ -49,7 +52,12 @@ export function createDefaultEditorialConfig(ciData?: CreativeIntelligenceData |
     });
 
     const proposals: any[] =
-      ter?.creative_adaptation?.adaptation_proposals || ter?.adaptaciones || [];
+      Array.isArray(ter?.adaptaciones) && ter.adaptaciones.length > 0
+        ? ter.adaptaciones
+        : Array.isArray(ter?.creative_adaptation?.adaptation_proposals) &&
+          ter.creative_adaptation.adaptation_proposals.length > 0
+        ? ter.creative_adaptation.adaptation_proposals
+        : [];
     proposals.forEach((prop, pIdx) => {
       selectedProposalIds.push(getStableProposalId(prop, terId, pIdx));
     });
@@ -62,5 +70,7 @@ export function createDefaultEditorialConfig(ciData?: CreativeIntelligenceData |
     abcdDisplayMode: 'full',
     showTestingFramework: true,
     viewMode: 'edit',
+    coverFocalX: 50,
+    coverFocalY: 40,
   };
 }
