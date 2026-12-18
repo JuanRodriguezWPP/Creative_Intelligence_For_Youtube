@@ -274,7 +274,7 @@ export class ReportNavComponent {
   readonly anchors: ReportAnchorItem[] = [
     { id: 'report-hero-top', num: '00', label: 'Portada' },
     { id: 'report-territorial-context', num: '01', label: 'Inteligencia territorial' },
-    { id: 'report-creative-overview', num: '02', label: 'Diagnóstico ABCD' },
+    { id: 'report-creative-overview', num: '02', label: 'Diagnóstico creativo' },
     { id: 'report-testing-framework', num: '03', label: 'Plan de validación' },
   ];
 

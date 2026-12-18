@@ -15,12 +15,17 @@ import {
   getFormatCommercialDescription,
   getFormatSimulationKind,
 } from '../../../shared/format-naming.util';
+import { TerritoryBackingNarrative } from '../territory-backing.model';
 
 export interface TerritoryAdaptationItem {
   origIdx: number;
   name: string;
   location: string;
   territory: any;
+  creativeAdaptation?: any;
+  recommendedFormatRationale?: string;
+  brandGuidelines?: string;
+  backing?: TerritoryBackingNarrative;
   estimatedPopulation?: number | null;
   zones: Array<{ label: string; municipio: string; estado: string }>;
 }
@@ -163,7 +168,7 @@ export interface TerritoryMapPin {
           <!-- ══════════════════════════════════════════════════════════════ -->
           @if (activeView === 'adaptation') {
             <div class="ci-tam-view ci-tam-view--adaptation">
-              <!-- Identificación + Concepto creativo -->
+              <!-- A. Identificación y propuesta creativa -->
               <div class="ci-tam-intro">
                 <div class="ci-tam-kicker-row">
                   <span class="ci-tam-kicker-pill">
@@ -182,16 +187,33 @@ export interface TerritoryMapPin {
                 }
               </div>
 
-              <!-- Composición 2 columnas: Izquierda simulación visual | Derecha recomendación -->
-              <div class="ci-tam-showcase-grid">
-                <!-- Columna izquierda: Explicación independiente + Simulación conceptual -->
-                <div class="ci-tam-creative-stage">
-                  @if (formatExplanation) {
-                    <div class="ci-tam-sim-explainer">
-                      <span class="ci-tam-sim-explainer-fmt">{{ formatDisplayLabel }}</span>
-                      <p class="ci-tam-sim-explainer-text">{{ formatExplanation }}</p>
+              <!-- B. Formato recomendado (bloque obligatorio con qué es + por qué es adecuado) -->
+              @if (formatDisplayLabel || formatExplanation || formatWhyCopy) {
+                <section class="ci-tam-format-banner" aria-label="Formato recomendado">
+                  <div class="ci-tam-format-banner-head">
+                    <span class="ci-tam-format-icon-box" aria-hidden="true">
+                      <mat-icon>{{ formatIconName }}</mat-icon>
+                    </span>
+                    <div class="ci-tam-format-banner-titles">
+                      <span class="ci-tam-format-banner-kicker">FORMATO RECOMENDADO</span>
+                      <h3 class="ci-tam-format-banner-name">{{ formatDisplayLabel || 'Formato recomendado' }}</h3>
                     </div>
+                  </div>
+                  @if (formatExplanation) {
+                    <p class="ci-tam-format-banner-desc">{{ formatExplanation }}</p>
                   }
+                  @if (formatWhyCopy) {
+                    <p class="ci-tam-format-banner-why">
+                      <strong>Por qué es adecuado:</strong> {{ formatWhyCopy }}
+                    </p>
+                  }
+                </section>
+              }
+
+              <!-- C y D. Composición 2 columnas: Simulación conceptual | Enfoque creativo y comunicación -->
+              <div class="ci-tam-showcase-grid">
+                <!-- Columna izquierda: Simulación conceptual -->
+                <div class="ci-tam-creative-stage">
 
                   @switch (simulationKind) {
                     <!-- CASO 2: END CARD (Composición de cierre publicitaria completa) -->
@@ -308,9 +330,15 @@ export interface TerritoryMapPin {
                         <!-- Marco gráfico de marca integrado (3 áreas: video reducido + mensaje + acción/territorio) -->
                         <div class="ci-tam-mosaic-frame">
                           <!-- Área 1: Video original reducido conservando proporción -->
-                          <div class="ci-tam-mosaic-video">
+                          <div class="ci-tam-mosaic-video" [class.ci-tam-mosaic-video--empty]="!visualFrameUrl">
                             @if (visualFrameUrl) {
                               <img [src]="visualFrameUrl" [alt]="'Frame original de ' + currentItem.name" class="ci-tam-mosaic-video-img" />
+                            } @else {
+                              <div class="ci-tam-video-placeholder" aria-label="Espacio reservado para el video original">
+                                <mat-icon aria-hidden="true">smart_display</mat-icon>
+                                <span class="ci-tam-vp-title">Video original</span>
+                                <span class="ci-tam-vp-sub">Espacio reservado · Pieza máster de campaña</span>
+                              </div>
                             }
                             <span class="ci-tam-video-pill">Video original</span>
                           </div>
@@ -410,6 +438,57 @@ export interface TerritoryMapPin {
                 </div>
               </div>
 
+              <!-- E. Especificaciones de diseño (acordeón contraído por defecto, solo si hay datos reales) -->
+              @if (designSpecSections.length) {
+                <section class="ci-tam-specs-card" aria-label="Especificaciones de diseño">
+                  <div class="ci-tam-specs-head">
+                    <button
+                      type="button"
+                      class="ci-tam-specs-toggle"
+                      [attr.aria-expanded]="specsExpanded"
+                      (click)="specsExpanded = !specsExpanded">
+                      <span class="ci-tam-specs-icon" aria-hidden="true">
+                        <mat-icon>design_services</mat-icon>
+                      </span>
+                      <span class="ci-tam-specs-titles">
+                        <span class="ci-tam-specs-title">Especificaciones de diseño</span>
+                        <span class="ci-tam-specs-sub">Guía técnica para ejecutar la adaptación creativa.</span>
+                      </span>
+                      <mat-icon class="ci-tam-specs-chevron" aria-hidden="true">
+                        {{ specsExpanded ? 'expand_less' : 'expand_more' }}
+                      </mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="ci-tam-specs-copy-btn"
+                      (click)="copyDesignSpecs()">
+                      <mat-icon aria-hidden="true">{{ specsCopied ? 'check' : 'content_copy' }}</mat-icon>
+                      <span>{{ specsCopied ? 'Especificaciones copiadas' : 'Copiar especificaciones' }}</span>
+                    </button>
+                  </div>
+
+                  @if (specsExpanded) {
+                    <div class="ci-tam-specs-body">
+                      @for (sec of designSpecSections; track sec.label) {
+                        <div class="ci-tam-spec-group">
+                          <span class="ci-tam-spec-label">{{ sec.label }}</span>
+                          @if (sec.items?.length) {
+                            <ul class="ci-tam-spec-list">
+                              @for (entry of sec.items; track entry) {
+                                <li>{{ entry }}</li>
+                              }
+                            </ul>
+                          } @else if (sec.text) {
+                            <p class="ci-tam-spec-text">{{ sec.text }}</p>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </section>
+              }
+
               <!-- Acción para continuar -->
               <footer class="ci-tam-footer">
                 <button
@@ -438,13 +517,18 @@ export interface TerritoryMapPin {
           <!-- ══════════════════════════════════════════════════════════════ -->
           @if (activeView === 'backing') {
             <div class="ci-tam-view ci-tam-view--backing">
-              <!-- BLOQUE 01: EL CONTEXTO (4 columnas: 40% contexto / 20% población / 20% carac. 1 / 20% carac. 2) -->
-              <section class="ci-tam-ed-context" [class.ci-tam-ed-context--no-kpi]="!formattedEstimatedPopulation">
+              <!-- BLOQUE 01: EL CONTEXTO TERRITORIAL (adaptable dinámicamente a 0, 1, 2, 3, 4+ características) -->
+              <section
+                class="ci-tam-ed-context"
+                [class.ci-tam-ed-context--no-kpi]="!formattedEstimatedPopulation"
+                [class.ci-tam-ed-context--many-traits]="territoryTraitItems.length > 2"
+                [class.ci-tam-ed-context--one-trait]="territoryTraitItems.length === 1"
+                [class.ci-tam-ed-context--zero-traits]="territoryTraitItems.length === 0">
                 <div class="ci-tam-ed-context-main">
-                  <span class="ci-tam-v2-kicker">01 · EL CONTEXTO</span>
-                  <h2 class="ci-tam-v2-h2">Un territorio con oportunidades para la marca</h2>
-                  @if (territoryInsightText) {
-                    <p class="ci-tam-v2-lead">{{ territoryInsightText }}</p>
+                  <span class="ci-tam-v2-kicker">01 · EL CONTEXTO TERRITORIAL</span>
+                  <h2 class="ci-tam-v2-h2">Qué caracteriza a este territorio</h2>
+                  @if (territorialFindingSummary) {
+                    <p class="ci-tam-v2-lead">{{ territorialFindingSummary }}</p>
                   }
                 </div>
 
@@ -457,56 +541,85 @@ export interface TerritoryMapPin {
                   </aside>
                 }
 
-                @for (trait of territoryTraitItems.slice(0, 2); track trait.title) {
-                  <div class="ci-tam-ed-trait-col">
-                    <span class="ci-tam-ed-trait-icon" aria-hidden="true">
-                      <mat-icon>place</mat-icon>
-                    </span>
-                    <span class="ci-tam-ed-trait-title">{{ trait.title }}</span>
-                    @if (trait.description) {
-                      <span class="ci-tam-ed-trait-desc">{{ trait.description }}</span>
+                @if (territoryTraitItems.length > 2) {
+                  <div class="ci-tam-ed-traits-grid">
+                    @for (trait of territoryTraitItems; track trait.title) {
+                      <div class="ci-tam-ed-trait-col">
+                        <span class="ci-tam-ed-trait-icon" aria-hidden="true">
+                          <mat-icon>{{ trait.icon }}</mat-icon>
+                        </span>
+                        <span class="ci-tam-ed-trait-title">{{ trait.title }}</span>
+                        @if (trait.description) {
+                          <span class="ci-tam-ed-trait-desc">{{ trait.description }}</span>
+                        }
+                      </div>
                     }
                   </div>
+                } @else {
+                  @for (trait of territoryTraitItems; track trait.title) {
+                    <div class="ci-tam-ed-trait-col">
+                      <span class="ci-tam-ed-trait-icon" aria-hidden="true">
+                        <mat-icon>{{ trait.icon }}</mat-icon>
+                      </span>
+                      <span class="ci-tam-ed-trait-title">{{ trait.title }}</span>
+                      @if (trait.description) {
+                        <span class="ci-tam-ed-trait-desc">{{ trait.description }}</span>
+                      }
+                    </div>
+                  }
                 }
               </section>
 
-              <!-- BLOQUE 02: LA CONEXIÓN CON LA CAMPAÑA (Recuadro blanco único con 2 columnas internas) -->
+              <!-- BLOQUE 02: LA CONEXIÓN CON TU CAMPAÑA (Recuadro blanco único con 2 columnas internas) -->
               <section class="ci-tam-ed-connection">
                 <div class="ci-tam-ed-conn-copy">
-                  <span class="ci-tam-v2-kicker">02 · LA CONEXIÓN CON LA CAMPAÑA</span>
-                  <h3 class="ci-tam-v2-h3">Por qué este contexto importa para la marca</h3>
-                  @if (campaignRelevanceText) {
-                    <p class="ci-tam-ed-body">{{ campaignRelevanceText }}</p>
+                  <span class="ci-tam-v2-kicker">02 · LA CONEXIÓN CON TU CAMPAÑA</span>
+                  <h3 class="ci-tam-v2-h3">Qué significa este contexto para tu marca</h3>
+                  @if (strategicConnectionText) {
+                    <p class="ci-tam-ed-body">{{ strategicConnectionText }}</p>
+                  } @else {
+                    <p class="ci-tam-ed-body">No hay señales suficientes para establecer una conexión estratégica concluyente en este territorio.</p>
                   }
 
-                  @if (campaignName || objective || audience) {
+                  @if (backingCampaignContext.campaign || backingCampaignContext.campaignObjective || backingCampaignContext.businessObjective || backingCampaignContext.audience) {
                     <div class="ci-tam-ed-meta-line" aria-label="Contexto de campaña">
-                      @if (campaignName) {
-                        <span>{{ campaignName }}</span>
+                      @if (backingCampaignContext.campaign) {
+                        <span>{{ backingCampaignContext.campaign }}</span>
                       }
-                      @if (objective) {
-                        <span>Objetivo: {{ objective }}</span>
+                      @if (backingCampaignContext.campaignObjective) {
+                        <span>Campaña: {{ backingCampaignContext.campaignObjective }}</span>
                       }
-                      @if (audience) {
-                        <span>{{ audience }}</span>
+                      @if (backingCampaignContext.businessObjective) {
+                        <span>Negocio: {{ backingCampaignContext.businessObjective }}</span>
+                      }
+                      @if (backingCampaignContext.audience) {
+                        <span>{{ backingCampaignContext.audience }}</span>
                       }
                     </div>
                   }
                 </div>
 
-                @if (videoEvidenceText || visualFrameUrl) {
+                @if (backingVideoFinding || backingSceneDescription || backingFrameUrl) {
                   <figure class="ci-tam-ed-evidence-unit">
-                    @if (visualFrameUrl) {
+                    @if (backingFrameUrl) {
                       <div class="ci-tam-ed-frame-wrap">
-                        <img [src]="visualFrameUrl" [alt]="'Frame del video original de ' + (campaignName || brandName)" />
+                        <img [src]="backingFrameUrl" [alt]="'Frame del segmento ' + (backingSegmentLabel || 'original')" />
                       </div>
                     }
-                    @if (videoEvidenceText) {
-                      <figcaption class="ci-tam-ed-frame-caption">
+                    <figcaption class="ci-tam-ed-frame-caption">
+                      <div class="ci-tam-v2-finding-head">
                         <span class="ci-tam-v2-finding-kicker">HALLAZGO EN EL VIDEO</span>
-                        <p class="ci-tam-v2-finding-text">{{ videoEvidenceText }}</p>
-                      </figcaption>
-                    }
+                        @if (backingSegmentLabel) {
+                          <span class="ci-tam-v2-finding-meta">{{ backingSegmentLabel }}</span>
+                        }
+                      </div>
+                      @if (backingVideoFinding) {
+                        <p class="ci-tam-v2-finding-text">{{ backingVideoFinding }}</p>
+                      }
+                      @if (backingSceneDescription) {
+                        <p class="ci-tam-v2-scene-text">{{ backingSceneDescription }}</p>
+                      }
+                    </figcaption>
                   </figure>
                 }
               </section>
@@ -1135,6 +1248,43 @@ export interface TerritoryMapPin {
       display: block;
     }
 
+    .ci-tam-mosaic-video--empty {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ci-tam-video-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .ci-tam-video-placeholder mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: rgba(174, 243, 102, 0.85);
+    }
+
+    .ci-tam-vp-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #FFFFFF;
+    }
+
+    .ci-tam-vp-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
     .ci-tam-video-pill {
       position: absolute;
       left: 12px;
@@ -1664,7 +1814,7 @@ export interface TerritoryMapPin {
       padding-top: 26px;
     }
 
-    /* Bloque 01: El contexto (4 columnas igualadas en altura: 1 editorial + 3 tarjetas alineadas) */
+    /* Bloque 01: El contexto territorial (dinámico para 0, 1, 2, 3, 4+ características) */
     .ci-tam-ed-context {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -1674,6 +1824,38 @@ export interface TerritoryMapPin {
 
     .ci-tam-ed-context--no-kpi {
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .ci-tam-ed-context--one-trait {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .ci-tam-ed-context--one-trait.ci-tam-ed-context--no-kpi {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+
+    .ci-tam-ed-context--zero-traits {
+      grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+    }
+
+    .ci-tam-ed-context--zero-traits.ci-tam-ed-context--no-kpi {
+      grid-template-columns: 1fr;
+    }
+
+    .ci-tam-ed-context--many-traits {
+      grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
+    }
+
+    .ci-tam-ed-context--many-traits.ci-tam-ed-context--no-kpi {
+      grid-template-columns: 1fr;
+    }
+
+    .ci-tam-ed-traits-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: stretch;
     }
 
     .ci-tam-ed-context-main {
@@ -1839,6 +2021,21 @@ export interface TerritoryMapPin {
       gap: 3px;
     }
 
+    .ci-tam-v2-finding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ci-tam-v2-finding-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: #64748B;
+      font-variant-numeric: tabular-nums;
+    }
+
     .ci-tam-v2-finding-kicker {
       font-size: 10.5px;
       font-weight: 600;
@@ -1850,7 +2047,15 @@ export interface TerritoryMapPin {
     .ci-tam-v2-finding-text {
       margin: 0;
       font-size: 13px;
-      color: #334155;
+      color: #071A52;
+      font-weight: 500;
+      line-height: 1.48;
+    }
+
+    .ci-tam-v2-scene-text {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #475569;
       line-height: 1.48;
     }
 
@@ -1980,6 +2185,216 @@ export interface TerritoryMapPin {
       font-size: 11px;
       font-weight: 500;
       white-space: nowrap;
+    }
+
+    /* B. Bloque Formato recomendado */
+    .ci-tam-format-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+    }
+
+    .ci-tam-format-banner-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ci-tam-format-banner-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ci-tam-format-banner-kicker {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5466FD;
+    }
+
+    .ci-tam-format-banner-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+      color: #071A52;
+      line-height: 1.25;
+    }
+
+    .ci-tam-format-banner-desc,
+    .ci-tam-format-banner-why {
+      margin: 0;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .ci-tam-format-banner-why {
+      padding-top: 8px;
+      border-top: 1px solid #EEF2F7;
+      color: #475569;
+    }
+
+    .ci-tam-format-banner-why strong {
+      font-weight: 500;
+      color: #071A52;
+    }
+
+    /* E. Especificaciones de diseño (acordeón técnico colapsable con scroll interno) */
+    .ci-tam-specs-card {
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      overflow: hidden;
+    }
+
+    .ci-tam-specs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      flex-wrap: wrap;
+    }
+
+    .ci-tam-specs-toggle {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .ci-tam-specs-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #EEF0FF;
+      color: #5466FD;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ci-tam-specs-icon mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .ci-tam-specs-titles {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ci-tam-specs-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #071A52;
+    }
+
+    .ci-tam-specs-sub {
+      font-size: 12.5px;
+      color: #64748B;
+    }
+
+    .ci-tam-specs-chevron {
+      color: #64748B;
+      flex-shrink: 0;
+    }
+
+    .ci-tam-specs-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #071A52;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .ci-tam-specs-copy-btn:hover {
+      background: #EEF0FF;
+      border-color: rgba(84, 102, 253, 0.35);
+      color: #5466FD;
+    }
+
+    .ci-tam-specs-copy-btn mat-icon {
+      font-size: 15px;
+      width: 15px;
+      height: 15px;
+    }
+
+    .ci-tam-specs-body {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 16px 20px 20px;
+      border-top: 1px solid #E2E8F0;
+      background: #FAFBFD;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+    }
+
+    .ci-tam-spec-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .ci-tam-spec-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5466FD;
+    }
+
+    .ci-tam-spec-text {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .ci-tam-spec-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    @media (max-width: 768px) {
+      .ci-tam-specs-body {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Footer */
@@ -2155,11 +2570,15 @@ export class TerritoryAdaptationModalComponent implements OnChanges {
 
   activeView: 'adaptation' | 'backing' = 'adaptation';
   selectorOpen = false;
+  specsExpanded = false;
+  specsCopied = false;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedOrigIdx'] && !changes['selectedOrigIdx'].firstChange) {
       this.activeView = 'adaptation';
       this.selectorOpen = false;
+      this.specsExpanded = false;
+      this.specsCopied = false;
     }
   }
 
@@ -2284,8 +2703,128 @@ export class TerritoryAdaptationModalComponent implements OnChanges {
     return '';
   }
 
+  private normalizeEditorialTerms(text: string): string {
+    return text.replace(/\bbranding\b/gi, (m) =>
+      m[0] === m[0].toUpperCase() ? 'Identidad de marca' : 'identidad de marca'
+    );
+  }
+
   get shortProposalLead(): string {
-    return (this.primaryOpportunity?.oportunidad || this.primaryOpportunity?.descripcion || '').trim();
+    const rawOpp = String(this.primaryOpportunity?.oportunidad || '').trim();
+    if (rawOpp) {
+      let cleaned = rawOpp;
+      if (/^Explorar adaptaciones que\s+/i.test(cleaned)) {
+        cleaned = cleaned
+          .replace(/^Explorar adaptaciones que\s+/i, 'Proponemos ')
+          .replace(/\bintegren\b/i, 'integrar')
+          .replace(/\by que dirijan\b/i, 'y dirigir')
+          .replace(/\bdirijan\b/i, 'dirigir')
+          .replace(/\bdestaquen\b/i, 'destacar')
+          .replace(/\brefuercen\b/i, 'reforzar')
+          .replace(/\bconecten\b/i, 'conectar')
+          .replace(/\bmuestren\b/i, 'mostrar');
+      }
+      return this.normalizeEditorialTerms(cleaned);
+    }
+    const ca = this.currentItem?.creativeAdaptation;
+    return this.normalizeEditorialTerms(
+      String(ca?.opportunity_summary || this.primaryOpportunity?.descripcion || '').trim()
+    );
+  }
+
+  get formatWhyCopy(): string {
+    const ca = this.currentItem?.creativeAdaptation;
+    return this.normalizeEditorialTerms(
+      String(ca?.format_rationale || this.currentItem?.recommendedFormatRationale || '').trim()
+    );
+  }
+
+  get designSpecSections(): Array<{ label: string; text?: string; items?: string[] }> {
+    const ca = this.currentItem?.creativeAdaptation;
+    const prop = Array.isArray(ca?.adaptation_proposals) ? ca.adaptation_proposals[0] : null;
+    const ev = this.primaryOpportunity?.evidencia;
+    const sections: Array<{ label: string; text?: string; items?: string[] }> = [];
+
+    const escena = String(prop?.escena_y_ubicacion || ev?.escena || '').trim();
+    if (escena) {
+      sections.push({ label: '1. Escena de referencia', text: escena });
+    }
+
+    const ts = typeof ev?.timestamp_s === 'number' ? ev.timestamp_s : null;
+    if (ts !== null && !Number.isNaN(ts)) {
+      const mins = Math.floor(ts / 60);
+      const secs = Math.round(ts % 60);
+      sections.push({
+        label: '2. Ubicación temporal (hallazgo de referencia)',
+        text: `Momento identificado en el análisis del video: ${mins < 10 ? '0' + mins : mins}:${secs < 10 ? '0' + secs : secs} s`,
+      });
+    }
+
+    const elementos: string[] = Array.isArray(prop?.elementos_incorporar)
+      ? prop.elementos_incorporar.map((e: any) => String(e || '').trim()).filter(Boolean)
+      : [];
+    if (elementos.length) {
+      sections.push({ label: '3. Elementos a incorporar o modificar', items: elementos });
+    }
+
+    const comp = String(prop?.construccion_diseno || '').trim();
+    if (comp) {
+      sections.push({ label: '4. Composición visual y jerarquía', text: comp });
+    }
+
+    const copyCtaLines: string[] = [];
+    const copyVal = String(prop?.creative_copy || this.creativeHeadline || '').trim();
+    const ctaVal = String(prop?.cta || this.ctaText || '').trim();
+    if (copyVal) copyCtaLines.push(`Copy: «${copyVal}»`);
+    if (ctaVal) copyCtaLines.push(`CTA: ${ctaVal}`);
+    if (copyCtaLines.length) {
+      sections.push({ label: '5. Copy y CTA', items: copyCtaLines });
+    }
+
+    const prodLines: string[] = [];
+    if (this.formatDisplayLabel) prodLines.push(`Formato: ${this.formatDisplayLabel}`);
+    const cons = String(prop?.consideraciones || '').trim();
+    if (cons) prodLines.push(cons);
+    if (prodLines.length) {
+      sections.push({ label: '6. Formato y consideraciones de producción', items: prodLines });
+    }
+
+    const guidelines = String(this.currentItem?.brandGuidelines || '').trim();
+    if (guidelines) {
+      sections.push({ label: '7. Lineamientos de marca', text: guidelines });
+    }
+
+    const lims: string[] = Array.isArray(ca?.limitations)
+      ? ca.limitations.map((l: any) => String(l || '').trim()).filter(Boolean)
+      : [];
+    if (lims.length) {
+      sections.push({ label: '8. Observaciones adicionales', items: lims });
+    }
+
+    return sections;
+  }
+
+  copyDesignSpecs(): void {
+    const sections = this.designSpecSections;
+    if (!sections.length) return;
+    const header = `Especificaciones de diseño — ${this.currentItem?.name || ''}`;
+    const body = sections
+      .map(sec => {
+        if (sec.items?.length) {
+          return `${sec.label}\n${sec.items.map(i => `- ${i}`).join('\n')}`;
+        }
+        return `${sec.label}\n${sec.text || ''}`;
+      })
+      .join('\n\n');
+    const fullText = `${header}\n\n${body}`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullText).catch(() => {});
+    }
+    this.specsCopied = true;
+    setTimeout(() => {
+      this.specsCopied = false;
+    }, 2200);
   }
 
   get secondaryAdLine(): string {
@@ -2296,7 +2835,7 @@ export class TerritoryAdaptationModalComponent implements OnChanges {
     const desc = String(this.primaryAdaptation?.descripcion || '');
     const parts = desc.split('·').map(p => p.trim()).filter(Boolean);
     const rationale = parts.find(p => !/^Copy:/i.test(p) && !/^CTA:/i.test(p));
-    return rationale || (this.primaryOpportunity?.descripcion || '').trim();
+    return this.normalizeEditorialTerms(rationale || (this.primaryOpportunity?.descripcion || '').trim());
   }
 
   get formattedEstimatedPopulation(): string {
@@ -2310,30 +2849,74 @@ export class TerritoryAdaptationModalComponent implements OnChanges {
     return (this.primaryOpportunity?.insight || ter?.resumen || '').trim();
   }
 
-  get territoryTraitItems(): Array<{ title: string; description: string }> {
+  get territorialFindingSummary(): string {
+    return this.currentItem?.backing?.territorial_finding?.summary || '';
+  }
+
+  get strategicConnectionText(): string {
+    return this.currentItem?.backing?.strategic_connection?.statement || '';
+  }
+
+  get backingCampaignContext() {
+    return (
+      this.currentItem?.backing?.strategic_connection?.campaignContext || {
+        campaign: this.campaignName,
+        campaignObjective: this.objective,
+        businessObjective: '',
+        audience: this.audience,
+      }
+    );
+  }
+
+  get backingFrameUrl(): string {
+    return this.currentItem?.backing?.audiovisual_evidence?.frameUri || '';
+  }
+
+  get backingVideoFinding(): string {
+    return this.currentItem?.backing?.audiovisual_evidence?.videoFinding || '';
+  }
+
+  get backingSceneDescription(): string {
+    return this.currentItem?.backing?.audiovisual_evidence?.sceneDescription || '';
+  }
+
+  get backingSegmentLabel(): string {
+    const ev = this.currentItem?.backing?.audiovisual_evidence;
+    if (!ev) return '';
+    const parts: string[] = [];
+    if (ev.segmentId) parts.push(`Escena ${ev.segmentId}`);
+    if (ev.timestampLabel) parts.push(ev.timestampLabel);
+    return parts.join(' · ');
+  }
+
+  get territoryTraitItems(): Array<{ icon: string; title: string; description: string }> {
+    if (this.currentItem?.backing?.territorial_finding?.keyTraits?.length) {
+      return this.currentItem.backing.territorial_finding.keyTraits;
+    }
     const ter = this.currentItem?.territory;
     const raw = ter?.caracteristicas_clave || ter?.indicadores_cualitativos || [];
     if (!Array.isArray(raw)) return [];
     return raw
-      .slice(0, 3)
       .map((item: any) => {
         if (typeof item === 'string') {
           const clean = item.trim();
           const idx = clean.indexOf(':');
           if (idx > 0 && idx < 48) {
             return {
+              icon: 'place',
               title: clean.slice(0, idx).trim(),
               description: clean.slice(idx + 1).trim(),
             };
           }
-          return { title: clean, description: '' };
+          return { icon: 'place', title: clean, description: '' };
         }
         if (item && typeof item === 'object') {
+          const icon = String(item.icono || item.icon || 'place').trim() || 'place';
           const title = String(item.titulo || item.nombre || item.label || '').trim();
           const description = String(item.descripcion || item.detalle || item.valor || '').trim();
-          return { title: title || description, description: title ? description : '' };
+          return { icon, title: title || description, description: title ? description : '' };
         }
-        return { title: '', description: '' };
+        return { icon: 'place', title: '', description: '' };
       })
       .filter(t => !!t.title);
   }
@@ -2343,7 +2926,6 @@ export class TerritoryAdaptationModalComponent implements OnChanges {
     const raw = ter?.caracteristicas_clave || ter?.indicadores_cualitativos || [];
     if (!Array.isArray(raw)) return [];
     return raw
-      .slice(0, 3)
       .map((item: any) => {
         if (typeof item === 'string') return item.trim();
         if (item && typeof item === 'object') {

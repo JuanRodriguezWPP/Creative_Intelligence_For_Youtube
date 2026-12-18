@@ -39,7 +39,7 @@ const FORMAT_CATALOG: Record<string, FormatCatalogEntry> = {
   canvas: {
     commercialName: 'Canvas',
     description:
-      'Composición visual adaptable que envuelve o acompaña el contenido del video para presentar un mensaje territorial, destacar el producto y guiar hacia una acción concreta.',
+      'Reduce el video original y lo integra dentro de un marco gráfico modular de marca, habilitando áreas dedicadas para el mensaje territorial, el producto y el llamado a la acción sin cubrir la escena.',
     simulationKind: 'canvas',
   },
   video_card: {

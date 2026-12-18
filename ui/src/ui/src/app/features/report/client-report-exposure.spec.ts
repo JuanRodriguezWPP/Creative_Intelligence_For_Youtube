@@ -33,7 +33,7 @@ describe('Client Report DOM Exposure Rules', () => {
     fixture.componentInstance.hypothesisStatusLabel =
       'Hipótesis pendiente de validación experimental (sin resultados de medición aún).';
     fixture.componentInstance.mockupDisclaimer =
-      'Las imágenes comparativas del Testing Framework son mockups ilustrativos de referencia.';
+      'Las imágenes comparativas del Plan de validación son mockups ilustrativos de referencia.';
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent || '';

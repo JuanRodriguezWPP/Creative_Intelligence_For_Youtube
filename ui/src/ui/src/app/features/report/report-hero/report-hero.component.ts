@@ -61,12 +61,14 @@ import { Component, HostListener, Input } from '@angular/core';
           <h1 class="ci-rh-title" [attr.data-edit-id]="'hero-title'">
             {{ displayCampaignTitle }}
           </h1>
-          <p class="ci-rh-commercial" [attr.data-edit-id]="'hero-subtitle'">
-            {{ displayCommercialCopy }}
-          </p>
+          @if (displayCommercialCopy) {
+            <p class="ci-rh-commercial" [attr.data-edit-id]="'hero-desc'">
+              {{ displayCommercialCopy }}
+            </p>
+          }
         </div>
 
-        <!-- 4 tarjetas en una sola fila (desktop): 1 verde lima + 3 blancas con iconos Lucide equivalentes -->
+        <!-- 5 tarjetas en una sola fila (desktop): 1 verde lima + 4 blancas con iconos Lucide equivalentes -->
         @if (hasAnyFloatingCard) {
           <div class="ci-rh-cards">
             @if (opportunitiesCount > 0) {
@@ -75,8 +77,8 @@ import { Component, HostListener, Input } from '@angular/core';
                   <span class="ci-rh-card-num">{{ formattedVariationsCount }}</span>
                 </div>
                 <div class="ci-rh-card-body">
-                  <span class="ci-rh-card-label ci-rh-card-label--navy">Variaciones creativas</span>
-                  <span class="ci-rh-card-status">Pendientes de evaluación y aprobación</span>
+                  <span class="ci-rh-card-label ci-rh-card-label--navy">Adaptaciones creativas</span>
+                  <span class="ci-rh-card-status">Identificadas para evaluación y aprobación</span>
                 </div>
               </div>
             }
@@ -690,19 +692,35 @@ export class ReportHeroComponent {
     return `${x}% ${y}%`;
   }
 
+  private static readonly LEGACY_DEFAULT_DESC =
+    'Analizamos tu contenido, entendemos el contexto de activación, identificamos oportunidades por territorio y las convertimos en adaptaciones creativas.';
+
   get displayCampaignTitle(): string {
-    const camp = (this.campaignName || '').trim();
     const rawTitle = (this.title || '').trim();
+    if (rawTitle && rawTitle.toLowerCase() !== 'creative intelligence') {
+      return rawTitle;
+    }
+    const camp = (this.campaignName || '').trim();
     if (camp) return camp;
-    if (rawTitle && rawTitle.toLowerCase() !== 'creative intelligence') return rawTitle;
     return (this.brandName || '').trim() || 'Reporte de Campaña';
   }
 
   get displayCommercialCopy(): string {
     const custom = (this.commercialCopy || '').trim();
     if (custom) return custom;
-    const subject = (this.campaignName || this.brandName || 'la marca').trim();
-    return `Identificamos oportunidades territoriales para orientar variaciones creativas que conecten el mensaje de ${subject} con los contextos de cada zona.`;
+
+    const editedDesc = (this.description || '').trim();
+    if (editedDesc && editedDesc !== ReportHeroComponent.LEGACY_DEFAULT_DESC) {
+      return editedDesc;
+    }
+
+    const summary = (this.territorialSummary || '').trim();
+    if (summary) {
+      const firstParagraph = summary.split(/\n\s*\n/)[0]?.trim();
+      if (firstParagraph) return firstParagraph;
+    }
+
+    return editedDesc;
   }
 
   get formattedVariationsCount(): string {

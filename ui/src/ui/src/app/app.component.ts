@@ -102,6 +102,7 @@ import {
   TerritoryAdaptationItem,
   TerritoryAdaptationModalComponent,
 } from './features/report/territory-adaptation-modal/territory-adaptation-modal.component';
+import { buildTerritoryBackingNarrative } from './features/report/territory-backing.model';
 import { ReportNavComponent } from './features/report/report-nav/report-nav.component';
 import {
   AbcdDisplayMode,
@@ -717,6 +718,20 @@ export class AppComponent {
     }, 0);
   }
 
+  get displayedAdaptationsCount(): number {
+    return this.displayedTerritories.reduce((acc, item) => {
+      const ter: any = item.ter;
+      if (Array.isArray(ter?.adaptaciones) && ter.adaptaciones.length > 0) {
+        return acc + ter.adaptaciones.length;
+      }
+      if (ter?.creative_adaptation) {
+        return acc + 1;
+      }
+      const opps = ter?.oportunidades || ter?.oportunidades_creativas || [];
+      return acc + (Array.isArray(opps) ? opps.length : 0);
+    }, 0);
+  }
+
   get reportAudienceLabel(): string {
     const ctx: any = (this.ciData as any)?.contexto_campania;
     return ctx?.audiencia || ctx?.target_audience || '';
@@ -1184,19 +1199,19 @@ export class AppComponent {
   reportHeroDesc = 'Analizamos tu contenido, entendemos el contexto de activación, identificamos oportunidades por territorio y las convertimos en adaptaciones creativas.';
   reportMetaFormat = 'Video';
 
-  sec01Title = 'Diagnóstico Creativo ABCD';
-  sec01Subtitle = 'Evaluación base de la pieza original y sus cuatro dimensiones';
+  sec01Title = 'Diagnóstico creativo del video';
+  sec01Subtitle = 'Evaluación base de la pieza audiovisual y sus cuatro dimensiones';
 
-  sec02Title = 'Inteligencia territorial para la creatividad';
-  sec02Subtitle = 'Identificamos oportunidades en cada territorio y las transformamos en recomendaciones creativas relevantes.';
+  sec02Title = 'Inteligencia territorial';
+  sec02Subtitle = 'Descubrimos diferencias entre territorios que pueden abrir nuevas formas de conectar con la audiencia.';
 
   sec03Title = 'Creative Solutions';
   sec03Subtitle = 'Personalize & Amplify · Format Matching · Creative Services';
   editableCreativeFormats: CreativeServiceFormat[] = [];
 
-  sec04Title = 'Testing Framework';
+  sec04Title = 'Plan de validación';
   sec04Subtitle = 'De la decisión al aprendizaje.';
-  sec04Desc = 'Metodología transversal para validar las oportunidades creativas identificadas por Creative Intelligence mediante experimentación, medición y aprendizaje.';
+  sec04Desc = 'Propuesta de experimentación para validar las oportunidades creativas identificadas por Creative Intelligence mediante pruebas, medición y aprendizaje.';
   testingHypothesisText = '“Si incorporamos una intervención de branding y CTA sobre el asset original, podemos evaluar su impacto frente a la versión de referencia.”';
   testingMeasureDesc = 'KPIs definidos según el objetivo de campaña para evaluar el impacto incremental de la intervención.';
   testingKpiChips: string[] = [
@@ -1207,10 +1222,10 @@ export class AppComponent {
     'Click-Through / Activación'
   ];
   methodologySteps = [
-    { badge: '01 — CREATE', title: 'Llevar la recomendación a una solución creativa.', desc: 'La oportunidad identificada se convierte en una adaptación o nueva ejecución.' },
-    { badge: '02 — TEST', title: 'Comparar frente al asset original.', desc: 'La nueva versión se contrasta con la creatividad de referencia bajo condiciones comparables.' },
-    { badge: '03 — MEASURE', title: 'Evaluar frente al objetivo.', desc: 'Se observan los KPIs definidos para determinar si la intervención genera una mejora.' },
-    { badge: '04 — LEARN', title: 'Decidir qué mantener, ajustar o volver a probar.', desc: 'Los resultados permiten mantener, ajustar o volver a probar la solución.' }
+    { badge: '01 — CREAR', title: 'Llevar la recomendación a una solución creativa.', desc: 'La oportunidad identificada se convierte en una adaptación o nueva ejecución.' },
+    { badge: '02 — PROBAR', title: 'Comparar frente al asset original.', desc: 'La nueva versión se contrasta con la creatividad de referencia bajo condiciones comparables.' },
+    { badge: '03 — MEDIR', title: 'Evaluar frente al objetivo.', desc: 'Se observan los KPIs definidos para determinar si la intervención genera una mejora.' },
+    { badge: '04 — APRENDER', title: 'Decidir qué mantener, ajustar o volver a probar.', desc: 'Los resultados permiten mantener, ajustar o volver a probar la solución.' }
   ];
 
   isReportSidebarHidden = false;
@@ -2796,9 +2811,25 @@ export class AppComponent {
       this.handleInputCombosFolder(inputCombosFolder.value);
     }
 
+    // Acceso directo a Modo Demostración por URL (/?demo=report o /?demo=ford_explorer_mx)
+    const urlParams = new URLSearchParams(window.location.search);
+    const demoParam = urlParams.get('demo')?.trim();
+    if (demoParam && !urlParams.get('report')?.trim()) {
+      const targetScenario: DemoScenarioId | null =
+        demoParam === 'report'
+          ? 'full'
+          : demoParam in REPORT_DEMO_SCENARIOS
+            ? (demoParam as DemoScenarioId)
+            : null;
+      if (targetScenario) {
+        setTimeout(() => this.enterDemoMode(targetScenario), 0);
+        return;
+      }
+    }
+
     // El salto automático al reporte con datos mock es opt-in (?mock=report) para
     // que el formulario inicial sea visible en desarrollo local.
-    const wantsMockReport = new URLSearchParams(window.location.search).get('mock') === 'report';
+    const wantsMockReport = urlParams.get('mock') === 'report';
     if (!environment.enableReportMocks || !wantsMockReport) {
       return;
     }
@@ -4061,15 +4092,46 @@ export class AppComponent {
   }
 
   /** Lista curada de adaptaciones territoriales para el modal comercial de 2 vistas. */
+  trackByTerritoryOrigIdx(_index: number, item: { origIdx: number }): number {
+    return item.origIdx;
+  }
+
   get territoryModalItems(): TerritoryAdaptationItem[] {
+    const caRoot: any = (this.ciData as any)?.creative_adaptation;
+    const rootAdaptations: any[] = Array.isArray(caRoot?.adaptations) ? caRoot.adaptations : [];
+    const recommendedFormatRationale = String(caRoot?.recommended_format?.alignment_rationale || '').trim();
+    const ctx: any = (this.ciData as any)?.contexto_campania || {};
+    const brandGuidelines = String(ctx?.lineamientos_marca || '').trim();
+    const campaignObjLabel = String(ctx?.objetivo_campania || this.campaignObjective || '').trim();
+    const businessObjLabel = String(ctx?.objetivo_negocio || '').trim();
+
     return this.displayedTerritories.map((item) => {
       const p75Op = this.getP75OpportunityForTerritory(item.origIdx);
       const rawPop = Number(p75Op?.audiencia_adultos || 0);
+      const matchedAdaptation =
+        item.ter?.creative_adaptation ||
+        rootAdaptations[item.origIdx] ||
+        null;
+      const backing = buildTerritoryBackingNarrative({
+        territoryId: String(matchedAdaptation?.territorio_id || `T${item.origIdx + 1}`),
+        territory: item.ter,
+        creativeAdaptation: matchedAdaptation,
+        p75Opportunity: p75Op,
+        avSegments: this.avSegments || [],
+        campaignName: this.campaignName,
+        campaignObjective: campaignObjLabel,
+        businessObjective: businessObjLabel,
+        audience: this.reportAudienceLabel,
+      });
       return {
         origIdx: item.origIdx,
         name: this.getTerritoryName(item.ter),
         location: this.getTerritoryLocationLabel(item.ter, item.origIdx),
         territory: item.ter,
+        creativeAdaptation: matchedAdaptation,
+        recommendedFormatRationale,
+        brandGuidelines,
+        backing,
         estimatedPopulation: rawPop > 0 ? rawPop : null,
         zones: this.getTerritoryZonesBreakdown(item.origIdx).topZones.map(z => ({
           label: z.label,
@@ -6276,12 +6338,22 @@ export class AppComponent {
     return Math.round((clamped / maxSubScore) * 100);
   }
 
-  getCreativeOverviewDimensionScore(dimension: 'attention' | 'branding' | 'connection' | 'direction'): number {
+  getAbcdDimensionLabel(dimension: 'general' | 'attention' | 'branding' | 'connection' | 'direction' | null): string {
+    const map: Record<string, string> = {
+      general: 'Metodología de evaluación',
+      attention: 'Atención',
+      branding: 'Identidad de marca',
+      connection: 'Conexión',
+      direction: 'Dirección',
+    };
+    return (dimension && map[dimension]) || 'Metodología de evaluación';
+  }
+
+  getCreativeOverviewDimensionScore(dimension: 'attention' | 'branding' | 'connection' | 'direction'): number | null {
     const dimensions = this.compassData?.evaluacion_creativa?.abcd_dimensiones;
     const rawScore = dimensions?.[`${dimension}_score` as keyof typeof dimensions] as number | undefined;
-    if (rawScore != null) return this.getSubScorePercentage(rawScore);
-    if (!environment.enableReportMocks) return 0;
-    return ({ attention: 85, branding: 90, connection: 75, direction: 80 })[dimension];
+    if (typeof rawScore === 'number' && !Number.isNaN(rawScore)) return rawScore;
+    return null;
   }
 
   getCreativeOverviewDimensionText(dimension: 'attention' | 'branding' | 'connection' | 'direction'): string {

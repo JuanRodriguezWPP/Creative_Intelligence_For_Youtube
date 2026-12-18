@@ -569,7 +569,7 @@ export const REPORT_DEMO_SCENARIOS: Record<DemoScenarioId, DemoScenarioBundle> =
       campaignObjective: (fordExplorerRaw as any)?.ciData?.meta?.objective || 'awareness',
       country: (fordExplorerRaw as any)?.ciData?.meta?.country || 'México',
       videoPath: LOCAL_VIDEO,
-      thumbnail: `${THUMB_BASE}/4.jpg`,
+      thumbnail: '',
       avSegments: [],
       ciData: fordCiData,
       geoP75Result: (fordExplorerRaw as any)?.ciData?.geokey_p75 || null,

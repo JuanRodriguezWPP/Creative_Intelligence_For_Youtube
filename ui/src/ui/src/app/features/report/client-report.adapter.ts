@@ -22,7 +22,7 @@ const PROPOSAL_STATUS_LABEL =
 const HYPOTHESIS_PENDING_LABEL =
   'Hipótesis pendiente de validación experimental (sin resultados de medición aún).';
 const MOCKUP_DISCLAIMER =
-  'Las imágenes comparativas del Testing Framework son mockups ilustrativos de referencia.';
+  'Las imágenes comparativas del Plan de validación son mockups ilustrativos de referencia.';
 
 const INTERNAL_TECH_JARGON_RE =
   /\b(geokeys?|p75\s*\/?\s*p50|p75|p50|motor determinista|ab\/c\+|estratos?|clusters?\s+metropolitanos?|hex[aá]gonos?\s*h3|overture\s+maps)\b/i;

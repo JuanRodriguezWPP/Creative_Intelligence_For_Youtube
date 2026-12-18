@@ -1295,23 +1295,6 @@ limitations under the License.
                         <textarea class="v2-editor-textarea" [(ngModel)]="reportHeroDesc" (focus)="selectEditField('hero-desc')"></textarea>
                       </div>
 
-                      <div class="v2-editor-field">
-                        <div class="v2-editor-field-header">
-                          <label class="v2-editor-label">Encuadre del video (Punto focal)</label>
-                          <span class="v2-editor-target-pill">{{ editorialConfig.coverFocalX ?? 50 }}% · {{ editorialConfig.coverFocalY ?? 40 }}%</span>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-                          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#475569;">
-                            <span>Horizontal (X)</span>
-                            <input type="range" min="0" max="100" [(ngModel)]="editorialConfig.coverFocalX" style="flex:1; accent-color:#071A52;" />
-                          </label>
-                          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#475569;">
-                            <span>Vertical (Y)</span>
-                            <input type="range" min="0" max="100" [(ngModel)]="editorialConfig.coverFocalY" style="flex:1; accent-color:#071A52;" />
-                          </label>
-                        </div>
-                      </div>
-
                       <div class="v2-editor-field" [class.active]="activeEditFieldId === 'meta-campaign'" (click)="selectEditField('meta-campaign')">
                         <div class="v2-editor-field-header">
                           <label class="v2-editor-label">Nombre de Campaña</label>
@@ -1699,7 +1682,7 @@ limitations under the License.
                   [audience]="reportAudienceLabel"
                   [duration]="ciData?.meta?.video_duration || selectedFileDurationStr || ''"
                   [territoriesCount]="displayedTerritories.length"
-                  [opportunitiesCount]="displayedOpportunitiesCount"
+                  [opportunitiesCount]="displayedAdaptationsCount"
                   [videoPath]="videoPath || ''"
                   [thumbnail]="selectedFileThumbnail || (avSegments && avSegments[0]?.segment_screenshot_uri) || ''"
                   [coverFrameUrl]="editorialConfig.coverFrameUrl || ''"
@@ -1727,7 +1710,7 @@ limitations under the License.
                   <div class="v2-abcd-score-card"
                     [attr.data-edit-id]="'abcd-overall-score'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-overall-score'"
-                    style="height: 350px; justify-content: space-between; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+                    style="min-height: 240px; justify-content: space-between; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
                     <div class="v2-score-header">
                       <div class="v2-score-icon">
                         <mat-icon>auto_awesome</mat-icon>
@@ -1749,109 +1732,86 @@ limitations under the License.
                           [attr.stroke-dasharray]="(getCreativeScorePercent() ?? 0) + ', 100'"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                       </svg>
-                      <div class="v2-circle-label">
+                      <div class="v2-circle-label" style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
                         <span class="v2-circle-num">{{ clientReportVm.abcdSection.scoreDisplay || '—' }}</span>
+                        <span
+                          *ngIf="clientReportVm.abcdSection.score !== null && clientReportVm.abcdSection.scoreMax"
+                          style="font-size: 11px; font-weight: 500; color: #64748B; font-variant-numeric: tabular-nums;">
+                          {{ clientReportVm.abcdSection.score }}/{{ clientReportVm.abcdSection.scoreMax }}
+                        </span>
                       </div>
                     </div>
 
                     <button type="button" class="v2-abcd-btn" (click)="openAbcdModal('general')">
-                      <span>Ver más sobre ABCD</span>
+                      <span>Ver metodología de evaluación</span>
                       <mat-icon>arrow_forward</mat-icon>
                     </button>
                   </div>
 
-                  <!-- Right: 4 Dimension Cards (A, B, C, D) -->
+                  <!-- Right: 4 Dimension Cards (Atención, Identidad de marca, Conexión, Dirección) -->
                   <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('attention')"
                     [attr.data-edit-id]="'abcd-dim-attention'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-attention'"
-                    style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
+                    style="cursor: pointer; position: relative; min-height: 220px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between;">
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
                           style="background: rgba(90, 61, 244, 0.12); color: #5A3DF4;"><mat-icon>visibility</mat-icon></span>
-                        <span class="v2-dim-name">A — Atención</span>
+                        <span class="v2-dim-name">Atención</span>
                       </div>
-                      <div class="v2-dim-score">{{
-                        getCreativeOverviewDimensionScore('attention') }}</div>
-                      <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background: #5A3DF4;"
-                          [style.width.%]="getCreativeOverviewDimensionScore('attention')">
-                        </div>
-                      </div>
-                      <div class="v2-dim-desc" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" *ngIf="getCreativeOverviewDimensionText('attention')">
+                      <div class="v2-dim-desc" style="margin-top: 10px;" *ngIf="getCreativeOverviewDimensionText('attention')">
                         {{ getCreativeOverviewDimensionText('attention') }}
                       </div>
                     </div>
-                    <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
+                    <div class="v2-dim-link" style="margin-top: 12px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
                   <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('branding')"
                     [attr.data-edit-id]="'abcd-dim-branding'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-branding'"
-                    style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
+                    style="cursor: pointer; position: relative; min-height: 220px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between;">
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
                           style="background: rgba(124, 58, 237, 0.12); color: #7C3AED;"><mat-icon>local_offer</mat-icon></span>
-                        <span class="v2-dim-name">B — Branding</span>
+                        <span class="v2-dim-name">Identidad de marca</span>
                       </div>
-                      <div class="v2-dim-score">{{
-                        getCreativeOverviewDimensionScore('branding') }}</div>
-                      <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background: #7C3AED;"
-                          [style.width.%]="getCreativeOverviewDimensionScore('branding')">
-                        </div>
-                      </div>
-                      <div class="v2-dim-desc" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" *ngIf="getCreativeOverviewDimensionText('branding')">
+                      <div class="v2-dim-desc" style="margin-top: 10px;" *ngIf="getCreativeOverviewDimensionText('branding')">
                         {{ getCreativeOverviewDimensionText('branding') }}
                       </div>
                     </div>
-                    <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
+                    <div class="v2-dim-link" style="margin-top: 12px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
                   <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('connection')"
                     [attr.data-edit-id]="'abcd-dim-connection'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-connection'"
-                    style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
+                    style="cursor: pointer; position: relative; min-height: 220px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between;">
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
                           style="background: rgba(147, 51, 234, 0.12); color: #9333EA;"><mat-icon>favorite_border</mat-icon></span>
-                        <span class="v2-dim-name">C — Conexión</span>
+                        <span class="v2-dim-name">Conexión</span>
                       </div>
-                      <div class="v2-dim-score">{{
-                        getCreativeOverviewDimensionScore('connection') }}</div>
-                      <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background: #9333EA;"
-                          [style.width.%]="getCreativeOverviewDimensionScore('connection')">
-                        </div>
-                      </div>
-                      <div class="v2-dim-desc" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" *ngIf="getCreativeOverviewDimensionText('connection')">
+                      <div class="v2-dim-desc" style="margin-top: 10px;" *ngIf="getCreativeOverviewDimensionText('connection')">
                         {{ getCreativeOverviewDimensionText('connection') }}
                       </div>
                     </div>
-                    <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
+                    <div class="v2-dim-link" style="margin-top: 12px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
                   <div class="v2-card-light v2-dim-card" *ngIf="showAbcdDimensionsInReport" (click)="openAbcdModal('direction')"
                     [attr.data-edit-id]="'abcd-dim-direction'"
                     [class.ci-edit-highlight]="isReportEditMode && activeEditFieldId === 'abcd-dim-direction'"
-                    style="cursor: pointer; position: relative; height: 350px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between; overflow: hidden;">
+                    style="cursor: pointer; position: relative; min-height: 220px; display: flex; flex-direction: column; box-sizing: border-box; justify-content: space-between;">
                     <div>
                       <div class="v2-dim-head">
                         <span class="v2-dim-letter"
                           style="background: rgba(79, 70, 229, 0.12); color: #4F46E5;"><mat-icon>call_made</mat-icon></span>
-                        <span class="v2-dim-name">D — Dirección</span>
+                        <span class="v2-dim-name">Dirección</span>
                       </div>
-                      <div class="v2-dim-score">{{
-                        getCreativeOverviewDimensionScore('direction') }}</div>
-                      <div class="v2-dim-bar">
-                        <div class="v2-dim-fill" style="background: #4F46E5;"
-                          [style.width.%]="getCreativeOverviewDimensionScore('direction')">
-                        </div>
-                      </div>
-                      <div class="v2-dim-desc" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;" *ngIf="getCreativeOverviewDimensionText('direction')">
+                      <div class="v2-dim-desc" style="margin-top: 10px;" *ngIf="getCreativeOverviewDimensionText('direction')">
                         {{ getCreativeOverviewDimensionText('direction') }}
                       </div>
                     </div>
-                    <div class="v2-dim-link" style="margin-top: 10px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
+                    <div class="v2-dim-link" style="margin-top: 12px; font-size: 12px; color: #5967F6; font-weight: 500;">Ver detalle &rarr;</div>
                   </div>
                 </div>
 
@@ -1877,7 +1837,7 @@ limitations under the License.
                     <div class="v2-diag-icon">
                       <mat-icon>auto_awesome</mat-icon>
                     </div>
-                    <h3 class="v2-diag-title">Diagnóstico e Interpretación Creativa</h3>
+                    <h3 class="v2-diag-title">Lectura del diagnóstico</h3>
                   </div>
 
                   <!-- Fila Superior: Interpretación y Lectura (100% ancho) -->
@@ -1971,11 +1931,6 @@ limitations under the License.
                       <p class="v2-lectura-body" style="white-space: pre-line;">{{ displayedTerritorialSummary }}</p>
                     </div>
                   </div>
-                  <div class="v2-lectura-images" *ngIf="avSegments && avSegments.length >= 3">
-                    <div class="v2-lectura-img-wrap" *ngFor="let seg of avSegments.slice(0, 3); let sIdx = index">
-                      <img [src]="seg.segment_screenshot_uri" [alt]="'Frame de evidencia ' + (sIdx + 1)" />
-                    </div>
-                  </div>
                 </div>
 
                 <!-- Resumen Ejecutivo de Cobertura Territorial (Limpio, sin jerga técnica interna) -->
@@ -2018,7 +1973,7 @@ limitations under the License.
                       <mat-icon>public</mat-icon>
                     </div>
                     <div>
-                      <h3 class="v2-block-title">Oportunidades por territorio</h3>
+                      <h3 class="v2-block-title">Hallazgos por territorio</h3>
                       <p class="v2-block-desc" *ngIf="!geoP75Result || showClientReportExperience">Explora los territorios identificados y descubre las oportunidades de adaptación para cada ubicación.</p>
                       <p class="v2-block-desc" *ngIf="geoP75Result && !showClientReportExperience">
                         <strong>{{ geoP75Result.summary.total_geokeys.toLocaleString() }} GeoKeys</strong> ({{ geoP75Result.country_name }}) ·
@@ -2081,7 +2036,7 @@ limitations under the License.
                       <!-- Zonas territoriales proyectadas desde coordenadas reales -->
                       <button type="button"
                         class="v2-geo-demo-pin"
-                        *ngFor="let m of geoDemoMapMarkers"
+                        *ngFor="let m of geoDemoMapMarkers; trackBy: trackByTerritoryOrigIdx"
                         [class.v2-geo-demo-pin--active]="m.active"
                         [style.left.%]="m.xPct"
                         [style.top.%]="m.yPct"
@@ -2103,7 +2058,7 @@ limitations under the License.
                           style="width: 16px; height: 16px; border-radius: 50%; background: rgba(174, 243, 102, 0.22); border: 2px solid #AEF366; display: flex; align-items: center; justify-content: center;">
                           <div style="width: 6px; height: 6px; border-radius: 50%; background: #AEF366;"></div>
                         </div>
-                        <span>{{ geoP75Result ? 'Zona con Adaptación' : 'Territorio identificado' }}</span>
+                        <span>{{ geoP75Result ? 'Territorio con adaptación identificada' : 'Territorio identificado' }}</span>
                       </div>
                       <div *ngIf="geoP75Result && !showClientReportExperience" style="display: flex; align-items: center; gap: 8px;">
                         <div
@@ -2145,7 +2100,7 @@ limitations under the License.
                     <!-- Panel compacto "Ver todos" para volúmenes altos (>= 7) -->
                     <div class="v2-geo-all-panel" *ngIf="geoShowAllList && displayedTerritories.length >= 7">
                       <button type="button" class="v2-geo-all-item"
-                        *ngFor="let item of displayedTerritories; let allIdx = index"
+                        *ngFor="let item of displayedTerritories; let allIdx = index; trackBy: trackByTerritoryOrigIdx"
                         [class.v2-geo-all-item--active]="activeTerritoryOrigIdx === item.origIdx"
                         (click)="selectTerritoryOnMap(item.origIdx)">
                         <span class="v2-geo-all-idx">{{ allIdx + 1 < 10 ? '0' + (allIdx + 1) : (allIdx + 1) }}</span>
@@ -2158,7 +2113,7 @@ limitations under the License.
                       *ngIf="!geoShowAllList"
                       aria-label="Adaptaciones identificadas por territorio">
                       <article class="v2-geo-card"
-                        *ngFor="let item of visibleGeoTerritories"
+                        *ngFor="let item of visibleGeoTerritories; trackBy: trackByTerritoryOrigIdx"
                         [attr.data-edit-id]="'geo-territory-' + item.origIdx"
                         [attr.data-territory-orig-idx]="item.origIdx"
                         [class.v2-geo-card--active]="activeTerritoryOrigIdx === item.origIdx"
@@ -2189,14 +2144,14 @@ limitations under the License.
                           <span class="v2-geo-card-dot" aria-hidden="true">·</span>
                           <span class="v2-geo-card-metric">
                             <mat-icon class="v2-geo-card-metric-icon" aria-hidden="true">tune</mat-icon>
-                            <span>{{ getTerritoryAdaptationCount(item.ter) === 1 ? '1 variación recomendada' : getTerritoryAdaptationCount(item.ter) + ' variaciones recomendadas' }}</span>
+                            <span>{{ getTerritoryAdaptationCount(item.ter) === 1 ? '1 adaptación identificada' : getTerritoryAdaptationCount(item.ter) + ' adaptaciones identificadas' }}</span>
                           </span>
                         </div>
 
                         <button type="button" class="v2-geo-card-cta"
                           (click)="$event.stopPropagation(); openTerritoryModal(item.origIdx)"
-                          [attr.aria-label]="'Ver variación de ' + getTerritoryName(item.ter)">
-                          <span>Ver variación</span>
+                          [attr.aria-label]="'Ver adaptación de ' + getTerritoryName(item.ter)">
+                          <span>Ver adaptación</span>
                           <mat-icon aria-hidden="true">arrow_forward</mat-icon>
                         </button>
                       </article>
@@ -3214,9 +3169,9 @@ limitations under the License.
           <mat-icon>auto_awesome</mat-icon>
         </div>
         <div style="display: flex; flex-direction: column;">
-          <span style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">ABCD · Evaluación creativa</span>
-          <h2 id="abcd-modal-title" class="v2-abcd-modal-title" style="margin: 0; text-transform: capitalize; font-size: 20px; color: #000050;">
-            {{ selectedAbcdDimension === 'general' ? 'Framework' : selectedAbcdDimension }}
+          <span style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Diagnóstico creativo del video</span>
+          <h2 id="abcd-modal-title" class="v2-abcd-modal-title" style="margin: 0; font-size: 20px; color: #000050;">
+            {{ getAbcdDimensionLabel(selectedAbcdDimension) }}
           </h2>
         </div>
       </div>
@@ -3228,59 +3183,59 @@ limitations under the License.
     <!-- VISTA GENERAL (2x2 Grid) -->
     <ng-container *ngIf="selectedAbcdDimension === 'general'">
       <p class="v2-abcd-modal-intro" style="font-size: 15px; color: #555; margin-bottom: 24px; line-height: 1.6;">
-        La metodología ABCD de Google constituye una de las capas de evaluación utilizadas para analizar la efectividad creativa del video.
+        La extracción audiovisual utiliza herramientas de análisis de video de Google (ViGenAir) tomando como referencia metodológica las cuatro dimensiones ABCD. Creative Intelligence integra estos hallazgos con la inteligencia territorial y los objetivos de campaña para orientar las adaptaciones creativas.
       </p>
 
       <div class="v2-abcd-modal-grid">
-        <!-- A — Attention -->
+        <!-- Atención -->
         <article class="v2-abcd-modal-card" style="cursor: pointer; transition: transform 0.2s;" (click)="openAbcdModal('attention')">
           <div class="v2-abcd-modal-card-header">
             <span class="v2-dim-letter" style="background: rgba(34, 197, 94, 0.14); color: #22c55e;">
               <mat-icon>visibility</mat-icon>
             </span>
-            <h3 class="v2-abcd-modal-card-title">A — Attention</h3>
+            <h3 class="v2-abcd-modal-card-title">Atención</h3>
           </div>
           <p class="v2-abcd-modal-card-desc">
             Capacidad del video para captar y mantener la atención mediante su apertura, ritmo, estructura y estímulos visuales o narrativos.
           </p>
         </article>
 
-        <!-- B — Branding -->
+        <!-- Identidad de marca -->
         <article class="v2-abcd-modal-card" style="cursor: pointer; transition: transform 0.2s;" (click)="openAbcdModal('branding')">
           <div class="v2-abcd-modal-card-header">
             <span class="v2-dim-letter" style="background: rgba(249, 115, 22, 0.14); color: #f97316;">
               <mat-icon>local_offer</mat-icon>
             </span>
-            <h3 class="v2-abcd-modal-card-title">B — Branding</h3>
+            <h3 class="v2-abcd-modal-card-title">Identidad de marca</h3>
           </div>
           <p class="v2-abcd-modal-card-desc">
-            Evalúa la claridad, presencia y construcción de la marca dentro de la experiencia creativa.
+            Evalúa la claridad, presencia y reconocimiento de los elementos de identidad de marca dentro del video.
           </p>
         </article>
 
-        <!-- C — Connection -->
+        <!-- Conexión -->
         <article class="v2-abcd-modal-card" style="cursor: pointer; transition: transform 0.2s;" (click)="openAbcdModal('connection')">
           <div class="v2-abcd-modal-card-header">
             <span class="v2-dim-letter" style="background: rgba(236, 72, 153, 0.14); color: #ec4899;">
               <mat-icon>favorite_border</mat-icon>
             </span>
-            <h3 class="v2-abcd-modal-card-title">C — Connection</h3>
+            <h3 class="v2-abcd-modal-card-title">Conexión</h3>
           </div>
           <p class="v2-abcd-modal-card-desc">
-            Evalúa la capacidad de la narrativa para conectar la marca, el mensaje y la propuesta con el contexto de comunicación.
+            Evalúa cómo el contenido audiovisual construye una conexión con el mensaje, la audiencia y el contexto de campaña.
           </p>
         </article>
 
-        <!-- D — Direction -->
+        <!-- Dirección -->
         <article class="v2-abcd-modal-card" style="cursor: pointer; transition: transform 0.2s;" (click)="openAbcdModal('direction')">
           <div class="v2-abcd-modal-card-header">
             <span class="v2-dim-letter" style="background: rgba(245, 158, 11, 0.14); color: #f59e0b;">
               <mat-icon>call_made</mat-icon>
             </span>
-            <h3 class="v2-abcd-modal-card-title">D — Direction</h3>
+            <h3 class="v2-abcd-modal-card-title">Dirección</h3>
           </div>
           <p class="v2-abcd-modal-card-desc">
-            Evalúa la claridad con la que el video comunica qué se quiere que la audiencia comprenda, recuerde o haga.
+            Evalúa la claridad del mensaje y la orientación hacia el siguiente paso o acción esperada.
           </p>
         </article>
       </div>

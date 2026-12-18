@@ -846,6 +846,7 @@ Retorna únicamente este JSON válido con una entrada en "adaptations" por cada 
       "territorio_nombre": "Nombre exacto del territorio recibido",
       "opportunity_detected": true,
       "opportunity_summary": "Síntesis concreta de la oportunidad y cómo conecta el territorio con el producto y el objetivo de campaña.",
+      "strategic_connection": "Síntesis estratégica independiente que explica por qué el hallazgo territorial verificable + la evidencia audiovisual del video son relevantes para el objetivo de campaña y el objetivo de negocio, SIN atribuir intenciones ni comportamientos no medidos a la audiencia y SIN repetir la propuesta creativa ni el formato. Si la evidencia es insuficiente, devolver cadena vacía.",
       "adaptation_dimensions": ["Subconjunto de las 4 dimensiones que realmente apliquen (o [] si ninguna aplica)"],
       "selected_format": "Mismo format_id de recommended_format (o null si opportunity_detected es false)",
       "format_rationale": "Cómo se aplica el formato recomendado en este territorio específico (o null si opportunity_detected es false).",
